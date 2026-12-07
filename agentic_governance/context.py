@@ -45,8 +45,11 @@ def type_floor(agent_type: str, autonomy: str, actions: set, role: str, users: s
     out = []
     if agent_type == "open":
         out.append((3, "it is an open / ambient autonomous agent (self-directed, extensible with third-party skills)"))
-        if autonomy == "fully_autonomous" or actions & {"payments", "production_change"}:
-            out.append((4, "an open / ambient agent acts with broad discretion or on money or production"))
+        trig = [w for c, w in ((autonomy == "fully_autonomous", "acts with broad discretion"),
+                               ("moves_money" in actions, "moves money"), ("commits_spend" in actions, "commits spend"),
+                               ("production_change" in actions, "changes production")) if c]
+        if trig:
+            out.append((4, "an open / ambient agent " + (", ".join(trig[:-1]) + " and " + trig[-1] if len(trig) > 1 else trig[0])))
     if agent_type == "coding" and autonomy == "fully_autonomous" and "production_change" in actions:
         out.append((3, "a coding agent can change production without per-action approval"))
     if role in ("provider", "both") and agent_type in ("platform", "open") and users != "internal_small":
@@ -158,7 +161,7 @@ def _reflection(tid: str, i, tier: int) -> str:
     if tid == "A":
         return "A named owner answers for it; " + ("independent verification before go-live." if tier >= 4 else "internal audit tests the controls on a risk-based plan.")
     if tid == "B":
-        if "payments" in acts:
+        if acts & {"moves_money", "commits_spend", "issues_credit_refund"}:
             return "Bound value, payee and velocity limits outside the model; no splitting around approval thresholds."
         if i.agent_type in ("coding", "open"):
             return "Bound tools, skills, network egress and file system with allowlists and a sandbox."
@@ -184,7 +187,7 @@ def trustable_highlights(i, tier: int, steps: list, families: dict, top: int = 5
     boost = {
         "Tp": (i.role in ("provider", "both")) * 2 + ("external_messages" in acts) * 1 + people_facing(i) * 0.5,
         "U": bool(acts & {"decisions_about_people", "public_service_delivery"}) * 2 + i.users_affected.startswith(("external", "citizens")) * 1,
-        "B": bool(acts & {"payments", "code_execution", "production_change"}) * 2 + (i.agent_type in ("open", "coding")) * 2,
+        "B": bool(acts & {"moves_money", "commits_spend", "issues_credit_refund", "code_execution", "production_change"}) * 2 + (i.agent_type in ("open", "coding")) * 2,
         "E": (i.autonomy in ("act_within_limits", "fully_autonomous")) * 2 + (i.agent_type == "open") * 2,
         "Tr": bool(conns & {"external_agents", "dpi"}) * 2,
         "S": (i.agent_type == "platform") * 2 + ("production_change" in acts) * 1,

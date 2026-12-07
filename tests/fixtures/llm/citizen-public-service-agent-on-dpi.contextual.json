@@ -130,7 +130,7 @@
   "Overrides rise week on week"
  ],
  "assumptions": [
-  "Assumed citizens at population scale are affected as described."
+  "users_affected = citizens at population scale: assumed as described."
  ],
  "summary": "The citizen / public-service agent on DPI delivers public services for citizens at population scale and is assessed at Tier 4. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the DPI rails. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
 }

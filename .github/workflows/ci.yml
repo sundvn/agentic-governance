@@ -15,4 +15,5 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev,pdf,playground]"
       - run: python scripts/sync_from_tsx.py --check
+      - run: python scripts/tag_incidents.py --check
       - run: pytest -q

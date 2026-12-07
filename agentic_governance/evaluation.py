@@ -13,7 +13,18 @@ from .rules import Assessment, assess
 ROOT = Path(__file__).resolve().parents[1]
 CASES_DIR = ROOT / "tests" / "fixtures" / "cases"
 LLM_DIR = ROOT / "tests" / "fixtures" / "llm"
+V2_DIR = ROOT / "tests" / "fixtures" / "usecases_v2"
 EXPECTED_CASES = {"case1": 3, "case2": 4, "case3": 3, "case4": 4, "case5": 2, "case6": 4}
+# Round-2 cases (Sundar's v2 set): the tiers his RATINGS.md accepts, with A3 and P1 as corrected by the round-2 brief
+# (A3 T4 through money and the critical-function flag; P1 T3, not the old critical-infrastructure T4) and E2 T3.
+EXPECTED_V2 = {"A1": 4, "A2": 4, "A3": 4, "C1": 3, "C2": 3, "C3": 3, "E1": 3, "E2": 3, "E3": 3,
+               "P1": 3, "P2": 3, "P3": 3, "P4": 3}
+EXPECTED_V2_TYPE = {"A": "open", "C": "coding", "E": "engineered", "P": "platform"}
+# Guides that are correct for each v2 case; None means 'no close guide' is the right answer.
+ACCEPTABLE_V2_GUIDES = {"A1": {None}, "A2": {None}, "A3": {None}, "C1": {"coding-agent", None},
+                        "C2": {"coding-agent", None}, "C3": {"coding-agent", None}, "E1": {"insurance-claims"},
+                        "E2": {"procurement-ap", None}, "E3": {None}, "P1": {"customer-service", None},
+                        "P2": {"it-ops-sre"}, "P3": {"procurement-ap"}, "P4": {"hr-screening"}}
 
 JUDGE_SYSTEM = ("You grade the contextual text of an AI-agent governance report. For the use case and the controls given, "
                 "score 1-5: specificity (is each text about THIS use case?), faithfulness (does it stay within the control and "
@@ -35,6 +46,21 @@ def fixtures() -> list[dict]:
         key = t.name.split("_")[0]
         out.append({"slug": t.stem, "kind": "case", "expected": EXPECTED_CASES[key], "guide_id": None,
                     "text": t.read_text(encoding="utf-8"), "intake": json.loads(t.with_suffix(".intake.json").read_text(encoding="utf-8"))})
+    return out
+
+
+def v2_files() -> list[Path]:
+    return sorted(V2_DIR.glob("*.txt"))
+
+
+def v2_fixtures() -> list[dict]:
+    """[{slug, code, kind, expected, intake, guide_id, text}] for the 13 round-2 cases (reviewed intakes)."""
+    out = []
+    for t in v2_files():
+        code = t.name.split("_")[0]
+        out.append({"slug": t.stem, "code": code, "kind": "v2", "expected": EXPECTED_V2[code], "guide_id": None,
+                    "text": t.read_text(encoding="utf-8"),
+                    "intake": json.loads(t.with_suffix(".intake.json").read_text(encoding="utf-8"))})
     return out
 
 

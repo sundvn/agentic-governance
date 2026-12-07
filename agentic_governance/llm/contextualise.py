@@ -25,7 +25,7 @@ from ..rules import Assessment
 from .narrative import guard_narrative
 from .providers import Provider
 
-PROMPT_VERSION = "contextualise-1"
+PROMPT_VERSION = "contextualise-2"
 LABEL = "Contextual text written by an LLM within fixed controls"
 VARIES = "LLM text may vary between runs; tier and controls do not."
 BUDGET = {"contextual_text": 220, "why_here": 120, "evidence": 160, "owner_role": 90, "kpi": 90, "red_flag": 80,
@@ -33,16 +33,33 @@ BUDGET = {"contextual_text": 220, "why_here": 120, "evidence": 160, "owner_role"
 MAX_KPIS, MAX_FLAGS, MAX_ASSUMPTIONS, MAX_ADDS = 4, 5, 5, 3
 MANDATORY_BASE = ("GC-2.1", "GC-2.3", "GC-5.2")
 
+PROMPT_MARGIN = 0.85   # R2-5: the model is told each budget minus 15%, so a normal answer never needs cutting
+
+
+def told(key: str) -> int:
+    """The length limit stated to the model for a field (the budget minus 15%)."""
+    return int(BUDGET[key] * PROMPT_MARGIN)
+
+
 SYSTEM = (
     "You tailor an AI-agent governance report to one use case. The tier and the list of controls are FIXED by a rules "
     "engine; you must not change, dispute or restate the tier, and you may only write about the control ids given. "
-    "For each given control write contextual_text (at most 220 characters: what this control means for THIS use case, "
-    "concretely, naming the systems, people and actions in the description) and why_here (at most 120 characters). "
-    "Add evidence (a short quote from the description) when you can. Do not repeat the canonical statement. "
-    "You may propose additions or drops in proposals, with a reason; they are reviewed, not applied. "
-    "Also give owner_role (the accountable role for this agent), up to 4 measurable kpis, up to 5 red_flags (observable "
-    "warning signs), assumptions (anything you inferred) and a summary of 120-180 words for a risk committee. "
+    f"For each given control write contextual_text (at most {told('contextual_text')} characters: what this control means "
+    "for THIS use case, concretely, naming the systems, people and actions in the description) and why_here (at most "
+    f"{told('why_here')} characters). Add evidence (a short quote from the description, at most {told('evidence')} "
+    "characters) when you can. Do not repeat the canonical statement. "
+    f"You may propose additions or drops in proposals, with a reason (at most {told('reason')} characters); they are "
+    f"reviewed, not applied. Also give owner_role (at most {told('owner_role')} characters), up to {MAX_KPIS} measurable "
+    f"kpis (each at most {told('kpi')} characters), up to {MAX_FLAGS} red_flags (observable warning signs, each at most "
+    f"{told('red_flag')} characters), up to {MAX_ASSUMPTIONS} assumptions (anything you inferred, each at most "
+    f"{told('assumption')} characters, as 'field = value: reason') and a summary of 120-150 words (at most "
+    f"{told('summary')} characters) for a risk committee. Write complete sentences within every limit. "
     "Return JSON only with keys controls, proposals, owner_role, kpis, red_flags, assumptions, summary.")
+
+SHORTEN_SYSTEM = (
+    "You shorten text fields of a governance report. For each field, rewrite the text so it is at most `limit` "
+    "characters, in complete sentences, keeping the facts, names and control ids. Do not add new facts. "
+    'Return JSON only: {"fields": {"<key>": "<shortened text>"}}.')
 
 
 # ------------------------------------------------------------------ request
@@ -103,19 +120,78 @@ _SENT = re.compile(r"(?<=[.!?])\s+")
 
 
 def truncate(text: str, limit: int) -> str:
-    """Clip to `limit` characters at a sentence boundary (or a word boundary with an ellipsis)."""
-    t = " ".join(str(text or "").split())
-    if len(t) <= limit:
-        return t
-    out = ""
-    for sent in _SENT.split(t):
-        nxt = (out + " " + sent).strip()
-        if len(nxt) > limit:
-            break
-        out = nxt
-    if out:
+    """Shorten to `limit` characters at a sentence boundary; failing that a clause or word boundary ending with a full
+    stop. Never mid-word and never with an ellipsis (R2-5)."""
+    from ..text import fit_text
+    return fit_text(text, limit)
+
+
+def over_budget(raw: dict) -> dict:
+    """{key: (text, budget)} for every free-text field in a raw LLM reply that is longer than its budget."""
+    out: dict = {}
+    if not isinstance(raw, dict):
         return out
-    return t[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+    def chk(key, val, b):
+        if isinstance(val, str) and len(" ".join(val.split())) > BUDGET[b]:
+            out[key] = (" ".join(val.split()), BUDGET[b])
+    for n, c in enumerate(raw.get("controls") or []):
+        if isinstance(c, dict):
+            for f in ("contextual_text", "why_here", "evidence"):
+                chk(f"controls.{n}.{f}", c.get(f), f)
+    chk("owner_role", raw.get("owner_role"), "owner_role")
+    chk("summary", raw.get("summary"), "summary")
+    for key, b in (("kpis", "kpi"), ("red_flags", "red_flag"), ("assumptions", "assumption")):
+        if isinstance(raw.get(key), list):
+            for n, x in enumerate(raw[key]):
+                chk(f"{key}.{n}", x, b)
+    props = raw.get("proposals") if isinstance(raw.get("proposals"), dict) else {}
+    for kind in ("add", "drop"):
+        for n, x in enumerate(props.get(kind) or []):
+            if isinstance(x, dict):
+                chk(f"proposals.{kind}.{n}.reason", x.get("reason"), "reason")
+    return out
+
+
+def _set(raw: dict, key: str, val: str) -> None:
+    parts = key.split(".")
+    cur = raw
+    for k in parts[:-1]:
+        cur = cur[int(k)] if isinstance(cur, list) else cur[k]
+    last = parts[-1]
+    if isinstance(cur, list):
+        cur[int(last)] = val
+    else:
+        cur[last] = val
+
+
+def reprompt_shorten(raw: dict, provider: Provider) -> dict:
+    """One re-prompt asking the model to shorten the fields that are still over budget. Returns an audit entry
+    {fields, shortened, still_over, status}; raw is updated in place with the shortened texts that now fit."""
+    over = over_budget(raw)
+    entry = {"fields": sorted(over), "shortened": [], "still_over": [], "status": "not needed"}
+    if not over:
+        return entry
+    req = {"fields": [{"key": k, "limit": int(b * PROMPT_MARGIN), "text": t} for k, (t, b) in over.items()]}
+    try:
+        reply = provider.chat(SHORTEN_SYSTEM, json.dumps(req, ensure_ascii=False))
+        m = re.search(r"\{.*\}", reply or "", re.S)
+        got = json.loads(m.group(0)).get("fields", {}) if m else {}
+        got = got if isinstance(got, dict) else {}
+        entry["status"] = "ok"
+    except Exception as e:  # noqa: BLE001 - the deterministic cut is the fallback
+        got, entry["status"] = {}, f"failed: {type(e).__name__}"
+    for k, (t, b) in over.items():
+        v = got.get(k)
+        if isinstance(v, str) and v.strip() and len(" ".join(v.split())) <= b:
+            try:
+                _set(raw, k, " ".join(v.split()))
+                entry["shortened"].append(k)
+                continue
+            except (KeyError, IndexError, ValueError, TypeError):
+                pass
+        entry["still_over"].append(k)
+    return entry
 
 
 def _clean(text, limit: int, a: Assessment, allowed: set, actions: list | None = None, label: str = "") -> str:
@@ -196,14 +272,15 @@ def validate_contextual(raw, a: Assessment) -> tuple[dict, list]:
             actions.append(f"control {cid}: empty after checks, canonical text used")
             continue
         if len(raw_text) > BUDGET["contextual_text"]:
-            actions.append(f"control {cid}: contextual_text truncated to {BUDGET['contextual_text']}")
+            actions.append(f"control {cid}: contextual_text over {BUDGET['contextual_text']} characters, shortened at a "
+                           "sentence boundary")
         canon = (D.control(cid) or {}).get("statement", "")
         if canon and _similar(text, canon):
             actions.append(f"control {cid}: restates the canonical statement, canonical text used")
             continue
         why = _clean(c.get("why_here", ""), BUDGET["why_here"], a, allowed)
         if isinstance(c.get("why_here"), str) and len(" ".join(c["why_here"].split())) > BUDGET["why_here"]:
-            actions.append(f"control {cid}: why_here truncated to {BUDGET['why_here']}")
+            actions.append(f"control {cid}: why_here over {BUDGET['why_here']} characters, shortened at a sentence boundary")
         controls[cid] = {"contextual_text": text, "why_here": why,
                          "evidence": _clean(c.get("evidence", ""), BUDGET["evidence"], a, allowed)}
     def _list(key, n, lim):
@@ -221,6 +298,17 @@ def validate_contextual(raw, a: Assessment) -> tuple[dict, list]:
     if n_ctx < n_shown:
         actions.append(f"{n_shown - n_ctx} of {n_shown} shown controls have no valid contextual text: canonical text used")
     return clean, actions
+
+
+def _parse(raw):
+    if isinstance(raw, dict):
+        return raw
+    m = re.search(r"\{.*\}", raw or "", re.S)
+    try:
+        v = json.loads(m.group(0)) if m else None
+    except json.JSONDecodeError:
+        return None
+    return v if isinstance(v, dict) else None
 
 
 def _similar(a: str, b: str) -> bool:
@@ -267,16 +355,24 @@ def contextualise(a: Assessment, provider: Provider, use_redaction: bool = False
         f = cdir / f"{key}.json"
         if f.exists():
             raw, cache_state = f.read_text(encoding="utf-8"), "hit"
+    reprompt = {"fields": [], "shortened": [], "still_over": [], "status": "not needed"}
     if raw is None:
         raw = provider.chat(SYSTEM, payload)
-        if cdir is not None:
+        parsed = _parse(raw)
+        if parsed is not None and over_budget(parsed):
+            reprompt = reprompt_shorten(parsed, provider)   # R2-5: once, then the deterministic sentence-boundary cut
+            raw = json.dumps(parsed, ensure_ascii=False)
+        if cdir is not None:   # the cache keeps the reply after the re-prompt, so a hit needs no further call
             cdir.mkdir(parents=True, exist_ok=True)
             (cdir / f"{key}.json").write_text(raw, encoding="utf-8")
             cache_state = "miss"
     clean, actions = validate_contextual(raw, a)
+    if reprompt["fields"]:
+        actions.insert(0, f"re-prompt: {len(reprompt['fields'])} field(s) over budget; {len(reprompt['shortened'])} "
+                          f"shortened by the model, {len(reprompt['still_over'])} cut at a sentence boundary")
     audit = {"provider": provider.cfg.name, "model": model, "prompt_version": PROMPT_VERSION,
              "data_sha256": a.data_sha256, "cache": cache_state, "cache_key": key if cdir is not None else "",
-             "validated": clean, "validator_actions": actions,
+             "validated": clean, "validator_actions": actions, "reprompt": reprompt,
              "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
              "note": "" if cdir is not None else VARIES}
     return apply(a, clean, audit)

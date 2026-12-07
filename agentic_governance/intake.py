@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
+from .text import fit_text
+
 AGENT_TYPES = {
     "coding": "Coding agent",
     "engineered": "Engineered agent (built with code and agentic AI frameworks)",
@@ -28,7 +30,9 @@ ACTIONS = {
     "external_messages": "Sends messages to people outside the organisation",
     "code_execution": "Runs code or commands",
     "production_change": "Changes production systems",
-    "payments": "Initiates payments or financial transactions",
+    "commits_spend": "Commits spend: raises purchase orders, places bids, accepts quotes or contracts",
+    "issues_credit_refund": "Issues credits, refunds or goodwill adjustments to customers",
+    "moves_money": "Moves money: pays out, transfers or charges a card or account",
     "decisions_about_people": "Makes or shapes decisions about people (hiring, credit, claims, benefits)",
     "public_service_delivery": "Delivers public services to citizens",
 }
@@ -47,8 +51,45 @@ SECTORS = {
     "health": "Health",
     "hr": "HR / employment",
     "public_sector": "Public sector / government",
-    "critical_infrastructure": "Critical infrastructure",
+    "telecom": "Telecom",
+    "manufacturing": "Manufacturing",
+    "energy_utilities": "Energy and utilities",
+    "retail": "Retail and consumer goods",
+    "pharma_life_sciences": "Pharma and life sciences",
+    "education": "Education",
+    "critical_infrastructure": "Other critical infrastructure (transport, water, defence); set operates_critical_function separately",
 }
+# Legacy action names accepted on input and mapped to the current ones (R2-3: payments split into three).
+ACTION_ALIASES = {"payments": "moves_money"}
+MONEY_ACTIONS = ("commits_spend", "issues_credit_refund", "moves_money")
+# Business domain or function (R2-1): what the agent does, independent of its shape. Used to pick a reference guide.
+DOMAINS = {
+    "customer_service": "Customer service and support",
+    "software_delivery": "Software delivery (coding, data pipelines, patching, CI/CD)",
+    "procurement_finance": "Procurement, accounts payable and finance operations",
+    "hr_people": "HR, recruitment and employee services",
+    "credit_lending": "Credit and lending decisions",
+    "insurance_claims": "Insurance claims",
+    "it_operations": "IT operations and service management",
+    "security_operations": "Security operations (SOC, incident response)",
+    "research_knowledge": "Research and knowledge work",
+    "sales_marketing": "Sales and marketing",
+    "public_services": "Public services to citizens",
+    "clinical_care": "Clinical care and healthcare delivery",
+    "drug_safety": "Drug safety and pharmacovigilance",
+    "energy_operations": "Energy, facilities and trading operations",
+    "personal_assistant": "Personal or executive assistant",
+    "other": "Other",
+}
+# Signals of an open / ambient agent (R2-4). Tested before the build method.
+AMBIENT = {
+    "always_on": "Always on: runs continuously or around the clock",
+    "self_initiated": "Starts its own tasks or acts when it judges fit, without a request",
+    "standing_goals": "Has standing or open-ended goals it pursues and adapts over time",
+    "open_channels": "Works over open channels (email, messaging, other people's agents)",
+    "marketplace_skills": "Installs skills, plugins or tools from a public marketplace",
+}
+MAX_ASSUMPTIONS, ASSUMPTION_CHARS = 5, 200
 USERS = {
     "internal_small": "A small internal team",
     "internal_large": "Many internal users",
@@ -85,11 +126,39 @@ CHOICES = {
     "users_affected": USERS,
     "reversibility": REVERSIBILITY,
 }
-MULTI = {"actions": ACTIONS, "external_connections": CONNECTIONS, "jurisdictions": JURISDICTIONS, "interaction_setting": INTERACTION}
+MULTI = {"actions": ACTIONS, "external_connections": CONNECTIONS, "jurisdictions": JURISDICTIONS, "interaction_setting": INTERACTION,
+         "ambient_signals": AMBIENT}
+
+
+def normalize_actions(acts) -> list:
+    """Map legacy action names (payments) to the current ones, keeping order and dropping duplicates."""
+    out = []
+    for a in acts or []:
+        a = ACTION_ALIASES.get(a, a)
+        if a not in out:
+            out.append(a)
+    return out
+
+
+def is_ambient(signals) -> bool:
+    """The open / ambient test (R2-4): at least two signals, one of them always-on or marketplace skills."""
+    s = set(signals or [])
+    return len(s) >= 2 and bool(s & {"always_on", "marketplace_skills"})
 
 
 class IntakeError(ValueError):
     pass
+
+
+def fit_assumptions(xs: list) -> list:
+    """At most MAX_ASSUMPTIONS assumptions of up to ASSUMPTION_CHARS characters, shortened at a sentence or clause
+    boundary (never mid-word, never with an ellipsis)."""
+    out = []
+    for x in xs or []:
+        t = fit_text(str(x), ASSUMPTION_CHARS)
+        if t and t not in out:
+            out.append(t)
+    return out[:MAX_ASSUMPTIONS]
 
 
 @dataclass
@@ -121,9 +190,23 @@ class Intake:
     interaction_setting: list[str] = field(default_factory=list)  # derived when empty
     # Per-capability tiering (behind a flag): [{name, autonomy?, actions?, reversibility?, ...}]
     capabilities: list = field(default_factory=list)
+    # R2-2: the agent controls or materially affects an essential service (grid or network operations, not a
+    # customer-care bot for a utility or telco). With acting autonomy this sets the Tier 4 minimum.
+    operates_critical_function: bool = False
+    # R2-3: optional per-action limits for money actions: {action: {"limit": 25000, "currency": "USD", "per": "PO"}}
+    money_limits: dict = field(default_factory=dict)
+    domain: str = ""                     # R2-1: business domain / function (DOMAINS); inferred from the text when empty
+    ambient_signals: list[str] = field(default_factory=list)   # R2-4: open / ambient signals found in the text
+    agent_type_reason: str = ""          # R2-4: why this agent type (evidence from the text, or the rule that set it)
 
     def validate(self) -> "Intake":
         errs = []
+        if isinstance(self.actions, list):
+            self.actions = normalize_actions(self.actions)
+        if isinstance(self.capabilities, list):
+            for c in self.capabilities:
+                if isinstance(c, dict) and isinstance(c.get("actions"), list):
+                    c["actions"] = normalize_actions(c["actions"])
         for k, allowed in CHOICES.items():
             if getattr(self, k) not in allowed:
                 errs.append(f"{k}={getattr(self, k)!r} not in {sorted(allowed)}")
@@ -133,6 +216,17 @@ class Intake:
                 errs.append(f"{k} has unknown values {bad}; allowed {sorted(allowed)}")
         if not self.actions:
             errs.append("actions must not be empty")
+        if self.domain and self.domain not in DOMAINS:
+            errs.append(f"domain={self.domain!r} not in {sorted(DOMAINS)}")
+        if not isinstance(self.money_limits, dict):
+            errs.append("money_limits must be an object {action: {limit, currency, per}}")
+        else:
+            for k, v in self.money_limits.items():
+                if k not in MONEY_ACTIONS or not isinstance(v, dict) or not isinstance(v.get("limit"), (int, float)) \
+                        or isinstance(v.get("limit"), bool) or v["limit"] < 0:
+                    errs.append(f"money_limits[{k!r}]: use one of {list(MONEY_ACTIONS)} with a non-negative numeric limit")
+        if not isinstance(self.operates_critical_function, bool):
+            errs.append("operates_critical_function must be true or false")
         if not isinstance(self.assumptions, list) or not all(isinstance(x, str) for x in self.assumptions):
             errs.append("assumptions must be a list of strings")
         if not isinstance(self.dimensions, dict):
@@ -175,7 +269,17 @@ class Intake:
             kw["assumptions"] = [kw["assumptions"]] if kw["assumptions"].strip() else []
         if "vendor_model" in kw and isinstance(kw["vendor_model"], str):
             kw["vendor_model"] = kw["vendor_model"].strip().lower() in ("true", "yes", "1", "y")
+        if "actions" in kw and isinstance(kw["actions"], list):
+            kw["actions"] = normalize_actions(kw["actions"])
+        if isinstance(kw.get("money_limits"), dict):
+            kw["money_limits"] = {ACTION_ALIASES.get(k, k): v for k, v in kw["money_limits"].items()}
+        # Legacy intakes: sector critical_infrastructure used to imply operating a critical function.
+        if kw.get("sector") == "critical_infrastructure" and "operates_critical_function" not in kw:
+            kw["operates_critical_function"] = True
+        if isinstance(kw.get("operates_critical_function"), str):
+            kw["operates_critical_function"] = kw["operates_critical_function"].strip().lower() in ("true", "yes", "1", "y")
         obj = cls(**kw)
+        obj.assumptions = fit_assumptions(obj.assumptions) if isinstance(obj.assumptions, list) else obj.assumptions
         if not strict:
             default = cls()
             for k, allowed in CHOICES.items():
@@ -187,7 +291,21 @@ class Intake:
                 obj.actions = ["read_only"]
             if not obj.jurisdictions:
                 obj.jurisdictions = ["IN"]
-            obj.assumptions = [" ".join(str(x).split())[:240] for x in (obj.assumptions or []) if str(x).strip()][:8]
+            if obj.domain not in DOMAINS:
+                obj.domain = ""
+            obj.agent_type_reason = fit_text(str(obj.agent_type_reason or ""), 200)
+            lim = obj.money_limits if isinstance(obj.money_limits, dict) else {}
+            ml = {}
+            for k, v in lim.items():
+                if k in MONEY_ACTIONS and isinstance(v, dict):
+                    try:
+                        n = float(v.get("limit"))
+                    except (TypeError, ValueError):
+                        continue
+                    if n >= 0:
+                        ml[k] = {"limit": n, "currency": str(v.get("currency") or "USD").upper()[:3],
+                                 **({"per": str(v["per"])[:30]} if v.get("per") else {})}
+            obj.money_limits = ml
             obj.source_text = obj.source_text if isinstance(obj.source_text, str) else ""
             dims = obj.dimensions if isinstance(obj.dimensions, dict) else {}
             clean = {}
@@ -201,7 +319,7 @@ class Intake:
             obj.dimensions = clean
             for name in ("dimension_rationale", "dimension_evidence"):
                 val = getattr(obj, name)
-                setattr(obj, name, {k: " ".join(str(t).split())[:240] for k, t in (val.items() if isinstance(val, dict) else [])
+                setattr(obj, name, {k: fit_text(str(t), 240) for k, t in (val.items() if isinstance(val, dict) else [])
                                     if k in DIMENSION_CODES and str(t).strip()})
             caps = []
             for c in obj.capabilities if isinstance(obj.capabilities, list) else []:
@@ -230,8 +348,17 @@ def schema_for_prompt() -> str:
     for k, allowed in MULTI.items():
         lines.append(f'  {k}: list of {list(allowed)}')
     lines.append('  vendor_model: true if a third-party model or agent platform is used, else false')
-    lines.append('  agent_type: coding = coding agents; engineered = built with code and agentic AI frameworks; '
-                 'platform = created via the UI of an AI platform; open = open / ambient autonomous agents such as Hermes or OpenClaw')
+    lines.append('  agent_type: decide open FIRST. open = open / ambient agent: always on, starts its own tasks, pursues standing '
+                 'goals, works over open channels or installs marketplace skills (e.g. Hermes, OpenClaw, an always-on personal '
+                 'or security agent), whatever it is built with. Only if it is not open: coding = coding agents; engineered = '
+                 'built with code and agentic AI frameworks; platform = created via the UI of an AI platform')
+    lines.append('  agent_type_reason: one short sentence quoting the words that decided the agent type')
+    lines.append('  domain: the business function, one of ' + str(list(DOMAINS)))
+    lines.append('  operates_critical_function: true ONLY when the agent controls or materially affects an essential service '
+                 '(grid, network or plant operations, power trading, water, transport); false for customer service, billing '
+                 'or back-office agents of a telco or utility')
+    lines.append('  money_limits: object {commits_spend|issues_credit_refund|moves_money: {limit: number, currency: ISO code, '
+                 'per: e.g. "PO", "day", "claim"}} for every limit the text states; omit when no limit is stated')
     lines.append('  role: provider = builds or offers the agent or platform to others; deployer = uses it in its own organisation; both')
     lines.append('  dimensions: optional object {D1..D10: 0-3} for the NASSCOM contextual risk dimensions (D1 autonomy, D2 impact, '
                  'D3 reversibility, D4 scale, D5 user exposure, D6 data, D7 tools, D8 environment, D9 sector, D10 consequences); '
@@ -240,6 +367,7 @@ def schema_for_prompt() -> str:
                  '(a score of 2 or 3 without a quote from the text is discarded)')
     lines.append('  dimension_rationale: object {Dn: one short reason}')
     lines.append('  interaction_setting: list of agent_to_agent, agent_to_business, agent_to_consumer (who the agent deals with)')
-    lines.append('  assumptions: list of short strings, one per value you chose without direct evidence in the text '
-                 '(say what you assumed and why); empty list if every value is supported by the text')
+    lines.append(f'  assumptions: at most {MAX_ASSUMPTIONS} strings of at most {int(ASSUMPTION_CHARS * 0.85)} characters, each '
+                 '"field = value: reason", one per value you chose without direct evidence in the text; empty list if every '
+                 'value is supported by the text')
     return "\n".join(lines)

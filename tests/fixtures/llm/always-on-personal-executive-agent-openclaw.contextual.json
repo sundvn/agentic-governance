@@ -137,7 +137,7 @@
   "Overrides rise week on week"
  ],
  "assumptions": [
-  "Assumed the small internal team using it are affected as described."
+  "users_affected = the small internal team using it: assumed as described."
  ],
  "summary": "The always-on personal executive agent moves money for the small internal team using it and is assessed at Tier 4. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web and third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
 }

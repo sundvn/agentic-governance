@@ -1,0 +1,137 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the always-on personal agent for a cardiologist cannot exceed when it moves money (value, volume, scope), and who may raise them.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the always-on personal agent for a cardiologist must never do for the partners it deals with and find any copies running outside the register.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the always-on personal agent for a cardiologist, record its intake and confirm the tier before it moves money.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the always-on personal agent for a cardiologist a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the always-on personal agent for a cardiologist before it connects to the open web and third-party APIs.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-4.3",
+   "contextual_text": "Roll the always-on personal agent for a cardiologist out in stages, widening what it may do only as evidence builds.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the always-on personal agent for a cardiologist misbehaves on the open web and third-party APIs, and who files.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-6.3",
+   "contextual_text": "Have an independent party verify the always-on personal agent for a cardiologist's controls before go-live.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the always-on personal agent for a cardiologist: owner, purpose, tools, tier and approvals.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "A busy cardiologist runs an always-on personal AI"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the always-on personal agent for a cardiologist its own credentialed identity so every call to the open web and third-party APIs is attributable.",
+   "why_here": "interacts with external agents or DPI"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the always-on personal agent for a cardiologist's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-5",
+   "contextual_text": "Run the always-on personal agent for a cardiologist's code in a sandbox with no route to production data unless approved.",
+   "why_here": "open / ambient agent with third-party skills"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the always-on personal agent for a cardiologist to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "reaches the internet or DPI"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the always-on personal agent for a cardiologist may load; review any new one before use.",
+   "why_here": "open / ambient agent with third-party skills"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the always-on personal agent for a cardiologist takes against policy at the gateway before it moves money.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the always-on personal agent for a cardiologist's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the always-on personal agent for a cardiologist's inputs, tool calls and outputs with one trace id across the open web and third-party APIs.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the always-on personal agent for a cardiologist's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the always-on personal agent for a cardiologist can be stopped within minutes.",
+   "why_here": "open / ambient agent with third-party skills"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the always-on personal agent for a cardiologist with its owner, purpose, tools and tier; nothing unregistered reaches the open web and third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the always-on personal agent for a cardiologist with realistic attacks on how it moves money before each release.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": []
+ },
+ "owner_role": "Clinical safety officer",
+ "kpis": [
+  "Share of always-on personal agent for a cardiologist actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The always-on personal agent for a cardiologist acts on the open web and third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = the partners it deals with: assumed as described."
+ ],
+ "summary": "The always-on personal agent for a cardiologist moves money for the partners it deals with and is assessed at Tier 4. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web and third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

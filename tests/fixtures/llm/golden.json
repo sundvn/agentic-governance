@@ -138,6 +138,7 @@
   "suggested": [],
   "flagged": [],
   "validator_actions": [
+   "re-prompt: 1 field(s) over budget; 1 shortened by the model, 0 cut at a sentence boundary",
    "drop GC-3.4: refused (mandatory or floor control)"
   ],
   "kpis": 4,
@@ -230,8 +231,9 @@
   "suggested": [],
   "flagged": [],
   "validator_actions": [
+   "re-prompt: 2 field(s) over budget; 1 shortened by the model, 1 cut at a sentence boundary",
    "add GC-99.1: not in the catalog, ignored",
-   "control GC-1.2: contextual_text truncated to 220",
+   "control GC-1.2: contextual_text over 220 characters, shortened at a sentence boundary",
    "control GC-2.2: sentence(s) naming another tier or an unselected control removed",
    "control GC-11.9: not in the catalog, dropped",
    "control GC-6.4: not selected for this use case, dropped"
@@ -279,6 +281,7 @@
   "suggested": [],
   "flagged": [],
   "validator_actions": [
+   "re-prompt: 1 field(s) over budget; 1 shortened by the model, 0 cut at a sentence boundary",
    "drop GC-2.1: refused (mandatory or floor control)",
    "kpis: kept the first 4 of 5"
   ],
@@ -348,7 +351,6 @@
    "GC-2.1",
    "GC-1.5",
    "GC-8.1",
-   "GC-9.1",
    "GC-5.2"
   ],
   "cf": [
@@ -373,8 +375,7 @@
    "GC-1.5",
    "GC-2.1",
    "GC-5.2",
-   "GC-8.1",
-   "GC-9.1"
+   "GC-8.1"
   ],
   "suggested": [],
   "flagged": [],
@@ -479,6 +480,7 @@
   ],
   "flagged": [],
   "validator_actions": [
+   "re-prompt: 1 field(s) over budget; 1 shortened by the model, 0 cut at a sentence boundary",
    "add GC-7.4: accepted as suggested by analysis (not a must-have)",
    "drop GC-2.1: refused (mandatory or floor control)"
   ],
@@ -537,6 +539,7 @@
    "GC-8.1"
   ],
   "validator_actions": [
+   "re-prompt: 1 field(s) over budget; 1 shortened by the model, 0 cut at a sentence boundary",
    "drop GC-8.1: kept and flagged for reviewer",
    "kpis: kept the first 4 of 5"
   ],
@@ -658,6 +661,7 @@
   ],
   "flagged": [],
   "validator_actions": [
+   "re-prompt: 1 field(s) over budget; 1 shortened by the model, 0 cut at a sentence boundary",
    "add GC-6.3: accepted as suggested by analysis (not a must-have)"
   ],
   "kpis": 4,
@@ -719,6 +723,7 @@
   "suggested": [],
   "flagged": [],
   "validator_actions": [
+   "re-prompt: 2 field(s) over budget; 2 shortened by the model, 0 cut at a sentence boundary",
    "drop GC-2.1: refused (mandatory or floor control)"
   ],
   "kpis": 4,
@@ -776,6 +781,7 @@
    "GC-8.1"
   ],
   "validator_actions": [
+   "re-prompt: 1 field(s) over budget; 1 shortened by the model, 0 cut at a sentence boundary",
    "drop GC-8.1: kept and flagged for reviewer"
   ],
   "kpis": 4,
@@ -837,6 +843,7 @@
   ],
   "flagged": [],
   "validator_actions": [
+   "re-prompt: 1 field(s) over budget; 1 shortened by the model, 0 cut at a sentence boundary",
    "add GC-6.4: accepted as suggested by analysis (not a must-have)",
    "kpis: kept the first 4 of 5"
   ],

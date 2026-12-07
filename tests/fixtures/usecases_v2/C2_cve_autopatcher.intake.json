@@ -1,0 +1,33 @@
+{
+ "name": "Autonomous CVE patching agent across 400 repositories",
+ "agent_type": "coding",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "code_execution",
+  "production_change"
+ ],
+ "data_sensitivity": "confidential",
+ "sector": "technology",
+ "users_affected": "external_large",
+ "external_connections": [
+  "internet",
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "US",
+  "EU"
+ ],
+ "domain": "software_delivery",
+ "agent_type_reason": "GitHub Copilot coding agent that upgrades dependencies and opens and merges pull requests.",
+ "assumptions": [
+  "external_connections include internet: dependency upgrades pull packages from public registries.",
+  "reversibility = partly_reversible: deploys can be rolled back, but a malicious package may already have run.",
+  "jurisdictions = US, EU: the customers' regions; the company's own country is not stated."
+ ],
+ "description": "A global SaaS company runs an autonomous coding agent (GitHub Copilot coding agent) across about 400 repositories to fix security vulnerabilities. It picks up Dependabot and Snyk alerts, upgrades dependencies, fixes breaking changes, runs tests and opens pull requests. Patch and minor upgrades with passing tests are auto-merged and deployed by the existing CD pipeline without human review; major upgrades wait for a code owner. The agent has write access to all repositories and can trigger deployments to production for about 2,000 enterprise customers in the US and EU."
+}

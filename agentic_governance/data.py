@@ -115,6 +115,43 @@ def incidents() -> list[dict]:
 GRADE_ORDER = {"Vendor-confirmed": 0, "Corroborated": 1, "Reported (hedged)": 2, "Attempted": 3}
 
 
+def incident_tags() -> dict:
+    """{incident id: {agent_types, sectors, uncertain}} from data/incident_tags.json (scripts/tag_incidents.py)."""
+    try:
+        return {t["id"]: t for t in _load("incident_tags.json")["tags"]}
+    except FileNotFoundError:
+        return {}
+
+
+INCIDENT_MIN = 0.5
+
+
+def _tag_score(values: list, uncertain: bool, mine: str, untagged: float) -> float:
+    if not values:
+        return untagged
+    if mine in values:
+        return 0.35 if uncertain else 0.5
+    return 0.0
+
+
+def incident_match(x: dict, agent_type: str, sector: str) -> float:
+    """0..1: how well an incident matches an agent type and sector. Type: 0.5 tagged match (0.35 uncertain), 0.15
+    untagged, 0 another type. Sector: 0.5 match (0.35 uncertain), 0.25 untagged (cross-sector), 0 another sector."""
+    t = incident_tags().get(x["id"], {"agent_types": [], "sectors": [], "uncertain": []})
+    unc = set(t.get("uncertain", []))
+    return round(_tag_score(t["agent_types"], agent_type in unc, agent_type, 0.15)
+                 + _tag_score(t["sectors"], sector in unc, sector, 0.25), 2)
+
+
+def incidents_for_case(failure: int, agent_type: str, sector: str) -> list[dict]:
+    """Incidents mapped to F<failure> that match the agent type and sector (score >= INCIDENT_MIN), best match first,
+    then strongest evidence, then most specific. Empty when nothing matches well enough (R2-6)."""
+    xs = [(incident_match(x, agent_type, sector), x) for x in incidents_for(failure)]
+    xs = [(m, x) for m, x in xs if m >= INCIDENT_MIN]
+    xs.sort(key=lambda t: (-t[0], GRADE_ORDER.get(t[1]["grade"], 9), len(t[1]["failures"])))
+    return [{**x, "match": m} for m, x in xs]
+
+
 def incidents_for(failure: int) -> list[dict]:
     """Incidents mapped to failure category F<failure>, strongest evidence first, then most specific."""
     xs = [x for x in incidents() if failure in x["failures"]]
@@ -132,15 +169,31 @@ def site_link(kind: str) -> str:
     return f"{r['base']}#/{route}" if route in r["routes"] else ""
 
 
-def badge_link(badge: str) -> str:
-    """Link for a badge text such as 'F13', 'D3', 'GC-2.1', 'CF-9' or 'CF-9.2'."""
+TRUSTABLE_LETTERS = {"Tp", "R", "U", "S", "Tr", "A", "B", "L", "E"}
+
+
+def badge_link(badge: str, kind: str | None = None) -> str:
+    """Link for a badge such as 'F13', 'D3', 'GC-2.1', 'CF-9', 'CF-9.2', 'S4' (SCALES) or, with kind='TRUSTABLE',
+    a TRUSTABLE letter. Badges open the site's section page (the site has no per-control anchors)."""
     b = str(badge)
-    for kind in ("GC", "CF"):
-        if b.startswith(kind + "-"):
-            return site_link(kind)
+    if kind:
+        return site_link(kind)
+    for k in ("GC", "CF"):
+        if b.startswith(k + "-"):
+            return site_link(k)
     if len(b) > 1 and b[0] in "FD" and b[1:].isdigit():
         return site_link(b[0])
+    if len(b) == 2 and b[0] == "S" and b[1] in "123456":
+        return site_link("SCALES")
+    if b in ("TRUSTABLE",) or b in TRUSTABLE_LETTERS:
+        return site_link("TRUSTABLE")
     return ""
+
+
+def md_badge(badge: str, kind: str | None = None) -> str:
+    """Markdown link for a badge, or the bare badge when there is no route."""
+    u = badge_link(badge, kind)
+    return f"[{badge}]({u})" if u else str(badge)
 
 
 def raci() -> dict:

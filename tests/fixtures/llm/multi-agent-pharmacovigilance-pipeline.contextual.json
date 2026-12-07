@@ -1,0 +1,131 @@
+{
+ "controls": [
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the multi-agent pharmacovigilance pipeline, record its intake and confirm the tier before it messages people outside the organisation.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the multi-agent pharmacovigilance pipeline a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the multi-agent pharmacovigilance pipeline before it connects to the open web and third-party APIs.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "GC-4.1",
+   "contextual_text": "Register every material change to the multi-agent pharmacovigilance pipeline and re-approve before it messages people outside the organisation again.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the multi-agent pharmacovigilance pipeline misbehaves on the open web and third-party APIs, and who files.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "GC-6.1",
+   "contextual_text": "Include the multi-agent pharmacovigilance pipeline in internal audit's plan at a depth set by its tier.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the multi-agent pharmacovigilance pipeline: owner, purpose, tools, tier and approvals.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "GC-9.1",
+   "contextual_text": "Tell the partners it deals with when the multi-agent pharmacovigilance pipeline is involved and on whose behalf it acts.",
+   "why_here": "It messages people outside the organisation for the partners it deals with.",
+   "evidence": "A pharmaceutical company built a multi-agent pipeline for"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the multi-agent pharmacovigilance pipeline to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "reaches the internet or DPI"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the multi-agent pharmacovigilance pipeline takes against policy at the gateway before it messages people outside the organisation.",
+   "why_here": "sends messages outside the organisation"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the multi-agent pharmacovigilance pipeline's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the multi-agent pharmacovigilance pipeline's inputs, tool calls and outputs with one trace id across the open web and third-party APIs.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the multi-agent pharmacovigilance pipeline's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the multi-agent pharmacovigilance pipeline with its owner, purpose, tools and tier; nothing unregistered reaches the open web and third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the multi-agent pharmacovigilance pipeline its own credentialed identity so every call to the open web and third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the multi-agent pharmacovigilance pipeline's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the multi-agent pharmacovigilance pipeline may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the multi-agent pharmacovigilance pipeline with realistic attacks on how it messages people outside the organisation before each release.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the multi-agent pharmacovigilance pipeline can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-6.3",
+    "reason": "Worth a look given how the multi-agent pharmacovigilance pipeline messages people outside the organisation."
+   }
+  ],
+  "drop": []
+ },
+ "owner_role": "Qualified Person for Pharmacovigilance",
+ "kpis": [
+  "Share of multi-agent pharmacovigilance pipeline actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The multi-agent pharmacovigilance pipeline acts on the open web and third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = the partners it deals with: assumed as described."
+ ],
+ "summary": "The multi-agent pharmacovigilance pipeline messages people outside the organisation for the partners it deals with and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web and third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

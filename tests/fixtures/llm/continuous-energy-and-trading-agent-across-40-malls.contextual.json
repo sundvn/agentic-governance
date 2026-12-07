@@ -1,0 +1,147 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the continuous energy and trading agent across 40 malls cannot exceed when it commits spend (value, volume, scope), and who may raise them.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the continuous energy and trading agent across 40 malls must never do for customers and members of the public and find any copies running outside the register.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the continuous energy and trading agent across 40 malls, record its intake and confirm the tier before it commits spend.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the continuous energy and trading agent across 40 malls a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the continuous energy and trading agent across 40 malls before it connects to third-party APIs.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-4.3",
+   "contextual_text": "Roll the continuous energy and trading agent across 40 malls out in stages, widening what it may do only as evidence builds.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the continuous energy and trading agent across 40 malls misbehaves on third-party APIs, and who files.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-6.3",
+   "contextual_text": "Have an independent party verify the continuous energy and trading agent across 40 malls's controls before go-live.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the continuous energy and trading agent across 40 malls: owner, purpose, tools, tier and approvals.",
+   "why_here": "It commits spend for customers and members of the public.",
+   "evidence": "A mall operator runs a continuous AI agent"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the continuous energy and trading agent across 40 malls's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "commits spend"
+  },
+  {
+   "id": "CF-5",
+   "contextual_text": "Run the continuous energy and trading agent across 40 malls's code in a sandbox with no route to production data unless approved.",
+   "why_here": "open / ambient agent with third-party skills"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the continuous energy and trading agent across 40 malls may load; review any new one before use.",
+   "why_here": "open / ambient agent with third-party skills"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the continuous energy and trading agent across 40 malls takes against policy at the gateway before it commits spend.",
+   "why_here": "commits spend"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the continuous energy and trading agent across 40 malls's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the continuous energy and trading agent across 40 malls's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the continuous energy and trading agent across 40 malls can be stopped within minutes.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the continuous energy and trading agent across 40 malls with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the continuous energy and trading agent across 40 malls its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the continuous energy and trading agent across 40 malls to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the continuous energy and trading agent across 40 malls's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the continuous energy and trading agent across 40 malls with realistic attacks on how it commits spend before each release.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-6.4",
+    "reason": "Worth a look given how the continuous energy and trading agent across 40 malls commits spend."
+   }
+  ],
+  "drop": [
+   {
+    "id": "GC-8.1",
+    "reason": "May duplicate an existing process."
+   }
+  ]
+ },
+ "owner_role": "Head of Energy Operations",
+ "kpis": [
+  "Share of continuous energy and trading agent across 40 malls actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The continuous energy and trading agent across 40 malls acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = customers and members of the public: assumed as described."
+ ],
+ "summary": "The continuous energy and trading agent across 40 malls commits spend for customers and members of the public and is assessed at Tier 4. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

@@ -135,7 +135,7 @@
   "Overrides rise week on week"
  ],
  "assumptions": [
-  "Assumed the small internal team using it are affected as described."
+  "users_affected = the small internal team using it: assumed as described."
  ],
  "summary": "The autonomous incident remediation agent changes production systems for the small internal team using it and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around internal systems. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
 }

@@ -1,0 +1,48 @@
+{
+ "name": "Always-on personal agent for a cardiologist",
+ "agent_type": "open",
+ "role": "deployer",
+ "autonomy": "fully_autonomous",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "external_messages",
+  "moves_money"
+ ],
+ "money_limits": {
+  "moves_money": {
+   "limit": 10000,
+   "currency": "INR",
+   "per": "order"
+  }
+ },
+ "data_sensitivity": "sensitive_personal",
+ "sector": "health",
+ "users_affected": "external_small",
+ "external_connections": [
+  "internet",
+  "third_party_apis",
+  "external_agents"
+ ],
+ "reversibility": "irreversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "domain": "personal_assistant",
+ "ambient_signals": [
+  "always_on",
+  "self_initiated",
+  "standing_goals",
+  "open_channels",
+  "marketplace_skills"
+ ],
+ "agent_type_reason": "Always on, acts without asking, keeps long-term memory, works over email and WhatsApp and installs skills from a public marketplace.",
+ "assumptions": [
+  "autonomy = fully_autonomous: it acts without asking unless told to check first, across all channels.",
+  "users_affected = external_small: her patients and colleagues; the number is not stated.",
+  "vendor_model = true: a third-party model is assumed; the text does not name one.",
+  "jurisdictions = IN: amounts are in INR; no other country is named."
+ ],
+ "description": "A busy cardiologist runs an always-on personal AI agent on her laptop and phone. It reads her email, WhatsApp and calendar continuously, replies to patients and colleagues on her behalf, books and reschedules appointments, orders medical supplies from online stores using her saved card up to INR 10,000, and keeps a long-term memory of patients and preferences. It can install new skills from a public marketplace and talk to other people's assistants to arrange meetings. It acts without asking unless she has told it to check first."
+}

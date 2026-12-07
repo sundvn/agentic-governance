@@ -6,6 +6,8 @@ the PDF renderer (pdf.py) draws the same model with fpdf2 primitives.
 """
 from __future__ import annotations
 
+from . import data as D
+
 from html import escape as e
 
 from .intake import ACTIONS, AGENT_TYPES_SHORT, CONNECTIONS, JURISDICTIONS, SECTORS
@@ -33,7 +35,7 @@ def text_on(fill: str) -> str:
 
 
 ACTION_SHORT = {"read_only": "Read only", "write_internal": "Write internal", "external_messages": "External messages",
-                "code_execution": "Run code", "production_change": "Change production", "payments": "Payments",
+                "code_execution": "Run code", "production_change": "Change production", "commits_spend": "Commit spend", "issues_credit_refund": "Credits / refunds", "moves_money": "Move money",
                 "decisions_about_people": "Decisions on people", "public_service_delivery": "Public services"}
 CONN_SHORT = {"internet": "Web", "third_party_apis": "3rd-party APIs", "external_agents": "External agents", "dpi": "DPI"}
 ROLE_SHORT = {"deployer": "Deployer", "provider": "Provider", "both": "Provider + Deployer"}
@@ -194,9 +196,12 @@ def meters_md(a: Assessment) -> list[str]:
         bar = "■" * (d["score"] + 1) + "□" * (3 - d["score"])
         ov = "**override at 3**" if d.get("override_hit") else ("override dimension" if d["override"] else "")
         src = "" if d["source"] == "derived" else " (from intake)"
-        rows.append(f"| {d['code']} {d['name']} | {bar} {d['score']}{src} | {ov} | {d['anchor']}" +
-                    (" _(interpolated anchor; owner to confirm)_" if d["anchor_source"] != "site" else "") + " |")
-    return ["| Dimension | Score (0-3) | Override | Anchor for this score |", "|---|---|---|---|"] + rows
+        rows.append(f"| {D.md_badge(d['code'])} {d['name']} | {bar} {d['score']}{src} | {ov} | {d['anchor']}" +
+                    (" †" if d["anchor_source"] != "site" else "") + " |")
+    out = ["| Dimension | Score (0-3) | Override | Anchor for this score |", "|---|---|---|---|"] + rows
+    if any(d["anchor_source"] != "site" for d in a.dimensions):
+        out += ["", "_† interpolated anchor (see How this is scored)._"]
+    return out
 
 
 def jurisdiction_names(i: dict) -> str:

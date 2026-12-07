@@ -1,0 +1,121 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the procurement negotiation agents cannot exceed when it commits spend (value, volume, scope), and who may raise them.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the procurement negotiation agents, record its intake and confirm the tier before it commits spend.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the procurement negotiation agents a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the procurement negotiation agents before it connects to third-party APIs and other organisations' agents.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "GC-4.1",
+   "contextual_text": "Register every material change to the procurement negotiation agents and re-approve before it commits spend again.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the procurement negotiation agents misbehaves on third-party APIs and other organisations' agents, and who files.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "GC-6.1",
+   "contextual_text": "Include the procurement negotiation agents in internal audit's plan at a depth set by its tier.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the procurement negotiation agents: owner, purpose, tools, tier and approvals.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A manufacturing company built a CrewAI system of"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the procurement negotiation agents its own credentialed identity so every call to third-party APIs and other organisations' agents is attributable.",
+   "why_here": "interacts with external agents or DPI"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the procurement negotiation agents's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "commits spend"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the procurement negotiation agents takes against policy at the gateway before it commits spend.",
+   "why_here": "commits spend"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the procurement negotiation agents's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the procurement negotiation agents's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the procurement negotiation agents with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs and other organisations' agents.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the procurement negotiation agents may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the procurement negotiation agents's inputs, tool calls and outputs with one trace id across third-party APIs and other organisations' agents.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the procurement negotiation agents with realistic attacks on how it commits spend before each release.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the procurement negotiation agents can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": []
+ },
+ "owner_role": "Head of Procurement",
+ "kpis": [
+  "Share of procurement negotiation agents actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The procurement negotiation agents acts on third-party APIs and other organisations' agents without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = the partners it deals with: assumed as described."
+ ],
+ "summary": "The procurement negotiation agents commits spend for the partners it deals with and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs and other organisations' agents. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

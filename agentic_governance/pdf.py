@@ -8,7 +8,7 @@ from . import policy
 from . import visual as V
 from . import scoring as SC
 from . import data as D
-from .report import (MAX_HOOKS, SECTIONS, assumptions_view, ctx_label, granular_line, granular_total, has_context,
+from .report import (MAX_HOOKS, SECTIONS, assumptions_view, facts_view, ctx_label, granular_line, granular_total, has_context,
                      levers_view, obligations_view, owner_view, red_flags_view, reporting_view, step_text, summary_view)
 from .rules import Assessment
 
@@ -315,6 +315,9 @@ def _header(d: _Doc, a: Assessment) -> float:
     if asm:
         y = d.para(x0, y + 0.3, W * 0.8, "**Assumptions to confirm:** " + _md(" - ".join(asm)),
                    SIZES["small"] + 0.4, "", "#3b3650", md=True)
+    fx = facts_view(a)
+    if fx:
+        y = d.para(x0, y + 0.2, W * 0.8, "**Key facts:** " + _md(" - ".join(fx)) + ".", SIZES["small"] + 0.4, "", "#3b3650", md=True)
     return y + 1.5
 
 

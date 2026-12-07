@@ -1,0 +1,30 @@
+{
+ "name": "SAP Joule accounts payable agent",
+ "agent_type": "platform",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "commits_spend"
+ ],
+ "data_sensitivity": "confidential",
+ "sector": "retail",
+ "users_affected": "external_small",
+ "external_connections": [
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "domain": "procurement_finance",
+ "agent_type_reason": "SAP Joule agents enabled in S/4HANA Finance.",
+ "assumptions": [
+  "commits_spend = yes: it accepts price differences within a 2% tolerance; no currency limit is stated.",
+  "moves_money = no: the AP manager approves the payment run before money moves.",
+  "jurisdictions = IN: South-East Asian countries are not named; add SG or others if in scope."
+ ],
+ "description": "A consumer goods company enabled SAP Joule agents in S/4HANA Finance. The agent matches supplier invoices to purchase orders and goods receipts, resolves small price differences within a 2% tolerance, posts the invoices, and proposes the weekly payment run. An accounts payable manager approves the payment run in SAP before money moves. Joule uses SAP's embedded connectors and the company's existing SAP roles. It processes about 60,000 invoices a month across India and South-East Asia."
+}

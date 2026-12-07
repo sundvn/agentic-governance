@@ -1,0 +1,30 @@
+{
+ "name": "Coding agent in a payments monorepo",
+ "agent_type": "coding",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "code_execution"
+ ],
+ "data_sensitivity": "confidential",
+ "sector": "bfsi",
+ "users_affected": "internal_large",
+ "external_connections": [
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "domain": "software_delivery",
+ "agent_type_reason": "A coding agent (Claude Code style CLI) that writes code, runs tests and opens pull requests.",
+ "assumptions": [
+  "actions exclude production_change: production deploys need a senior engineer's approval.",
+  "data_sensitivity = confidential: staging data is masked; source code of a payments system.",
+  "users_affected = internal_large: the number of engineers is not stated."
+ ],
+ "description": "A payments company in Bengaluru gives its engineers a coding agent (Claude Code style CLI) that works in the main payments monorepo. Engineers assign it Jira tickets; it reads the code, writes changes and unit tests, runs the test suite in a container and opens pull requests. It can merge to the staging branch on its own once CI is green. Production deploys of the UPI settlement service need a senior engineer's approval in the release pipeline. The agent has read access to staging databases with masked customer data and uses a third-party foundation model."
+}

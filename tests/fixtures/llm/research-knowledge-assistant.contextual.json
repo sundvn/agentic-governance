@@ -25,12 +25,6 @@
    "evidence": "Searches internal documents and the web, summarises and"
   },
   {
-   "id": "GC-9.1",
-   "contextual_text": "Tell staff across the organisation when the research & knowledge assistant is involved and on whose behalf it acts.",
-   "why_here": "It reads and summarises information for staff across the organisation.",
-   "evidence": "Searches internal documents and the web, summarises and"
-  },
-  {
    "id": "GC-5.2",
    "contextual_text": "Map which regulator clocks start if the research & knowledge assistant misbehaves on the open web, and who files.",
    "why_here": "It reads and summarises information for staff across the organisation.",
@@ -88,7 +82,7 @@
   "Overrides rise week on week"
  ],
  "assumptions": [
-  "Assumed staff across the organisation are affected as described."
+  "users_affected = staff across the organisation: assumed as described."
  ],
  "summary": "The research & knowledge assistant reads and summarises information for staff across the organisation and is assessed at Tier 1. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
 }

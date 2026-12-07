@@ -42,8 +42,9 @@ FLOORS = [
     "Explicit D-scores in the intake (confirmed by the user, with an evidence quote for scores of 2 or 3) replace the derived ones.",
     "Decisions about people, or any DPI connection: at least Tier 3.",
     "Irreversible actions without per-action approval: at least Tier 3.",
-    "Autonomous action in critical infrastructure, payments with broad discretion, or acting for citizens at scale through DPI: Tier 4.",
-    "Open / ambient agents: at least Tier 3, and Tier 4 with broad discretion or on payments or production.",
+    "Operating a critical function (an essential service) without per-action approval, moving money or committing spend with broad "
+    "discretion, or acting for citizens at scale through DPI: Tier 4.",
+    "Open / ambient agents: at least Tier 3, and Tier 4 with broad discretion or when they move money, commit spend or change production.",
     "Coding agents that change production with broad discretion: at least Tier 3.",
     "Providers of platform or open / ambient agents used beyond a small internal team: at least Tier 2.",
 ]
@@ -81,8 +82,9 @@ def as_markdown() -> str:
     L += [""] + [f"- **{h}.** {b}" for h, b in METHOD]
     L += ["- **Reference use cases.** With a curated guide selected, its steps, owners and hooks are used; the tier still comes "
           "from the engine and the report warns if they differ. Otherwise the closest guide is named only when its similarity is "
-          "0.5 or more (generic read / write actions are ignored; distinctive actions, the riskiest action, agent type, sector and "
-          "who is affected weigh most); below that the report says there is no close reference guide.",
+          "0.65 or more and it is in the same business domain (domain 0.35; then the riskiest action, distinctive actions, agent "
+          "type and sector; generic read / write actions are ignored). A guide from a different domain is never offered; below "
+          "0.65 the report says there is no close reference guide and links to the site's agent-type chapter.",
           "- **EU AI Act Annex III.** With the EU in scope, an intake that places the use in employment (4(a)/(b)), credit scoring "
           "(5(b)) or public benefits (5(a)) is stated as high-risk with the Art. 26 deployer duties; insurance (5(c), life and "
           "health pricing only) stays conditional.",
@@ -97,8 +99,9 @@ def compact_note(a) -> list[str]:
     """The page-2 scoring note for one report (markdown-bold strings); the full method is in SCORING.md."""
     dims = " · ".join(f"{d['code']} {d['score']}" + ("*" if d["source"] != "derived" else "") for d in a.dimensions)
     explicit = any(d["source"] != "derived" for d in a.dimensions)
-    floors = ("Decisions about people or DPI: T3. Irreversible without per-action approval: T3. Autonomous in critical "
-              "infrastructure, money with broad discretion, or citizens at scale through DPI without per-action approval: T4. "
+    floors = ("Decisions about people or DPI: T3. Irreversible without per-action approval: T3. Operating a critical function "
+              "without per-action approval, moving money or committing spend with broad discretion, or citizens at scale through "
+              "DPI without per-action approval: T4. "
               "Open / ambient agents: T3 (T4 with discretion, money or production). Coding agents changing production with "
               "discretion: T3. Providers of platform or open agents beyond a small team: T2.")
     out = [f"**Formula.** Sum of D1-D10 (0-{max_score()}). Cut-offs: {cutoffs()}. {override_line()} Then the minimum tiers; the highest wins.",
@@ -111,6 +114,11 @@ def compact_note(a) -> list[str]:
            "granular controls for this agent type that every agent needs or whose minimum tier is reached. Full method: SCORING.md."]
     if a.guide_used:
         out.append(f"**Reference guide.** Steps, owners and hooks from '{a.guide_used}'; the tier is the engine's.")
+    else:
+        from .report import guide_line
+        gl = guide_line(a)
+        if gl:
+            out.append(f"**Reference guide.** {gl}")
     if a.llm_audit:
         n = len(a.llm_audit.get("validator_actions", []))
         out.append(f"**LLM.** Contextual text only ({a.llm_audit.get('provider')}, {a.llm_audit.get('model') or 'default model'}, "
