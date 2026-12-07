@@ -23,7 +23,7 @@ from agentic_governance.intake import (ACTIONS, AGENT_TYPES, AUTONOMY, CONNECTIO
 from agentic_governance.llm import PROVIDERS, ProviderError, draft_intake, get_provider, write_narrative  # noqa: E402
 from agentic_governance.llm.providers import ProviderConfig  # noqa: E402
 from agentic_governance.redact import redact  # noqa: E402
-from agentic_governance.report import to_html, to_markdown  # noqa: E402
+from agentic_governance.report import to_html, to_json, to_markdown  # noqa: E402
 from agentic_governance.rules import assess  # noqa: E402
 from agentic_governance.visual import chips_html, profile_svg  # noqa: E402
 
@@ -121,6 +121,8 @@ with c3:
     vendor = st.checkbox("Third-party model or agent platform", value=cur["vendor_model"])
     juris = st.multiselect("Jurisdictions", list(JURISDICTIONS), default=cur["jurisdictions"], format_func=JURISDICTIONS.get)
 description = st.text_input("One-line description", cur.get("description", "")[:300])
+assump_txt = st.text_area("Assumptions to confirm (one per line; inferred by the LLM, not stated in your text)",
+                          "\n".join(cur.get("assumptions") or []), height=70)
 use_guide = st.checkbox("Use the reference use case's curated steps", value=False, disabled=guide_pick == "(none)")
 want_narr = st.checkbox("Add an LLM-written summary", value=False, disabled=prov_name == "none")
 
@@ -131,7 +133,9 @@ if st.button("Generate report", type="primary", disabled=not ack):
         intake = Intake(name=name, description=description, agent_type=agent_type, role=role, autonomy=autonomy,
                         actions=actions or ["read_only"], data_sensitivity=data_s, sector=sector, users_affected=users,
                         external_connections=conns, reversibility=reversibility, vendor_model=vendor,
-                        jurisdictions=juris or ["IN"]).validate()
+                        jurisdictions=juris or ["IN"],
+                        assumptions=[x.strip() for x in assump_txt.splitlines() if x.strip()],
+                        source_text=cur.get("source_text", "") or text).validate()
         st.session_state.intake = intake.to_dict()
         result = assess(intake, guide_id=guide_pick if (use_guide and guide_pick != "(none)") else None)
         narrative = None
@@ -152,7 +156,7 @@ if st.button("Generate report", type="primary", disabled=not ack):
             d1.caption("PDF needs fpdf2: pip install fpdf2")
         d2.download_button("Download HTML (printable)", ht, file_name=f"{slug}-governance.html", mime="text/html")
         d3.download_button("Download Markdown", md, file_name=f"{slug}-governance.md")
-        d4.download_button("Download JSON", json.dumps(result.to_dict(), indent=1), file_name=f"{slug}-assessment.json")
+        d4.download_button("Download JSON (full)", to_json(result, narrative), file_name=f"{slug}-assessment.json")
         tab1, tab2 = st.tabs(["Visual report (2 pages)", "Full text report"])
         with tab1:
             components.html(to_html(result, narrative, print_button=False), height=2420, scrolling=True)

@@ -1,0 +1,25 @@
+{
+ "role": "deployer",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "name": "Citizen grievance and scheme eligibility assistant",
+ "agent_type": "platform",
+ "autonomy": "fully_autonomous",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "public_service_delivery",
+  "decisions_about_people",
+  "external_messages"
+ ],
+ "data_sensitivity": "sensitive_personal",
+ "sector": "public_sector",
+ "users_affected": "citizens_at_scale",
+ "external_connections": [
+  "dpi"
+ ],
+ "reversibility": "partly_reversible",
+ "description": "Citizen grievance and scheme eligibility assistant for a state government. A chat assistant on WhatsApp answers citizen queries about welfare schemes, checks eligibility using DigiLocker and Aadhaar-based eKYC, files grievances into the department system and tells citizens whether they qualify for benefits. Expected to serve millions of citizens in multiple languages. Officers review rejected eligibility outcomes weekly."
+}

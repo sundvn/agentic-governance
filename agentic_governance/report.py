@@ -35,6 +35,53 @@ def clip(s: str, n: int) -> str:
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
+def also_shown(a: Assessment) -> list[dict]:
+    """The ranked, capped 'also applies' list for the reports (the full list is in the JSON export)."""
+    from .rules import ALSO_CAP
+    return a.also_applies_shown or a.also_applies[:ALSO_CAP]
+
+
+def also_more(a: Assessment) -> str:
+    if not a.also_applies:
+        return ""
+    return f"+{len(a.also_applies)} more apply (top {len(also_shown(a))} in Markdown, all in JSON)"
+
+
+def cf_sub(c: dict) -> str:
+    if "elevated" not in c:
+        return ""
+    return f"Elevated for this use case: {c['why']}" if c["elevated"] else "Baseline at this tier"
+
+
+def cf_count(a: Assessment) -> str:
+    n_el = sum(1 for c in a.cf if c.get("elevated"))
+    return f"{len(a.cf)} of 14 apply" + (f", {n_el} elevated" if any("elevated" in c for c in a.cf) else "")
+
+
+def guide_line(a: Assessment) -> str:
+    g = a.closest_guide
+    if not g:
+        return ""
+    if g.get("close", True):
+        return f"Closest reference guide: {g['name']} (`{g['id']}`)."
+    return "No close reference guide among the curated use-case guides; the controls come from the rules engine alone."
+
+
+def to_json(a: Assessment, narrative: str | None = None) -> str:
+    """Full machine-readable export: every selected control (including the full 'also applies' list and the
+    canonical statements), the intake with the user's verbatim source text, and the policy notice."""
+    import json
+    from . import data as D
+    d = a.to_dict()
+    for s in d.get("steps", []):
+        c = D.control(s["id"]) or {}
+        s["statement"] = c.get("statement", "")
+    out = {"generator": f"agentic_governance {_version()}", "policy_notice": policy.SHORT, "data_sha256": a.data_sha256,
+           "narrative": narrative, "narrative_note": "LLM-written; does not set the tier or controls." if narrative else None,
+           "assessment": d}
+    return json.dumps(out, ensure_ascii=False, indent=1)
+
+
 def obligations_view(a: Assessment) -> list[dict]:
     """Top obligations per role for the visual report (all are in the JSON)."""
     if a.intake.get("role") == "both":
@@ -50,6 +97,8 @@ def to_markdown(a: Assessment, narrative: str | None = None) -> str:
     L: list[str] = [f"# Governance report: {i['name']}"]
     if i.get("description"):
         L.append(f"_{i['description'].strip()}_")
+    if i.get("assumptions"):
+        L += ["", "**Assumptions to confirm** (inferred, not stated in the description you gave):", ""] + [f"- {x}" for x in i["assumptions"]]
     L += ["", f"**Tier {a.tier}: {a.tier_name}** · {AGENT_TYPES.get(i['agent_type'], i['agent_type'])} · {ROLES[role].split(':')[0]}", ""]
     if narrative:
         L += ["## Summary", "", narrative.strip(), "", "> Summary written by an LLM around the deterministic result below. It does not set the tier or the controls.", ""]
@@ -64,9 +113,13 @@ def to_markdown(a: Assessment, narrative: str | None = None) -> str:
     L += [f"## {SECTIONS[4]}", ""] + [f"{n}. **{s['id']} {s['title']}**: {s['step']}" + (f" _Evidence: {s['evidence']}_" if s.get("evidence") else "")
                                       for n, s in enumerate(a.steps, 1)]
     if a.also_applies:
-        L += ["", "Also applies: " + ", ".join(f"{x['id']} {x['title']}" for x in a.also_applies) + "."]
-    L += ["", f"## {SECTIONS[5]} ({len(a.cf)} of 14 apply)", ""]
-    L += [f"{n}. **{c['code']} {c['name']}**: {c.get('purpose', '')}" + (f" _At Tier {a.tier}: {c['at_tier']}._" if c.get("at_tier") else "")
+        shown = also_shown(a)
+        rest = len(a.also_applies) - len(shown)
+        L += ["", "Also applies (ranked by the top risks): " + ", ".join(f"{x['id']} {x['title']}" for x in shown) + "."
+              + (f" {rest} more in the JSON export." if rest > 0 else "")]
+    L += ["", f"## {SECTIONS[5]} ({cf_count(a)})", ""]
+    L += [f"{n}. **{c['code']} {c['name']}**" + (f" ({cf_sub(c)})" if cf_sub(c) else "") + f": {c.get('purpose', '')}"
+          + (f" _At Tier {a.tier}: {c['at_tier']}._" if c.get("at_tier") else "")
           + (f" Owner: {c['owner']}." if c.get("owner") else "") for n, c in enumerate(a.cf, 1)] + [""]
     L += [f"## {SECTIONS[6]}", "", a.role_framing, ""]
     L += [f"- **{o['who']}:** {o['text']} ({', '.join(o['gc'])})" for o in a.role_obligations] + [""]
@@ -78,8 +131,8 @@ def to_markdown(a: Assessment, narrative: str | None = None) -> str:
     L += ["", "**Global**", ""] + [_hook_md(h) for h in a.hooks_global] + [""]
     L += [f"## {SECTIONS[9]}", "", "**Red flags**", ""] + [f"- {r}" for r in a.red_flags]
     L += ["", f"**Stop condition:** {a.stop}", ""]
-    if a.closest_guide:
-        L.append(f"_Closest reference guide: {a.closest_guide['name']} (`{a.closest_guide['id']}`)._")
+    if guide_line(a):
+        L.append(f"_{guide_line(a)}_")
     from . import scoring as SC
     L += ["", SC.as_markdown().replace("**Score** = sum", f"**This report:** {a.score}/{SC.max_score()}, Tier {a.tier}." + (f" Steps, owners and hooks from the reference use case '{a.guide_used}'; the tier is the engine's." if a.guide_used else "") + "\n\n**Score** = sum")]
     L += ["", "---", f"**{policy.TITLE}.** {policy.SHORT}", "",
@@ -187,6 +240,8 @@ def to_html(a: Assessment, narrative: str | None = None, print_button: bool = Tr
     p.append(f"<div class='top'><div><div class='kick'>Governance report · NASSCOM TRUSTABLE</div><h1>{e(i['name'])}</h1>")
     if i.get("description"):
         p.append(f"<div class='desc'>{e(i['description'])}</div>")
+    if i.get("assumptions"):
+        p.append("<div class='desc' style='margin-top:1mm'><b>Assumptions to confirm:</b> " + e(" · ".join(i["assumptions"])) + "</div>")
     p.append(f"</div><div class='badges'><span class='badge' style='background:{tc};color:{V.text_on(tc)}'>Tier {a.tier} · {e(a.tier_name)}</span><br>"
              f"<span class='badge' style='background:{V.INK};color:#fff'>{e(V.AGENT_TYPES_SHORT[i['agent_type']])} agent</span><br>"
              f"<span class='badge' style='background:{V.VIOLET};color:#fff'>{e(V.ROLE_SHORT[role])}</span></div></div>")
@@ -217,15 +272,16 @@ def to_html(a: Assessment, narrative: str | None = None, print_button: bool = Tr
     p.append("<div class='page'><div class='in'>")
     p.append(f"<div class='kick' style='margin-bottom:2.5mm'>{e(i['name'])} · Tier {a.tier} {e(a.tier_name)} · "
              f"{e(V.AGENT_TYPES_SHORT[i['agent_type']])} agent · {e(V.ROLE_SHORT[role])}</div>")
-    more = f"+{len(a.also_applies)} more apply (see JSON / Markdown)" if a.also_applies else ""
+    more = also_more(a)
     g_items = "".join(_item_html(s["id"], V.VIOLET, s["title"], s["step"], ("Evidence: " + s["evidence"]) if s.get("evidence") else "") for s in a.steps)
     p.append(_panel_html("gc", f"{SECTIONS[4]} · {len(a.steps)} must-have steps", g_items, e(more)))
     sel = {c["code"] for c in a.cf}
     sq = "<span class='sq'>" + "".join(f"<i class='{'on' if f'CF-{k + 1}' in sel else ''}' title='CF-{k + 1}'></i>" for k in range(14)) + "</span>"
-    c_items = "".join(_item_html(c["code"], V.MAGENTA, c["name"], c.get("purpose", ""),
-                                 (f"At Tier {a.tier}: {c['at_tier']}" if c.get("at_tier") else "") + (f"  ·  Owner: {c['owner']}" if c.get("owner") else ""))
+    c_items = "".join(_item_html(c["code"], V.MAGENTA if c.get("elevated", True) else "#8A829E", c["name"], c.get("purpose", ""),
+                                 " · ".join(x for x in [cf_sub(c), f"At Tier {a.tier}: {c['at_tier']}" if c.get("at_tier") else "",
+                                                        f"Owner: {c['owner']}" if c.get("owner") else ""] if x))
                       for c in a.cf)
-    p.append(_panel_html("cf", f"{SECTIONS[5]} · {len(a.cf)} of 14 apply", c_items, sq))
+    p.append(_panel_html("cf", f"{SECTIONS[5]} · {cf_count(a)}", c_items, sq))
     p.append(_panel_html("neutral", "How this is scored", scoring_html(a), "deterministic · no LLM in the scoring").replace(f"--c:{V.INK};--t:#F3F2F7", f"--c:{V.INK};--t:#F7F6FB"))
     p.append("</div>" + _foot_html(a, 2) + "</div>")
     p.append(_FIT_JS + "</body></html>")

@@ -73,13 +73,14 @@ METHOD = [
                   "third-party model), by the agent type (e.g. open / ambient adds weaponisation, containment, deception) and by the role "
                   "(provider adds capability, honest reporting and governance; deployer adds human oversight and outcome). The six highest are shown."),
     ("Governance controls (GC)", "A control is eligible when your tier reaches its minimum tier; some depend instead on a condition (vendor use, "
-                                 "personal data, DPI, EU high-risk use, people affected), and agent-type and role controls are always added. "
+                                 "personal data, DPI, EU high-risk use); people-facing ones (GC-9.x) only when people outside the team are affected. Agent-type and role controls are added. "
                                  "The must-have list (5 / 7 / 8 / 9 steps for Tiers 1-4) starts with GC-2.1, GC-2.3 and GC-5.2 "
                                  "(plus GC-6.3 at Tier 4), then two agent-type and two role controls, then controls for each tool, action or "
-                                 "connection, then the eligible controls that overlap most with the top risks. The rest are listed as also applying."),
+                                 "connection, then the eligible controls that overlap most with the top risks. Of the rest, the 8 closest to the top risks are shown as also applying (all in JSON)."),
     ("Technical controls (CF)", "The CF families linked to the selected GC steps, plus CF-1 and CF-10 always, CF-9 and CF-11 when the "
                                 "agent acts on its own or at Tier 3+, CF-3 and CF-8 for write, production, money or people actions, CF-4 to CF-7 for code, "
-                                "CF-6 for web or DPI, CF-2 for external agents or DPI, CF-12 and CF-13 at Tier 3+, and the agent-type and role sets."),
+                                "CF-6 for web or DPI, CF-2 for external agents or DPI, CF-12 and CF-13 at Tier 3+, and the agent-type and role sets. "
+                                "Families a use-case trait triggers are marked elevated and listed first; the rest are baseline."),
     ("TRUSTABLE highlights", "Each selected GC step adds 1 to the TRUSTABLE elements of its family. Context adds more (e.g. provider "
                              "role raises Transparent, autonomy raises Enforceable & Intervenable). The five highest are shown in TRUSTABLE order."),
 ]
@@ -93,5 +94,10 @@ def as_markdown() -> str:
     L += [f"- {x}" for x in FLOORS]
     L += [""] + [f"- **{h}.** {b}" for h, b in METHOD]
     L += ["- **Reference use cases.** With a curated guide selected, its steps, owners and hooks are used; the tier still comes "
-          "from the engine and the report warns if they differ.", ""]
+          "from the engine and the report warns if they differ. Otherwise the closest guide is named only when its similarity is "
+          "0.5 or more (generic read / write actions are ignored; distinctive actions, the riskiest action, agent type, sector and "
+          "who is affected weigh most); below that the report says there is no close reference guide.",
+          "- **EU AI Act Annex III.** With the EU in scope, an intake that places the use in employment (4(a)/(b)), credit scoring "
+          "(5(b)) or public benefits (5(a)) is stated as high-risk with the Art. 26 deployer duties; insurance (5(c), life and "
+          "health pricing only) stays conditional.", ""]
     return "\n".join(L)

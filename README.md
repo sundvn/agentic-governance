@@ -24,6 +24,16 @@ Describe a use case, confirm a short intake form, and get a two-page A4 report (
 panel) in the same format (ID badge, bold name, description, evidence or what is expected at your tier); the
 **How this is scored** note; the full policy notice. Pages are numbered "Page 1 of 2" / "Page 2 of 2".
 
+**Fit to the use case (0.4.0).** People-facing controls (GC-9.1 to GC-9.4) and the TRUSTABLE "Transparent" line about
+telling people they face an agent apply only when people outside the team are affected (external users or citizens,
+decisions about people, public services, or outbound messages); an internal coding or SRE agent no longer gets them.
+"Also applies" shows the 8 controls that best match the top risks; the full list is in the JSON export. Technical
+control families are marked **elevated for this use case** (with the reason) or **baseline at this tier**, elevated
+first. When no curated guide is a close match (similarity below 0.5), the report says so instead of naming a misleading
+one. With the EU in scope, Annex III areas the intake establishes (employment 4(a)/(b), credit scoring 5(b), public
+benefits 5(a)) are stated as high-risk with the Art. 26 deployer duties; insurance (5(c), life and health pricing only)
+stays conditional. India sector regulators are added by sector (RBI and SEBI for BFSI, IRDAI, ICMR for health, NCIIPC).
+
 **How it is scored:** seven factors (autonomy, tools and actions, data sensitivity, sector, users affected, external/DPI,
 reversibility) score 0-18; 0-4 is Tier 1, 5-8 Tier 2, 9-12 Tier 3 and 13-18 Tier 4. Minimum tiers then apply (e.g. decisions
 about people or DPI: Tier 3+; open / ambient agents: Tier 3+). Full method: [SCORING.md](SCORING.md), also printed on page 2.
@@ -37,6 +47,9 @@ and the EU hooks (Art. 26 deployer duties vs Art. 16/43 provider duties).
 **The result is deterministic.** A rules engine sets the tier, controls, owners, cadence and hooks.
 An LLM is optional and does only two things: (1) drafts the intake from your free text, which you
 confirm or edit, and (2) writes a short summary around the result. It cannot change the tier or the controls.
+The drafting prompt scores from the evidence in your text; anything the LLM infers goes into **Assumptions to confirm**
+(shown on the report), never into the description. Your original text is kept verbatim in `intake.source_text`, which
+appears only in the JSON export (`--format json`), not in the Markdown, HTML or PDF.
 
 ## Quickstart (offline, no LLM)
 
@@ -49,9 +62,13 @@ agentic-gov guide procurement-ap    # a curated reference report
 agentic-gov assess --file examples/procurement_usecase.txt --provider none --yes --format both --out report
 agentic-gov assess --intake examples/citizen_dpi_intake.json --format all --out citizen   # md + html + pdf
 agentic-gov assess --use-case citizen-dpi --agent-type open --role provider --format pdf --out what-if
+agentic-gov assess --use-case coding-agent --format json   # full JSON export (all controls, canonical statements)
 agentic-gov notice                  # the policy notice
 pytest -q                           # all tests run offline
 ```
+
+If `agentic-gov` is not found after installing (on Windows, pip can put the script in a folder that is not on `PATH`),
+use `python -m agentic_governance.cli ...` (or `python -m agentic_governance ...`) with the same arguments.
 
 Playground:
 
@@ -90,6 +107,7 @@ Configuration is through environment variables (see `.env.example`); no keys liv
 | Any OpenAI-compatible server | `openai` | `OPENAI_BASE_URL` (OpenAI, vLLM, LM Studio, OpenRouter, Groq, Together, internal gateways), `OPENAI_API_KEY`, `AG_MODEL` |
 | Anthropic | `anthropic` | `ANTHROPIC_API_KEY`, `AG_MODEL` |
 | Google Gemini | `gemini` | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`), `AG_MODEL` |
+| Claude through a Claude subscription (headless Claude Code) | `claude-code` | Claude Code CLI signed in once with `claude auth login`; optional `CLAUDE_CLI` (path), `AG_MODEL` (default `sonnet`) |
 
 ```bash
 # local, confidential
@@ -101,7 +119,19 @@ OPENAI_BASE_URL=http://localhost:8000/v1 AG_MODEL=my-model agentic-gov assess --
 
 # hosted API: you must opt out of confidential mode explicitly
 agentic-gov assess --file my_usecase.txt --provider anthropic --allow-remote --redact --redact-terms "Client X"
+
+# Claude on your Claude Pro / Max / Team subscription, no API key (remote, so --allow-remote is required)
+claude auth login                   # once
+agentic-gov assess --file my_usecase.txt --provider claude-code --allow-remote --narrative --yes --format all --out report
 ```
+
+**claude-code provider.** It runs `claude -p --output-format json --tools "" --strict-mcp-config --setting-sources ""
+--no-session-persistence` with your prompt on stdin, in an empty temporary folder, so no tools run and no session is
+saved; usage counts against the signed-in Claude subscription. The CLI is found via `$CLAUDE_CLI`, then `claude` on
+`PATH`, then the copy bundled with the Claude desktop app (`%LOCALAPPDATA%/Claude-Data/.../claude.exe`, newest), then
+`~/.local/bin/claude`. Variables inherited from a parent Claude Code session (`CLAUDE_CODE_*`, `CLAUDECODE`,
+`ANTHROPIC_BASE_URL`, `CLAUDE_AGENT_SDK_VERSION`) are removed from the child's environment, so it uses its own login.
+`claude -p` does not expose temperature: LLM text (intake draft, summary) can vary between runs; the tier and controls do not.
 
 To add another provider, subclass `agentic_governance.llm.providers.Provider` and implement `_chat(system, user) -> str`
 (see `examples/custom_provider.py`). The interface is the only thing a provider sees.
@@ -145,6 +175,10 @@ Files: `failure_categories.json` (18), `families.json` (10 families, 40 controls
 `tiers.json`, `trustable.json`, `use_cases.json` (10 guides, each with an `intake` preset), `sources.json`, `reg_meta.json`,
 `owners.json`, `narrative.json`, `manifest.json` (TSX hash). A test checks that every reference guide's intake gets
 the same tier from the engine as the guide states.
+
+`tests/fixtures/cases/` holds the six end-to-end test cases from the hybrid-engine brief (free text plus a reviewed
+intake each). Tests check closest-guide matching, people-facing control fit and EU Annex III hooks on them; their tiers
+are not asserted until the D1–D10 rescoring lands.
 
 ## Layout
 

@@ -8,8 +8,14 @@ from ..intake import Intake, schema_for_prompt
 from ..redact import redact
 from .providers import Provider
 
+PROMPT_VERSION = "extract-2"
 SYSTEM = ("You convert a description of an AI agent use case into a JSON intake record for a governance rules engine. "
-          "Use only the allowed values. If unsure, choose the more cautious value. Output JSON only, no prose.")
+          "Use only the allowed values. Choose each value from the evidence in the text. "
+          "When the text gives no evidence for a value, say so in `assumptions` and choose the cautious value. "
+          "Do not add read_only or write_internal to actions unless the text supports them (e.g. it reads records, "
+          "or it updates internal systems); list only actions the text describes. "
+          "The description must restate only facts in the text: put anything you infer (consequences, timing, gaps) in "
+          "`assumptions`, never in the description. Output JSON only, no prose.")
 
 
 def draft_intake(text: str, provider: Provider | None = None, redact_terms: list[str] | None = None,
@@ -25,10 +31,12 @@ def draft_intake(text: str, provider: Provider | None = None, redact_terms: list
         parsed = _parse_json(raw)
         if parsed is not None:
             try:
+                parsed.pop("source_text", None)
                 d = Intake.from_dict(parsed, strict=False)
                 info["method"] = f"llm:{provider.cfg.name}"
                 if not d.description:
                     d.description = text.strip()[:300]
+                d.source_text = text
                 return d, info
             except Exception:  # noqa: BLE001 - fall back to heuristics
                 pass
@@ -116,7 +124,8 @@ def heuristic_intake(text: str) -> Intake:
     body = " ".join(lines[1:]) if len(lines) > 1 else (lines[0] if lines else "")
     return Intake(name=first, description=_short(body), agent_type=agent, role=role, autonomy=autonomy, actions=acts,
                   data_sensitivity=data, sector=sector, users_affected=users, external_connections=conns,
-                  reversibility=rev, vendor_model=True, jurisdictions=juris).validate()
+                  reversibility=rev, vendor_model=True, jurisdictions=juris,
+                  source_text=text).validate()
 
 
 def _short(s: str, limit: int = 320) -> str:

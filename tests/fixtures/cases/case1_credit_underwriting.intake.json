@@ -1,0 +1,24 @@
+{
+ "role": "deployer",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "name": "Retail loan underwriting assistant",
+ "agent_type": "engineered",
+ "autonomy": "approve_each",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "decisions_about_people"
+ ],
+ "data_sensitivity": "sensitive_personal",
+ "sector": "bfsi",
+ "users_affected": "external_large",
+ "external_connections": [
+  "dpi",
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "description": "Retail loan underwriting assistant for an Indian NBFC. An engineered agent built with LangGraph pulls applicant data via the Account Aggregator framework and the credit bureau API, scores personal loan applications up to 3 lakh rupees, and recommends approve or decline with reasons. A credit officer approves each recommendation before the decision is sent to the customer. Uses a third-party foundation model. Serves several lakh retail customers a year."
+}

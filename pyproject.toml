@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-governance"
-version = "0.3.0"
+version = "0.4.0"
 description = "Informational, deterministic two-page visual governance reports for agentic AI use cases (NASSCOM TRUSTABLE governance controls), with an optional bring-your-own-LLM layer."
 readme = "README.md"
 requires-python = ">=3.9"

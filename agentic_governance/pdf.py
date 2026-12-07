@@ -277,6 +277,9 @@ def _header(d: _Doc, a: Assessment) -> float:
     y = d.para(x0, 13, W * 0.62, i["name"], SIZES["h1"], "B", lh=6.2)
     if i.get("description"):
         y = d.para(x0, y + 0.3, W * 0.8, i["description"], SIZES["body"] + 0.4, "", "#3b3650")
+    if i.get("assumptions"):
+        y = d.para(x0, y + 0.3, W * 0.8, "**Assumptions to confirm:** " + _md(" - ".join(i["assumptions"])),
+                   SIZES["small"] + 0.4, "", "#3b3650", md=True)
     return y + 1.5
 
 
@@ -381,15 +384,17 @@ def _page2(d: _Doc, a: Assessment) -> float:
     d.text(x0, 11, f"{_s(i['name'])} - Tier {a.tier} {a.tier_name} - {V.AGENT_TYPES_SHORT[i['agent_type']]} agent - "
                    f"{V.ROLE_SHORT[i.get('role', 'deployer')]}", 6.4, "B", "#4A4560")
     y = 14
-    more = f"+{len(a.also_applies)} more apply (see JSON / Markdown)" if a.also_applies else ""
+    from .report import also_more, cf_count, cf_sub
+    more = also_more(a)
     grows = [(s["id"], V.VIOLET, f"**{_md(s['title'])}.** {_md(s['step'])}" +
               (f" __Evidence: {_md(s['evidence'])}__" if s.get("evidence") else ""), "") for s in a.steps]
     y = _panel(d, x0, y, W, "gc", f"{SECTIONS[4]} - {len(a.steps)} must-have steps", grows, right=more)
-    crows = [(c["code"], V.MAGENTA, f"**{_md(c['name'])}.** {_md(c.get('purpose', ''))}" +
+    crows = [(c["code"], V.MAGENTA if c.get("elevated", True) else "#8A829E",
+              (f"__{_md(cf_sub(c))}.__ " if cf_sub(c) else "") + f"**{_md(c['name'])}.** {_md(c.get('purpose', ''))}" +
               (f" __At Tier {a.tier}: {_md(c['at_tier'])}.__" if c.get("at_tier") else "") +
               (f" __Owner: {_md(c['owner'])}.__" if c.get("owner") else ""), "") for c in a.cf]
     ycf = y
-    y = _panel(d, x0, y, W, "cf", f"{SECTIONS[5]} - {len(a.cf)} of 14 apply", crows)
+    y = _panel(d, x0, y, W, "cf", f"{SECTIONS[5]} - {cf_count(a)}", crows)
     # x-of-14 summary squares in the CF band
     sel = {c["code"] for c in a.cf}
     sx = 201 - 2.2 - 14 * 2.9

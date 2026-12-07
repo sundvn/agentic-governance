@@ -40,7 +40,7 @@ class Assessment:
     tier_reasons: list
     categories: list            # [{id, name, weight}]
     steps: list                 # must-have controls as steps [{id, title, family, step, why}]
-    also_applies: list          # other applicable controls [{id, title}]
+    also_applies: list          # all other applicable controls [{id, title}] (full list; JSON export)
     cf: list                    # [{code, name}]
     approver: str
     owner: str
@@ -59,6 +59,8 @@ class Assessment:
     role_obligations: list = field(default_factory=list)   # [{who, text, gc, src}]
     trustable: list = field(default_factory=list)          # [{id, letter, name, kind, line, score}]
     guide_used: str = ""           # name of the curated guide that supplied steps, owners and hooks
+    also_applies_shown: list = field(default_factory=list)  # top ALSO_CAP of also_applies, ranked by top-risk overlap (rendered)
+    annex_iii: list = field(default_factory=list)          # [{point, area, definitive}] EU AI Act Annex III areas (EU in scope)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -175,6 +177,8 @@ def _conditions(i: Intake, tier: int) -> dict:
     high_risk_like = bool(acts & {"decisions_about_people", "public_service_delivery"}) or i.sector in REGULATED
     people = bool(acts & {"decisions_about_people", "public_service_delivery"})
     external = i.users_affected.startswith("external") or i.users_affected == "citizens_at_scale" or "external_messages" in acts
+    facing = C.people_facing(i)
+    prov = i.role in ("provider", "both")
     out = {
         "GC-3.1": (vendor and tier >= 1, "third-party model, platform or APIs are used"),
         "GC-3.2": (vendor and tier >= 1, "third-party model, platform or APIs are used"),
@@ -182,8 +186,12 @@ def _conditions(i: Intake, tier: int) -> dict:
         "GC-3.4": (tier >= 3 and (vendor or "payments" in acts), "agent-caused loss may need insurance cover"),
         "GC-6.4": ("dpi" in conns, "connects to digital public infrastructure"),
         "GC-7.4": ("EU" in i.jurisdictions and high_risk_like, "possible EU AI Act high-risk use"),
-        "GC-9.3": (personal, "personal data is processed"),
-        "GC-9.2": (external or people or tier >= 2, "affects people who need a route to a human and redress"),
+        # People-facing controls apply only when external or affected persons exist (internal tools excluded).
+        "GC-9.1": ((facing and tier >= 1) or prov, "people outside the team deal with it or are affected by it"
+                   if facing else "providers tell deployers what the agent is and does"),
+        "GC-9.2": (facing and (external or people or tier >= 2), "affects people who need a route to a human and redress"),
+        "GC-9.3": (facing and personal, "personal data of affected people is processed"),
+        "GC-9.4": (facing and tier >= 3, "affected people may need remediation at Tier 3+"),
         "GC-10.1": (bool(conns & {"external_agents", "dpi"}), "interacts with external agents or DPI"),
         "GC-10.4": ((tier >= 3 and (i.sector in {"bfsi", "insurance", "critical_infrastructure", "public_sector"} or "dpi" in conns)) or tier >= 4,
                      "banking, fintech or DPI sector exposure"),
@@ -237,6 +245,19 @@ def select_controls(i: Intake, tier: int, cats: list) -> tuple[list, list]:
     return steps, also
 
 
+ALSO_CAP = 8   # "also applies" items shown on the reports; the full list stays in the JSON export
+
+
+def rank_also(also: list, cats: list, cap: int = ALSO_CAP) -> list:
+    """Rank other applicable controls by overlap with the top risks (weighted by rank), then by id; keep `cap`."""
+    weight = {c["id"]: len(cats) - n for n, c in enumerate(cats)}
+
+    def key(x):
+        c = D.control(x["id"]) or {}
+        return (-sum(weight.get(r, 0) for r in c.get("riskRefs", [])), _id_key(x["id"]))
+    return sorted(also, key=key)[:cap]
+
+
 # Controls that matter most for a given trait, in priority order. Accountability (GC-2.1, GC-2.3)
 # and the regulatory clock (GC-5.2) always come first.
 TRAIT_PRIORITY = {
@@ -288,11 +309,44 @@ def _first_sentence(s: str) -> str:
     return s if not m else s[: m.start() + 1]
 
 
-def select_cf(i: Intake, tier: int, steps: list) -> list:
+def cf_triggers(i: Intake) -> dict:
+    """CF families raised by something specific to this use case -> why. These are 'elevated';
+    families that apply because of the tier, agent type, role or as a floor are 'baseline'."""
+    acts, conns = set(i.actions), set(i.external_connections)
+    out: dict = {}
+
+    def add(codes, why):
+        for c in codes:
+            out.setdefault(c, why)
+    if i.autonomy in ACTING:
+        add(["CF-9", "CF-11"], "acts without per-action approval")
+    if "payments" in acts:
+        add(["CF-3", "CF-8", "CF-9"], "moves money")
+    if "production_change" in acts:
+        add(["CF-3", "CF-8", "CF-9", "CF-13"], "changes production systems")
+    if acts & {"decisions_about_people", "public_service_delivery"}:
+        add(["CF-9", "CF-12", "CF-8"], "decides about people or delivers public services")
+    if "code_execution" in acts:
+        add(["CF-4", "CF-5", "CF-6", "CF-7"], "runs code or commands")
+    if conns & {"internet", "dpi"}:
+        add(["CF-6"], "reaches the internet or DPI")
+    if conns & {"external_agents", "dpi"}:
+        add(["CF-2"], "interacts with external agents or DPI")
+    if "external_messages" in acts:
+        add(["CF-8"], "sends messages outside the organisation")
+    if i.data_sensitivity == "sensitive_personal":
+        add(["CF-4", "CF-10"], "handles sensitive personal data")
+    if i.agent_type == "open":
+        add(["CF-7", "CF-5", "CF-13"], "open / ambient agent with third-party skills")
+    return out
+
+
+def select_cf(i: Intake, tier: int, steps: list, cats: list | None = None) -> list:
+    """Technical control families at this tier's depth, each marked baseline or elevated (elevated first)."""
     codes = set()
     for s in steps:
         codes.update(D.control(s["id"])["cfLinks"])
-    acts, conns = set(i.actions), set(i.external_connections)
+    acts = set(i.actions)
     codes.update({"CF-1", "CF-10"})
     if i.autonomy in ACTING or tier >= 3:
         codes.update({"CF-9", "CF-11"})
@@ -300,6 +354,7 @@ def select_cf(i: Intake, tier: int, steps: list) -> list:
         codes.update({"CF-3", "CF-8"})
     if "code_execution" in acts:
         codes.update({"CF-4", "CF-5", "CF-6", "CF-7"})
+    conns = set(i.external_connections)
     if conns & {"internet", "dpi"}:
         codes.add("CF-6")
     if conns & {"external_agents", "dpi"}:
@@ -308,15 +363,58 @@ def select_cf(i: Intake, tier: int, steps: list) -> list:
         codes.update({"CF-12", "CF-13"})
     codes.update(C.TYPE_PROFILE[i.agent_type]["cf"])
     codes.update(C.ROLE_CF[i.role])
+    trig = {c: w for c, w in cf_triggers(i).items() if c in codes}   # marks, never adds
     order = [c["code"] for c in D.cf_families()]
-    return [cf_entry(c, tier) for c in order if c in codes]
+    out = []
+    for c in order:
+        if c in codes:
+            e = cf_entry(c, tier)
+            e["elevated"] = c in trig
+            e["why"] = trig.get(c, "baseline at this tier")
+            out.append(e)
+    return sorted(out, key=lambda e: (not e["elevated"], order.index(e["code"])))
 
 
 # ---------------------------------------------------------------- hooks, flags, stop
 
+# Sources used by hooks that are not in the site's GOV_SOURCES list (kept here so the TSX stays the
+# single source for the synced data). Point numbers checked against the AI Act text (Regulation (EU) 2024/1689).
+EXTRA_SOURCES = {
+    "EUANNEX3": {"label": "EU AI Act Annex III High-risk AI systems (Art. 6(2))", "url": "https://artificialintelligenceact.eu/annex/3/"},
+    "EU86": {"label": "EU AI Act Art. 86 Right to explanation of individual decision-making", "url": "https://artificialintelligenceact.eu/article/86/"},
+}
+
+
 def _hook(key: str, text: str) -> dict:
-    s = D.sources().get(key, {})
+    s = D.sources().get(key) or EXTRA_SOURCES.get(key, {})
     return {"src": key, "label": s.get("label", ""), "url": s.get("url", ""), "text": text}
+
+
+def _text_hook(text: str) -> dict:
+    return {"src": "", "label": "", "url": "", "text": text}
+
+
+def annex_iii(i: Intake) -> list[dict]:
+    """EU AI Act Annex III areas this use case falls in (only when the EU is in scope).
+    definitive=True: the intake alone places it in the area. definitive=False: it depends on a fact the intake
+    does not capture (e.g. whether insurance decisions are life / health pricing)."""
+    if "EU" not in i.jurisdictions:
+        return []
+    acts = set(i.actions)
+    people = "decisions_about_people" in acts
+    out = []
+    if i.sector == "hr" and people:
+        if i.users_affected.startswith("external"):
+            out.append({"point": "4(a)", "area": "recruitment or selection of natural persons, including filtering applications and evaluating candidates", "definitive": True})
+        else:
+            out.append({"point": "4(b)", "area": "decisions on work-related relationships, task allocation or performance monitoring", "definitive": True})
+    if i.sector == "bfsi" and people:
+        out.append({"point": "5(b)", "area": "creditworthiness or credit scoring of natural persons (fraud detection is excluded)", "definitive": True})
+    if i.sector == "public_sector" and acts & {"public_service_delivery", "decisions_about_people"}:
+        out.append({"point": "5(a)", "area": "eligibility for essential public assistance benefits and services", "definitive": True})
+    if i.sector == "insurance" and people:
+        out.append({"point": "5(c)", "area": "risk assessment and pricing of natural persons in life and health insurance", "definitive": False})
+    return out
 
 
 def regulatory_hooks(i: Intake, tier: int) -> tuple[list, list]:
@@ -327,10 +425,20 @@ def regulatory_hooks(i: Intake, tier: int) -> tuple[list, list]:
     india.append(_hook("CERTDIR", "CERT-In Directions: report cyber incidents within 6 hours of noticing; keep logs for a rolling 180 days."))
     if personal:
         india.append(_hook("DPDP", "DPDP Act and Rules 2025: notice, consent, data-principal rights and breach intimation."))
+    # Sector regulators, triggered by sector.
     if i.sector == "bfsi":
         india.append(_hook("RBI", "RBI FREE-AI Committee report: board AI policy and incident reporting (committee report, not a directive)."))
+        india.append(_text_hook("SEBI, if you are a securities-market intermediary: report AI/ML systems you use or offer (2019 circular) "
+                                "and track its proposed guidelines on responsible AI/ML use (consultation, June 2025)."))
     if i.sector == "insurance":
-        india.append({"src": "", "label": "", "url": "", "text": "IRDAI rules on claims settlement and policyholder grievance redress (sector regulator)."})
+        india.append(_text_hook("IRDAI: claims settlement and policyholder grievance redress rules, and the Information and Cyber Security "
+                                "Guidelines 2023 (sector regulator)."))
+    if i.sector == "health":
+        india.append(_text_hook("ICMR Ethical Guidelines for Application of AI in Biomedical Research and Healthcare (2023): consent, "
+                                "safety, accountability and human oversight of clinical use."))
+    if i.sector == "critical_infrastructure":
+        india.append(_text_hook("NCIIPC: if the systems are notified as protected systems under IT Act s.70A, follow NCIIPC "
+                                "controls and reporting for critical information infrastructure."))
     if tier >= 3 or acts & {"code_execution", "production_change"}:
         india.append(_hook("CERTAUD", "CERT-In AI security auditing guidelines: test permission overreach, approval bypass and emergency stop."))
     if "dpi" in conns:
@@ -339,19 +447,50 @@ def regulatory_hooks(i: Intake, tier: int) -> tuple[list, list]:
     j = set(i.jurisdictions)
     high_risk_like = people or i.sector in {"hr", "bfsi", "insurance", "public_sector", "critical_infrastructure"}
     if "EU" in j:
-        glob.append(_hook("EU4", "EU AI Act Art. 4: AI literacy for staff (applies to providers and deployers)."))
-        if i.users_affected != "internal_small" or "external_messages" in acts:
-            glob.append(_hook("EU50", "EU AI Act Art. 50: disclose AI interaction (from 2 Aug 2026)."))
-        if high_risk_like:
-            if i.role in ("deployer", "both"):
-                glob.append(_hook("EU26", "EU AI Act Art. 26: deployer duties if high-risk (oversight, logs at least 6 months, inform affected persons)."))
-            if i.role in ("provider", "both"):
-                glob.append(_hook("EU43", "EU AI Act Art. 16 and 43: provider duties if high-risk, including conformity assessment before placing on the market."))
+        areas = annex_iii(i)
+        definitive = [x for x in areas if x["definitive"]]
+        deployer, provider = i.role in ("deployer", "both"), i.role in ("provider", "both")
+        if definitive:
+            pts = ", ".join(f"point {x['point']} ({x['area']})" for x in definitive)
+            glob.append(_hook("EUANNEX3", f"EU AI Act Annex III {pts}: this use is high-risk (Art. 6(2))."))
+            employment = any(x["point"].startswith("4") for x in definitive)
+            if deployer:
+                glob.append(_hook("EU26", "EU AI Act Art. 26 deployer duties apply: use it per the provider's instructions; assign competent "
+                                          "human oversight with authority to stop it; keep input data relevant; monitor it, inform the provider "
+                                          "and suspend use on risk; keep logs at least 6 months; inform people subject to its decisions"
+                                  + ("; inform workers' representatives before workplace use." if employment else ".")))
+                glob.append(_hook("EU86", "EU AI Act Art. 86: people affected by its decisions can ask for a clear explanation of the AI system's role."))
+            if provider:
+                glob.append(_hook("EU43", "EU AI Act Art. 16 and 43 provider duties apply: quality management, technical documentation, "
+                                          "conformity assessment and registration before placing it on the market."))
                 glob.append(_hook("EU73", "EU AI Act Art. 73: provider reports serious incidents (15 / 10 / 2 days)."))
             else:
                 glob.append(_hook("EU73", "EU AI Act Art. 73: serious-incident reporting (15 / 10 / 2 days); deployers inform the provider (Art. 26(5))."))
-        if i.sector == "public_sector" or (people and i.sector in {"bfsi", "insurance"}):
-            glob.append(_hook("EU27", "EU AI Act Art. 27: fundamental-rights impact assessment where required."))
+            fria = i.sector == "public_sector" or any(x["point"] in ("5(a)", "5(b)", "5(c)") for x in definitive)
+            if deployer and fria:
+                glob.append(_hook("EU27", "EU AI Act Art. 27: carry out a fundamental-rights impact assessment before first use."))
+            elif deployer and people:
+                glob.append(_hook("EU27", "EU AI Act Art. 27: fundamental-rights impact assessment where required (public bodies and public-service providers)."))
+            glob.append(_hook("EU4", "EU AI Act Art. 4: AI literacy for staff (applies to providers and deployers)."))
+            if i.users_affected != "internal_small" or "external_messages" in acts:
+                glob.append(_hook("EU50", "EU AI Act Art. 50: disclose AI interaction (from 2 Aug 2026)."))
+        else:
+            glob.append(_hook("EU4", "EU AI Act Art. 4: AI literacy for staff (applies to providers and deployers)."))
+            if i.users_affected != "internal_small" or "external_messages" in acts:
+                glob.append(_hook("EU50", "EU AI Act Art. 50: disclose AI interaction (from 2 Aug 2026)."))
+            for x in areas:   # possible but not established from the intake
+                glob.append(_hook("EUANNEX3", f"EU AI Act Annex III point {x['point']}: high-risk if the system is used for "
+                                              f"{x['area']}; confirm."))
+            if high_risk_like:
+                if deployer:
+                    glob.append(_hook("EU26", "EU AI Act Art. 26: deployer duties if high-risk (oversight, logs at least 6 months, inform affected persons)."))
+                if provider:
+                    glob.append(_hook("EU43", "EU AI Act Art. 16 and 43: provider duties if high-risk, including conformity assessment before placing on the market."))
+                    glob.append(_hook("EU73", "EU AI Act Art. 73: provider reports serious incidents (15 / 10 / 2 days)."))
+                else:
+                    glob.append(_hook("EU73", "EU AI Act Art. 73: serious-incident reporting (15 / 10 / 2 days); deployers inform the provider (Art. 26(5))."))
+            if i.sector == "public_sector" or (people and i.sector in {"bfsi", "insurance"}):
+                glob.append(_hook("EU27", "EU AI Act Art. 27: fundamental-rights impact assessment where required."))
     if "SG" in j or i.sector in {"bfsi", "insurance"}:
         if i.sector in {"bfsi", "insurance"}:
             glob.append(_hook("MAS", "MAS Guidelines on AI Risk Management (financial institutions): board oversight, inventory, materiality."))
@@ -408,20 +547,80 @@ def stop_condition(i: Intake, tier: int) -> str:
     return "; ".join(parts) + f". Resume only after root cause, fix and re-approval by: {who}."
 
 
+# Closest reference guide. Generic actions that almost every agent has (and that LLM drafts tend to add)
+# are left out of the action overlap; distinctive actions carry more weight; the dominant (riskiest)
+# action, the agent type and who is affected (a stand-in for the interaction setting until phase 2 adds
+# it) are scored separately. Below GUIDE_MIN the report says there is no close reference guide.
+GENERIC_ACTIONS = {"read_only", "write_internal"}
+ACTION_SIM_WEIGHT = {"payments": 3, "decisions_about_people": 3, "public_service_delivery": 3, "production_change": 3,
+                     "code_execution": 2, "external_messages": 1}
+GUIDE_MIN = 0.5
+_TYPE_SIM = {frozenset({"coding", "engineered"}): 0.5, frozenset({"engineered", "platform"}): 0.25}
+_ORDINAL = {"autonomy": list(W_AUTONOMY), "data_sensitivity": ["public", "internal", "confidential", "personal", "sensitive_personal"]}
+GUIDE_WEIGHTS = {"dominant_action": 0.15, "actions": 0.25, "agent_type": 0.15, "sector": 0.10, "users": 0.10,
+                 "connections": 0.10, "autonomy": 0.075, "data": 0.075}
+OPEN_MISMATCH = 0.6   # an open / ambient agent is not comparable with a bounded-workflow guide (and vice versa)
+
+
+def _dominant(acts: set) -> set:
+    w = {a: ACTION_SIM_WEIGHT.get(a, 0) for a in acts}
+    top = max(w.values() or [0])
+    return {a for a, v in w.items() if v == top and v > 0}
+
+
+def _wjaccard(a: set, b: set) -> float:
+    if not a and not b:
+        return 1.0
+    inter = sum(ACTION_SIM_WEIGHT.get(x, 1) for x in a & b)
+    union = sum(ACTION_SIM_WEIGHT.get(x, 1) for x in a | b)
+    return inter / union if union else 0.0
+
+
+def _ord_sim(field_: str, x: str, y: str) -> float:
+    o = _ORDINAL[field_]
+    return 1 - abs(o.index(x) - o.index(y)) / (len(o) - 1)
+
+
+def _users_sim(x: str, y: str) -> float:
+    if x == y:
+        return 1.0
+    ext = lambda u: not u.startswith("internal")  # noqa: E731
+    return 0.5 if ext(x) == ext(y) else 0.0
+
+
+def guide_similarity(i: Intake, g: dict) -> float:
+    """Similarity 0..1 between an intake and a guide's intake (dict)."""
+    a1, a2 = set(i.actions) - GENERIC_ACTIONS, set(g["actions"]) - GENERIC_ACTIONS
+    d1, d2 = _dominant(a1), _dominant(a2)
+    c1, c2 = set(i.external_connections), set(g["external_connections"])
+    t1, t2 = i.agent_type, g["agent_type"]
+    parts = {
+        "dominant_action": 1.0 if (d1 and d1 & d2) or (not d1 and not d2) else 0.0,
+        "actions": _wjaccard(a1, a2),
+        "agent_type": 1.0 if t1 == t2 else _TYPE_SIM.get(frozenset({t1, t2}), 0.0),
+        "sector": float(i.sector == g["sector"]),
+        "users": _users_sim(i.users_affected, g["users_affected"]),
+        "connections": len(c1 & c2) / len(c1 | c2) if (c1 | c2) else 1.0,
+        "autonomy": _ord_sim("autonomy", i.autonomy, g["autonomy"]),
+        "data": _ord_sim("data_sensitivity", i.data_sensitivity, g["data_sensitivity"]),
+    }
+    s = sum(GUIDE_WEIGHTS[k] * v for k, v in parts.items())
+    if (t1 == "open") != (t2 == "open"):
+        s *= OPEN_MISMATCH
+    return round(s, 2)
+
+
 def closest_guide(i: Intake) -> dict | None:
-    best, best_s = None, -1.0
-    for u in D.use_cases():
-        g = u["intake"]
+    """The most similar curated guide. close=False (similarity below GUIDE_MIN) means the report should say
+    there is no close reference guide; the nearest one stays in the JSON for reviewers."""
+    def full_overlap(g):  # tie-break only: overlap including the generic actions
         a1, a2 = set(i.actions), set(g["actions"])
-        c1, c2 = set(i.external_connections), set(g["external_connections"])
-        s = len(a1 & a2) / max(1, len(a1 | a2)) * 3
-        s += len(c1 & c2) / max(1, len(c1 | c2))
-        s += (i.sector == g["sector"]) * 1.5 + (i.agent_type == g["agent_type"]) * 0.5
-        s += (i.autonomy == g["autonomy"]) * 0.5 + (i.data_sensitivity == g["data_sensitivity"]) * 0.5
-        s += 1.5 * bool(a1 & a2 & DISTINCTIVE)
-        if s > best_s:
-            best, best_s = u, s
-    return {"id": best["id"], "name": best["name"], "similarity": round(best_s / 8.5, 2)} if best else None
+        return len(a1 & a2) / len(a1 | a2)
+    scored = [(guide_similarity(i, u["intake"]), full_overlap(u["intake"]), u) for u in D.use_cases()]
+    if not scored:
+        return None
+    s, _tie, best = max(scored, key=lambda t: (t[0], t[1]))
+    return {"id": best["id"], "name": best["name"], "similarity": s, "close": s >= GUIDE_MIN}
 
 
 # ---------------------------------------------------------------- main entry
@@ -436,7 +635,7 @@ def assess(intake: Intake | dict, guide_id: str | None = None) -> Assessment:
     tier, score, breakdown, reasons = score_tier(i)
     cats = rank_categories(i)
     steps, also = select_controls(i, tier, cats)
-    cf = select_cf(i, tier, steps)
+    cf = select_cf(i, tier, steps, cats)
     t = D.tier(tier)
     duties: dict = {}
     for s in steps:
@@ -451,8 +650,9 @@ def assess(intake: Intake | dict, guide_id: str | None = None) -> Assessment:
         hooks_india=india, hooks_global=glob, red_flags=red_flags(i), stop=stop_condition(i, tier),
         closest_guide=closest_guide(i), data_sha256=D.manifest().get("sha256", ""),
         agent_focus=C.TYPE_PROFILE[i.agent_type]["focus"], role_framing=C.ROLE_FRAMING[i.role],
-        role_obligations=C.role_obligations(i.role, "EU" in i.jurisdictions, _high_risk_like(i)),
+        role_obligations=C.role_obligations(i.role, "EU" in i.jurisdictions, _high_risk_like(i), C.people_facing(i)),
         trustable=C.trustable_highlights(i, tier, steps, {f["code"]: f["letters"] for f in D.families()}),
+        also_applies_shown=rank_also(also, cats), annex_iii=annex_iii(i),
     )
 
 
@@ -489,8 +689,17 @@ def _assess_with_guide(i: Intake, guide_id: str) -> Assessment:
         return out
 
     a.steps, a.also_applies = steps, also
+    a.also_applies_shown = rank_also(also, a.categories)
     codes = set(g["cf"]) | set(C.TYPE_PROFILE[i.agent_type]["cf"]) | set(C.ROLE_CF[i.role])
-    a.cf = [cf_entry(c["code"], a.tier) for c in D.cf_families() if c["code"] in codes]
+    trig = cf_triggers(i)
+    order = [c["code"] for c in D.cf_families()]
+    a.cf = []
+    for code in order:
+        if code in codes:
+            e = cf_entry(code, a.tier)
+            e["elevated"], e["why"] = code in trig, trig.get(code, "baseline at this tier")
+            a.cf.append(e)
+    a.cf.sort(key=lambda e: (not e["elevated"], order.index(e["code"])))
     a.approver, a.owner = g["approver"], g["owner"]
     a.reporting, a.audit = g["reporting"], g["audit"]
     a.hooks_india, a.hooks_global = hooks(g["hooksIndia"]), hooks(g["hooksGlobal"])
@@ -498,7 +707,7 @@ def _assess_with_guide(i: Intake, guide_id: str) -> Assessment:
     if i.role in ("provider", "both"):
         extra.append("Deployers report behaviour changes you did not announce")
     a.red_flags, a.stop = (extra + g["redFlags"])[:7], g["stop"]
-    a.closest_guide = {"id": g["id"], "name": g["name"], "similarity": 1.0}
+    a.closest_guide = {"id": g["id"], "name": g["name"], "similarity": 1.0, "close": True}
     a.warnings = warnings
     if not i.description:
         a.intake["description"] = g["oneLine"]
