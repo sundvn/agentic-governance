@@ -1,0 +1,253 @@
+{
+ "settings": [
+  {
+   "id": "agent_to_agent",
+   "siteKey": "team",
+   "label": "Agent-to-agent",
+   "focus": "C11, D5 inheritance and E1 correlation"
+  },
+  {
+   "id": "agent_to_business",
+   "siteKey": "business",
+   "label": "Agent-to-business",
+   "focus": "G8 contracts and F-7"
+  },
+  {
+   "id": "agent_to_consumer",
+   "siteKey": "consumer",
+   "label": "Agent-to-consumer",
+   "focus": "User-Centric controls, D3 and the DPDP Rules"
+  }
+ ],
+ "scenes": {
+  "coding": {
+   "agent_to_agent": {
+    "capTitle": "Write, test & peer-review code across agents",
+    "capText": "Write code and ask another specialized agent to test, lint, or review it.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "An unsafe change or malicious instruction can pass between agents without a clear source.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Preserve identity and change history; isolate execution; require human review before merge.",
+    "safeguards": [
+     "Identity trail",
+     "Sandbox",
+     "Review gate"
+    ],
+    "relatedControls": [
+     "CF-2",
+     "CF-5",
+     "CF-9"
+    ]
+   },
+   "agent_to_business": {
+    "capTitle": "Modify repositories, configs & deployments",
+    "capText": "Read repositories and change software, configurations, or enterprise deployments.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "A coding task may expand into production access or changes beyond authorization.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Restrict repository and environment permissions; test changes; require deployment approval.",
+    "safeguards": [
+     "Least privilege",
+     "Test environment",
+     "Approval"
+    ],
+    "relatedControls": [
+     "CF-3",
+     "CF-5",
+     "CF-9"
+    ]
+   },
+   "agent_to_consumer": {
+    "capTitle": "Generate software for individual use",
+    "capText": "Generate or modify software directly for an individual user to run or rely on.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "Insecure or misleading code can affect the person after delivery, while responsibility is unclear.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Explain limitations; test outputs; name a responsible reviewer and provide a reporting path.",
+    "safeguards": [
+     "Transparency",
+     "Quality review",
+     "Support path"
+    ],
+    "relatedControls": [
+     "CF-1",
+     "CF-12",
+     "CF-13"
+    ]
+   }
+  },
+  "engineered": {
+   "agent_to_agent": {
+    "capTitle": "Orchestrate & combine specialist sub-agents",
+    "capText": "Orchestrate specialized agents, delegate subtasks, and combine their outputs.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "An error or untrusted instruction can propagate through multiple handoffs; no single agent sees the full chain.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Map delegation; define each agent’s scope; log the chain and assign an accountable owner.",
+    "safeguards": [
+     "Delegation map",
+     "Scoped roles",
+     "Trace logs"
+    ],
+    "relatedControls": [
+     "CF-1",
+     "CF-3",
+     "CF-10"
+    ]
+   },
+   "agent_to_business": {
+    "capTitle": "Execute multi-step enterprise API workflows",
+    "capText": "Run multi-step workflows using tools, enterprise data, and production APIs.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "One mistaken step can trigger downstream actions such as changing records or sending transactions.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Limit tool permissions and transaction size; add checkpoints for consequential steps; retain audit logs.",
+    "safeguards": [
+     "Tool limits",
+     "Checkpoints",
+     "Audit trail"
+    ],
+    "relatedControls": [
+     "CF-7",
+     "CF-8",
+     "CF-9",
+     "CF-10"
+    ]
+   },
+   "agent_to_consumer": {
+    "capTitle": "Coordinate personal tasks across services",
+    "capText": "Coordinate multiple tasks for a person across connected consumer services.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "The workflow may do more than the person intended, or share data across services unexpectedly.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Make delegated authority explicit; preview consequential actions; provide cancellation and human escalation.",
+    "safeguards": [
+     "User authority",
+     "Action preview",
+     "Escalation"
+    ],
+    "relatedControls": [
+     "CF-3",
+     "CF-6",
+     "CF-9"
+    ]
+   }
+  },
+  "platform": {
+   "agent_to_agent": {
+    "capTitle": "Collaborate via platform connectors & workspaces",
+    "capText": "Use platform-managed agents, connectors, or shared workspaces to collaborate.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "Administrators may not see every handoff or control how permissions carry between agents.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Verify platform logging, admin settings, and identity propagation; define an accountable platform owner.",
+    "safeguards": [
+     "Platform logs",
+     "Admin controls",
+     "Named owner"
+    ],
+    "relatedControls": [
+     "CF-1",
+     "CF-2",
+     "CF-10"
+    ]
+   },
+   "agent_to_business": {
+    "capTitle": "Integrate across enterprise tenant apps",
+    "capText": "Connect to enterprise applications through pre-built platform integrations.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "Broad connector scopes can expose or change more business data than a task requires.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Review connector scopes and tenant settings; use least privilege; monitor changes and assign a business owner.",
+    "safeguards": [
+     "Connector review",
+     "Least privilege",
+     "Audit"
+    ],
+    "relatedControls": [
+     "CF-1",
+     "CF-3",
+     "CF-7",
+     "CF-10"
+    ]
+   },
+   "agent_to_consumer": {
+    "capTitle": "Assist individuals via configured workflows",
+    "capText": "Interact with people through a platform assistant or configured service workflow.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "A person may not know when actions are automated, what data is used, or how to challenge an outcome.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Disclose the agent’s role; check data settings; provide human support and a clear way to contest actions.",
+    "safeguards": [
+     "Disclosure",
+     "Data controls",
+     "Human recourse"
+    ],
+    "relatedControls": [
+     "CF-1",
+     "CF-4",
+     "CF-9"
+    ]
+   }
+  },
+  "open": {
+   "agent_to_agent": {
+    "capTitle": "Persistently discover & coordinate with peers",
+    "capText": "Operate persistently and discover or coordinate with other agents across contexts.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "Instructions, access, or unsafe practices can spread beyond the original task and become hard to trace.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Register identities; restrict communication and delegation; monitor continuously and support shutdown.",
+    "safeguards": [
+     "Identity",
+     "Communication limits",
+     "Stop control"
+    ],
+    "relatedControls": [
+     "CF-1",
+     "CF-2",
+     "CF-6",
+     "CF-13"
+    ]
+   },
+   "agent_to_business": {
+    "capTitle": "Act continuously across enterprise boundaries",
+    "capText": "Act across systems with persistent access and potentially broad operational autonomy.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "Unexpected actions can cross system boundaries or persist before an owner notices.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Use short-lived credentials and narrow permissions; monitor at runtime; set action limits and intervention paths.",
+    "safeguards": [
+     "Short-lived access",
+     "Runtime monitoring",
+     "Intervention"
+    ],
+    "relatedControls": [
+     "CF-3",
+     "CF-8",
+     "CF-11",
+     "CF-13"
+    ]
+   },
+   "agent_to_consumer": {
+    "capTitle": "Make ongoing choices on a person’s behalf",
+    "capText": "Act continuously or make consequential decisions on someone’s behalf.",
+    "riskTitle": "Where the exposure appears",
+    "riskText": "The agent may exceed delegated authority or make consequential choices the person cannot easily reverse.",
+    "govTitle": "Match safeguards to this scene",
+    "govText": "Set explicit authority and limits; show activity; obtain consent for consequential actions; enable stop and undo.",
+    "safeguards": [
+     "Consent",
+     "Visible activity",
+     "Stop / undo"
+    ],
+    "relatedControls": [
+     "CF-3",
+     "CF-9",
+     "CF-13",
+     "CF-14"
+    ]
+   }
+  }
+ }
+}

@@ -1,16 +1,20 @@
 """Direct two-page PDF report with fpdf2 (pure Python). Same visual model as the HTML (visual.py), drawn with
-fpdf2 primitives. Page 1: context and risks. Page 2: controls, obligations and how it is scored.
+fpdf2 primitives. Page 1: tier, levers, D1-D10, interaction setting, risks and owners. Page 2: GC and CF controls (with the granular
+controls), obligations, RACI excerpt, hooks and the scoring note.
 pip install "agentic-governance[pdf]"  (fpdf2)."""
 from __future__ import annotations
 
 from . import policy
 from . import visual as V
 from . import scoring as SC
-from .report import MAX_HOOKS, SECTIONS, obligations_view
+from . import data as D
+from .report import (MAX_HOOKS, SECTIONS, assumptions_view, ctx_label, granular_line, granular_total, has_context,
+                     levers_view, obligations_view, owner_view, red_flags_view, reporting_view, step_text, summary_view)
 from .rules import Assessment
 
 _SUBS = {"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-", "\u2026": "...",
-         "\u20b9": "INR ", "\u2192": "->", "\u2265": ">=", "\u2264": "<=", "\u00a0": " ", "\u2022": "-", "\u25a0": "#", "\u25a1": "-"}
+         "\u20b9": "INR ", "\u2192": "->", "\u2265": ">=", "\u2264": "<=", "\u00a0": " ", "\u2022": "-", "\u25a0": "#", "\u25a1": "-",
+         "\u2191": "+", "\u2193": "-", "\u25b2": ">", "\u25c6": "*", "\u25c7": ""}
 
 
 def _s(text) -> str:
@@ -138,7 +142,12 @@ def _segbar(d: _Doc, segs, x, y, w, h):
 def _meter(d: _Doc, f, x, y, w, h=3.6):
     n = len(f["levels"])
     sw = w / n
-    d.text(x, y - 0.9, f["label"].upper(), 5.3, "B", "#4A4560")
+    lw_ = d.text(x, y - 0.9, f["label"].upper(), 5.3, "B", "#4A4560")
+    if f.get("override"):
+        d.text(x + lw_ + 1.2, y - 0.9, "OVERRIDE AT 3" if f.get("hit") else "override dim.", 5.0, "B" if f.get("hit") else "",
+               V.RED if f.get("hit") else "#8A829E")
+    if f.get("source") and f["source"] != "derived":
+        d.text(x + w, y - 0.9, "from intake", 5.0, "I", "#5A5470", "R")
     for k in range(n):
         filled = k <= f["sel"]
         d.rect(x + k * sw, y, sw - 0.5, h, f["color"] if filled else V.GREY,
@@ -155,34 +164,46 @@ def _profile(d: _Doc, a: Assessment, y: float) -> float:
         d.k = k0
 
 
+def _gauge(d: _Doc, a: Assessment, x, y, w, h=3.4):
+    """Sum of D1-D10 on the 0-30 scale with the tier bands; marker at this report's sum."""
+    mx = SC.max_score()
+    th = sorted(D.tier_formula()["thresholds"], key=lambda t: t["min"])
+    for n, t in enumerate(th):
+        lo, hi = t["min"], (th[n + 1]["min"] if n + 1 < len(th) else mx + 1)
+        bx, bw = x + w * lo / (mx + 1), w * (hi - lo) / (mx + 1)
+        d.rect(bx, y, bw - 0.4, h, V.TIER_COLOR[t["tier"]], 0.35 if t["tier"] != a.tier else 1)
+        d.text(bx + bw / 2, y + h * 0.75, f"T{t['tier']}  {lo}-{hi - 1}", 5.4, "B", V.text_on(V.TIER_COLOR[t["tier"]]) if t["tier"] == a.tier else V.INK, "C")
+    mxp = x + w * (a.score + 0.5) / (mx + 1)
+    d.rect(mxp - 0.5, y - 1.2, 1.0, h + 2.4, V.INK)
+    d.text(mxp, y + h + 3.0, f"sum {a.score}", 5.6, "B", V.INK, "C")
+
+
 def _profile_body(d: _Doc, a: Assessment, y: float, k0: float) -> float:
     x, w = 9, d.W
-    H = 52
+    H = 59
     d.rect(x, y, w, H, V.PANEL)
-    d.text(x + 3, y + 3.6, f"WHAT DRIVES THE TIER - score {a.score}/18 - Tier {a.tier} {a.tier_name}", 5.8, "B", "#4A4560")
-    segs = V.score_segments(a)
-    if segs:
-        _segbar(d, segs, x + 3, y + 15, w - 6, 4.6)
+    d.text(x + 3, y + 3.6, f"D1-D10 CONTEXTUAL RISK PROFILE - sum {a.score}/{SC.max_score()} - Tier {a.tier} {a.tier_name}", 5.8, "B", "#4A4560")
+    d.text(x + w - 3, y + 3.6, "override dimensions marked; any at 3 sets at least Tier 3", 5.4, "", "#4A4560", "R")
+    _gauge(d, a, x + 3, y + 6.2, w - 6)
     colw = (w - 6 - 6) / 2
-    for k, f in enumerate(V.factors(a.intake)):
-        col, row = (0, k) if k < 4 else (1, k - 4)
-        _meter(d, f, x + 3 + col * (colw + 6), y + 24 + row * 7, colw)
-    cx, cy = x + 3 + colw + 6, y + 24 + 3 * 7
-    d.text(cx, cy - 0.9, "REPORT COVERAGE", 5.3, "B", "#4A4560")
+    for k, f in enumerate(V.factors(a)):
+        col, row = (0, k) if k < 5 else (1, k - 5)
+        _meter(d, f, x + 3 + col * (colw + 6), y + 18.5 + row * 7, colw)
+    cx, cy, cw = x + 3, y + 18.5 + 5 * 7 + 0.6, w - 6
+    d.text(cx, cy - 0.9, "REPORT COVERAGE (GC + CF families + granular CF)", 5.3, "B", "#4A4560")
     cov = V.coverage(a)
     tot = sum(c["n"] for c in cov) or 1
     for c in cov:
-        sw = colw * c["n"] / tot
-        d.rect(cx, cy, max(sw - 0.5, 0.2), 3.6, c["color"])
-        lab = f"{c['label'].split(' (')[0]} {c['n']}"
+        sw = cw * c["n"] / tot
+        d.rect(cx, cy, max(sw - 0.5, 0.2), 3.2, c["color"])
+        lab = f"{c['label']} {c['n']}"
         d.font(5.4, "B")
         if d.pdf.get_string_width(lab) < sw - 1:
-            d.text(cx + sw / 2, cy + 2.6, lab, 5.4, "B", V.text_on(c["color"]), "C")
+            d.text(cx + sw / 2, cy + 2.4, lab, 5.4, "B", V.text_on(c["color"]), "C")
         cx += sw
     items = [(f"{g}: {t}", col) for g, t, col in V.chips(a.intake)]
     d.k = k0
     return d.chips(x, y + H + 1.2, w, items, 5.8)
-
 
 
 # ------------------------------------------------------------------ layout
@@ -200,14 +221,22 @@ def _item_h(d: _Doc, w, main: str, sub: str) -> float:
 
 
 def _items(d: _Doc, x, y, w, rows, badge_w=11.0) -> float:
-    """rows: (badge text, badge colour, markdown main text, small secondary text). Same format for GC, CF and risks."""
-    for badge, col, main, sub in rows:
+    """rows: (badge text, badge colour, markdown main text, small secondary text[, link for the secondary text]).
+    Badges for F / D / GC / CF ids link to the site section."""
+    for row in rows:
+        badge, col, main, sub = row[:4]
         d.rect(x, y + 0.3, badge_w, 3.6, col)
         d.text(x + badge_w / 2, y + 2.85, badge, 6.0, "B", V.text_on(col), "C")
+        url = D.badge_link(badge)
+        if url:
+            d.pdf.link(x, y + 0.3, badge_w, 3.6, url)
         tx, tw = x + badge_w + 2, w - badge_w - 2
         yy = d.para(tx, y, tw, main, SIZES["body"], md=True)
         if sub:
-            yy = d.para(tx, yy + 0.3, tw, sub, SIZES["small"], "", "#5A5470")
+            y0 = yy + 0.3
+            yy = d.para(tx, y0, tw, sub, SIZES["small"], "", "#5A5470")
+            if len(row) > 4 and row[4]:
+                d.pdf.link(tx, y0, tw, yy - y0, row[4])
         y = yy + 1.4
     return y
 
@@ -220,28 +249,33 @@ def _panel_body_h(d: _Doc, w, rows, cols=1, badge_w=11.0) -> float:
     return max([sum(_item_h(d, cw - badge_w - 2, r[2], r[3]) for r in part) for part in split] or [0]) + 2 * pad - 1.2
 
 
-def _panel(d: _Doc, x, y, w, kind, title, rows, right="", cols=1, badge_w=11.0, body_h=None, lead="") -> float:
-    """A boxed, shaded section: header band + tinted body holding rows in one or two columns."""
+def _panel(d: _Doc, x, y, w, kind, title, rows, right="", cols=1, badge_w=11.0, body_h=None, lead="", tail="") -> float:
+    """A boxed, shaded section: header band + tinted body holding rows in one or two columns (+ optional lead / tail text)."""
     tint, col = TINT[kind]
     pad, gap = 2.2, 4
     cw = (w - 2 * pad - (cols - 1) * gap) / cols
-    split = [rows[k::cols] for k in range(cols)] if cols > 1 else [rows]
+    split = [rows]
     if cols > 1:  # keep reading order top-to-bottom per column
         half = (len(rows) + 1) // 2
         split = [rows[:half], rows[half:]]
     hs = [sum(_item_h(d, cw - badge_w - 2, r[2], r[3]) for r in part) for part in split]
     body = max(hs or [0]) + 2 * pad - 1.2
-    lead_h = (d.lines(w - 2 * pad, lead, SIZES["small"] + 0.3) * d.lh(SIZES["small"] + 0.3) + 1.2) if lead else 0
-    body = max(body + lead_h, body_h or 0)
+    fs = SIZES["small"] + 0.3
+    lead_h = (d.lines(w - 2 * pad, lead, fs, "I") * d.lh(fs) + 1.2) if lead else 0
+    tail_h = (d.lines(w - 2 * pad, tail, SIZES["small"], "I", md=True) * d.lh(SIZES["small"]) + 0.6) if tail else 0
+    body = max(body + lead_h + tail_h, body_h or 0)
     yb = d.band(x, y, w, title, col, right)
     d.rect(x, yb, w, body, tint)
     d.pdf.set_draw_color(*_rgb(col))
     d.pdf.set_line_width(0.3)
     d.pdf.rect(x, y, w, body + (yb - y))
     if lead:
-        d.para(x + pad, yb + pad, w - 2 * pad, lead, SIZES["small"] + 0.3, "I", "#3b3650")
+        d.para(x + pad, yb + pad, w - 2 * pad, lead, fs, "I", "#3b3650")
+    ye = yb + pad + lead_h
     for k, part in enumerate(split):
-        _items(d, x + pad + k * (cw + gap), yb + pad + lead_h, cw, part, badge_w)
+        ye = max(ye, _items(d, x + pad + k * (cw + gap), yb + pad + lead_h, cw, part, badge_w))
+    if tail:
+        d.para(x + pad, yb + body - tail_h - pad + 1.2, w - 2 * pad, tail, SIZES["small"], "I", "#3b3650", md=True)
     return yb + body + 3.2
 
 
@@ -277,33 +311,62 @@ def _header(d: _Doc, a: Assessment) -> float:
     y = d.para(x0, 13, W * 0.62, i["name"], SIZES["h1"], "B", lh=6.2)
     if i.get("description"):
         y = d.para(x0, y + 0.3, W * 0.8, i["description"], SIZES["body"] + 0.4, "", "#3b3650")
-    if i.get("assumptions"):
-        y = d.para(x0, y + 0.3, W * 0.8, "**Assumptions to confirm:** " + _md(" - ".join(i["assumptions"])),
+    asm = assumptions_view(a)
+    if asm:
+        y = d.para(x0, y + 0.3, W * 0.8, "**Assumptions to confirm:** " + _md(" - ".join(asm)),
                    SIZES["small"] + 0.4, "", "#3b3650", md=True)
     return y + 1.5
+
+
+def _tier_line(d: _Doc, a: Assessment, y: float) -> float:
+    x0, W = 9, d.W
+    s = f"**{_md(a.tier_line)}** {_md(a.agent_focus)}"
+    n = d.lines(W - 4, s, SIZES["body"], md=True)
+    h = n * d.lh(SIZES["body"]) + 2.4
+    d.rect(x0, y, W, h, V.INK)
+    d.para(x0 + 2, y + 1.2, W - 4, s, SIZES["body"], "", "#FFFFFF", md=True)
+    return y + h + 1.6
 
 
 def _page1(d: _Doc, a: Assessment, narrative: str | None) -> float:
     x0, W = 9, d.W
     y = _header(d, a)
+    y = _tier_line(d, a, y)
     for w_ in a.warnings:
         y = d.para(x0, y, W, "Note: " + w_, SIZES["small"] + 0.4, "", V.RED) + 0.6
-    if narrative:
-        y = d.para(x0, y, W, "Summary (LLM-written; does not set the tier or controls): " + narrative, SIZES["small"] + 0.4, "I") + 1
-    y = _profile(d, a, y) + 0.6
-    y = d.para(x0, y, W, f"**Tier and why.** {_md(' '.join(a.tier_reasons))} {_md(a.agent_focus)}", SIZES["body"], md=True) + 2.5
+    summ = summary_view(a, narrative)
+    if summ:
+        y = d.para(x0, y, W, "Summary (LLM-written; does not set the tier or controls): " + summ, SIZES["small"] + 0.4, "I") + 1
+    y = _profile(d, a, y) + 1.0
+    # tier levers | interaction setting
     lw = (W - 4) * 0.47
     rx, rw = x0 + lw + 4, W - lw - 4
+    lrows = []
+    for t in levers_view(a):
+        m = t.rsplit("Tier ", 1)
+        nt = int(m[1]) if len(m) == 2 and m[1].isdigit() else a.tier
+        lrows.append((f"T{nt}", V.TIER_COLOR[nt], _md(t.rsplit(" \u2192 ", 1)[0]), ""))
+    if a.capability_tiers:
+        lrows.append(("CAP", V.INK, "**Per capability:** " + _md("; ".join(f"{c['name']} T{c['tier']}" for c in a.capability_tiers)), ""))
+    short = {"agent_to_agent": "A2A", "agent_to_business": "A2B", "agent_to_consumer": "A2C"}
+    irows = [(short[x["id"]], V.INK, f"**{_md(x['label'])}.** {_md(x['risk'])}",
+              ("Safeguards: " + ", ".join(x["safeguards"]) + ". ") if x["safeguards"] else "") for x in a.interaction]
+    bh = max(_panel_body_h(d, lw, lrows, badge_w=7.0), _panel_body_h(d, rw, irows, badge_w=8.0))
+    y1 = _panel(d, x0, y, lw, "neutral", SECTIONS[11], lrows, right="one dimension, one level", badge_w=7.0, body_h=bh)
+    y2 = _panel(d, rx, y, rw, "neutral", SECTIONS[12], irows, badge_w=8.0, body_h=bh)
+    y = max(y1, y2)
     trows = [(t["letter"], _LETTER.get(t["id"], V.VIOLET), f"**{_md(t['name'])}.** {_md(t['line'])}", "") for t in a.trustable]
-    rrows = [(f"F{c['id']}", V.RED, f"**{_md(c['name'])}.** {_md(c.get('question', ''))}",
-              ("e.g. " + "; ".join(c.get("examples", []))) if c.get("examples") else "") for c in a.categories]
+    rrows = []
+    for c in a.categories:
+        x = c.get("incident")
+        rrows.append((f"F{c['id']}", V.RED, f"**{_md(c['name'])}.** {_md(c.get('question', ''))}",
+                      f"Incident: {x['title']} ({x['date']}; {x['grade']})" if x else "", x["url"] if x else ""))
     bh = max(_panel_body_h(d, lw, trows, badge_w=5.0), _panel_body_h(d, rw, rrows, badge_w=7.5))
     y1 = _panel(d, x0, y, lw, "neutral", SECTIONS[2], trows, badge_w=5.0, body_h=bh)
-    y2 = _panel(d, rx, y, rw, "risk", SECTIONS[3], rrows, right="ranked by weight", badge_w=7.5, body_h=bh)
+    y2 = _panel(d, rx, y, rw, "risk", SECTIONS[3], rrows, right="incident + evidence grade", badge_w=7.5, body_h=bh)
     y = max(y1, y2)
-    # approve / own / report / audit
     cw = (W - 3 * 2) / 4
-    cells = [("Approves", a.approver), ("Owns", a.owner), ("Reporting", a.reporting), ("Audit", a.audit)]
+    cells = [("Approves", a.approver), ("Owns", owner_view(a)), ("Reporting", reporting_view(a)), ("Audit", a.audit)]
     hh = max(d.lines(cw - 3, b, SIZES["small"] + 0.3) for _h, b in cells) * d.lh(SIZES["small"] + 0.3) + 6
     for n, (hd, body) in enumerate(cells):
         cx = x0 + n * (cw + 2)
@@ -312,95 +375,122 @@ def _page1(d: _Doc, a: Assessment, narrative: str | None) -> float:
         d.text(cx + 2.2, y + 3.0, hd.upper(), 5.8, "B", "#4A4560")
         d.para(cx + 2.2, y + 4.0, cw - 3, body, SIZES["small"] + 0.3)
     y += hh + 3.2
-    # regulatory hooks (two columns, neutral)
-    hooks = [("IN", V.VIOLET, _md(h["text"]), h.get("label", "")) for h in a.hooks_india[:MAX_HOOKS]] + \
-            [("Global", V.INK, _md(h["text"]), h.get("label", "")) for h in a.hooks_global[:MAX_HOOKS]]
+    hooks = [("IN", V.VIOLET, _md(h["text"]), h.get("label", ""), h.get("url", "")) for h in a.hooks_india[:MAX_HOOKS]] + \
+            [("Global", V.INK, _md(h["text"]), h.get("label", ""), h.get("url", "")) for h in a.hooks_global[:MAX_HOOKS]]
     n_more = max(0, len(a.hooks_india) - MAX_HOOKS) + max(0, len(a.hooks_global) - MAX_HOOKS)
     y = _panel(d, x0, y, W, "neutral", SECTIONS[8], hooks, cols=2, badge_w=9.0,
                right="India first, then global" + (f" - +{n_more} in full report" if n_more else ""))
-    return _obligations_flags_stop(d, a, y)
-
-
-def _obligations_flags_stop(d: _Doc, a: Assessment, y: float) -> float:
-    i = a.intake
-    x0, W = 9, d.W
-    orows = [(o["who"][:3].upper(), V.MAGENTA if o["who"] == "Provider" else V.VIOLET,
-              f"{_md(o['text'])}", ", ".join(o["gc"]) + (("  " + ", ".join(o["src"])) if o.get("src") else ""))
-             for o in obligations_view(a)]
-    y = _panel(d, x0, y, W, "neutral", f"{SECTIONS[6]} - {V.ROLE_SHORT[i.get('role', 'deployer')]}", orows, cols=2, badge_w=7.0, lead=a.role_framing)
     fw = d.text(x0, y + 2.6, "RED FLAGS", 6.0, "B", V.RED) + 2
-    y = d.chips(x0 + fw, y, W - fw, [(r, V.RED) for r in a.red_flags[:4]], 6.0) + 0.6
+    y = d.chips(x0 + fw, y, W - fw, [(r, V.RED) for r in red_flags_view(a)[:4]], 6.0) + 0.6
     n_lines = d.lines(W - 4, "Stop condition: " + a.stop, SIZES["body"], "B")
     sh = n_lines * d.lh(SIZES["body"]) + 2.6
     d.rect(x0, y, W, sh, V.INK)
     d.para(x0 + 2, y + 1.3, W - 4, "Stop condition: " + a.stop, SIZES["body"], "B", "#FFFFFF")
-    y += sh + 3
-    return y
+    return y + sh + 3
+
+
+def _raci_panel(d: _Doc, a: Assessment, x, y, w, body_h=None) -> float:
+    tint, col = TINT["neutral"]
+    r = a.raci
+    pad = 2.2
+    actors = r.get("short") or r.get("actors", [])
+    rows = r.get("rows", [])
+    fs = SIZES["small"] - 0.4
+    c1 = w * 0.34
+    cw = (w - 2 * pad - c1) / max(1, len(actors))
+    hdr = max([d.lines(cw - 0.4, x_, fs - 0.4, "B") for x_ in actors] or [1]) * d.lh(fs - 0.4) + 0.8
+    rh = [max(1, d.lines(c1 - 1, row["activity"], fs, "B")) * d.lh(fs) + 0.7 for row in rows]
+    body = max(hdr + sum(rh) + 2 * pad + d.lh(fs) + 0.8, body_h or 0)
+    yb = d.band(x, y, w, SECTIONS[13], col, "actors for this agent type")
+    d.rect(x, yb, w, body, tint)
+    d.pdf.set_draw_color(*_rgb(col))
+    d.pdf.set_line_width(0.3)
+    d.pdf.rect(x, y, w, body + (yb - y))
+    yy = yb + pad
+    for k, act in enumerate(actors):
+        d.para(x + pad + c1 + k * cw, yy, cw - 0.4, act, fs - 0.4, "B", "#4A4560", lh=d.lh(fs - 0.4))
+    yy += hdr
+    for row, h in zip(rows, rh):
+        d.rect(x + pad, yy, w - 2 * pad, h - 0.3, "#FFFFFF")
+        d.para(x + pad + 0.6, yy + 0.3, c1 - 1, row["activity"], fs, "B")
+        for k, v in enumerate(row["cells"]):
+            cx = x + pad + c1 + k * cw
+            if v in ("A", "R"):
+                d.rect(cx + 0.2, yy + 0.1, cw - 0.6, h - 0.5, V.RED if v == "A" else V.VIOLET)
+            d.text(cx + cw / 2, yy + h / 2 + 0.9, v, fs, "B", "#FFFFFF" if v in ("A", "R") else V.INK, "C")
+        yy += h
+    d.para(x + pad, yy + 0.5, w - 2 * pad, "R responsible - A accountable - C consulted - I informed", fs, "I", "#5A5470")
+    return yb + body + 3.2
 
 
 def _scoring_box(d: _Doc, a: Assessment, y: float) -> float:
-    """Boxed note: factor table and score line on the left, minimum tiers and selection method on the right."""
+    """Compact D1-D10 scoring note in two columns (the full method is in SCORING.md and the Markdown report)."""
     x0, W = 9, d.W
     pad, gap = 2.2, 4
     fs = SIZES["small"]
-    lw = (W - 2 * pad - gap) * 0.52
-    rw = W - 2 * pad - gap - lw
-    c1, c3 = 27, 9
-    c2 = lw - c1 - c3
-    rows = SC.factor_rows()
-    rh = [max(d.lines(c1 - 1, f, fs, "B"), d.lines(c2, lv, fs)) * d.lh(fs) + 0.7 for f, lv, _m in rows]
-    guide = f" Steps, owners and hooks from the reference use case '{a.guide_used}'; the tier is the engine's." if a.guide_used else ""
-    sc_line = (f"**Score** = sum of the seven factors, 0-{SC.max_score()}. **Cut-offs:** {SC.cutoffs()}. "
-               f"**This report:** {a.score}/{SC.max_score()}, Tier {a.tier}{' after minimum tiers' if len(a.tier_reasons) > 1 else ''}.{guide}")
-    right = ["**Minimum tiers** (after the score; the higher tier wins): " + _md(" ".join(SC.FLOORS))]
-    right += [f"**{h}.** {_md(b)}" for h, b in SC.METHOD]
-    hl = d.lines(lw, SC.INTRO, fs, "I") * d.lh(fs) + 1 + sum(rh) + 1 + d.lines(lw, sc_line, fs, md=True) * d.lh(fs)
-    hr = sum(d.lines(rw, m, fs, md=True) * d.lh(fs) + 0.8 for m in right)
-    h = max(hl, hr)
+    notes = [m.replace("--", "-") for m in SC.compact_note(a)]
+    cw = (W - 2 * pad - gap) / 2
+    hs = [d.lines(cw, m, fs, md=True) * d.lh(fs) + 0.8 for m in notes]
+    left, right, hl = [], [], 0.0
+    half = sum(hs) / 2
+    for m, h in zip(notes, hs):
+        (left if hl + h / 2 <= half else right).append((m, h))
+        if hl + h / 2 <= half:
+            hl += h
+    h = max(sum(x[1] for x in left), sum(x[1] for x in right))
     yb = d.band(x0, y, W, SC.TITLE, V.INK, "deterministic - an LLM never changes the tier or controls")
     d.rect(x0, yb, W, h + 2 * pad, "#F7F6FB")
     d.pdf.set_draw_color(*_rgb(V.INK))
     d.pdf.set_line_width(0.3)
     d.pdf.rect(x0, y, W, h + 2 * pad + (yb - y))
-    lx, rx = x0 + pad, x0 + pad + lw + gap
-    yy = d.para(lx, yb + pad, lw, SC.INTRO, fs, "I", "#3b3650") + 1
-    for (f, lv, mx), r in zip(rows, rh):
-        d.rect(lx, yy, lw, r - 0.25, "#FFFFFF")
-        d.para(lx + 0.8, yy + 0.35, c1 - 1, f, fs, "B")
-        d.para(lx + c1, yy + 0.35, c2, lv, fs)
-        d.text(lx + lw - 0.8, yy + 0.35 + d.lh(fs) * 0.8, f"max {mx}", fs, "B", V.VIOLET, "R")
-        yy += r
-    d.para(lx, yy + 1, lw, sc_line, fs, md=True)
-    yr = yb + pad
-    for m in right:
-        yr = d.para(rx, yr, rw, m, fs, md=True) + 0.8
+    for k, col in enumerate((left, right)):
+        yy = yb + pad
+        for m, _h in col:
+            yy = d.para(x0 + pad + k * (cw + gap), yy, cw, m, fs, md=True) + 0.8
     return yb + h + 2 * pad + 2.5
 
 
 def _page2(d: _Doc, a: Assessment) -> float:
-    from .report import obligations_view  # noqa: F401  (kept for API parity)
+    from .report import also_more, cf_count, cf_sub
     i = a.intake
     x0, W = 9, d.W
     d.text(x0, 11, f"{_s(i['name'])} - Tier {a.tier} {a.tier_name} - {V.AGENT_TYPES_SHORT[i['agent_type']]} agent - "
                    f"{V.ROLE_SHORT[i.get('role', 'deployer')]}", 6.4, "B", "#4A4560")
     y = 14
-    from .report import also_more, cf_count, cf_sub
     more = also_more(a)
-    grows = [(s["id"], V.VIOLET, f"**{_md(s['title'])}.** {_md(s['step'])}" +
-              (f" __Evidence: {_md(s['evidence'])}__" if s.get("evidence") else ""), "") for s in a.steps]
-    y = _panel(d, x0, y, W, "gc", f"{SECTIONS[4]} - {len(a.steps)} must-have steps", grows, right=more)
-    crows = [(c["code"], V.MAGENTA if c.get("elevated", True) else "#8A829E",
-              (f"__{_md(cf_sub(c))}.__ " if cf_sub(c) else "") + f"**{_md(c['name'])}.** {_md(c.get('purpose', ''))}" +
-              (f" __At Tier {a.tier}: {_md(c['at_tier'])}.__" if c.get("at_tier") else "") +
-              (f" __Owner: {_md(c['owner'])}.__" if c.get("owner") else ""), "") for c in a.cf]
+    grows = [(s["id"], V.VIOLET, f"**{_md(s['title'])}.** {_md(step_text(s))}",
+              " - ".join(x for x in [("Why here: " + s["why_here"]) if s.get("why_here") else "",
+                                     ("Evidence: " + s["evidence"]) if s.get("evidence") else ""] if x)) for s in a.steps]
+    grows += [(x["id"], "#8A829E", f"**{SECTIONS[14]}: {_md(x['title'])}.** {_md(x.get('reason', ''))}", "") for x in a.suggested]
+    tail = ""
+    if a.flagged:
+        tail += "Flagged for reviewer: " + _md("; ".join(f"{x['id']}: {x['reason']}" for x in a.flagged)) + ". "
+    if has_context(a):
+        tail += _md(ctx_label(a)) + " (canonical statements in the JSON)."
+    y = _panel(d, x0, y, W, "gc", f"{SECTIONS[4]} - {len(a.steps)} must-have steps", grows, right=more, tail=tail)
+    crows = []
+    for c in a.cf:
+        gl = granular_line(c, compact=True)
+        crows.append((c["code"], V.MAGENTA if c.get("elevated", True) else "#8A829E",
+                      (f"__{_md(cf_sub(c))}.__ " if cf_sub(c) else "") + f"**{_md(c['name'])}.** {_md(c.get('contextual') or c.get('purpose', ''))}" +
+                      (f" __At Tier {a.tier}: {_md(c['at_tier'])}.__" if c.get("at_tier") else ""),
+                      (f"{len(c.get('controls', []))} granular: {gl}" if c.get("controls") else "")))
     ycf = y
-    y = _panel(d, x0, y, W, "cf", f"{SECTIONS[5]} - {cf_count(a)}", crows)
-    # x-of-14 summary squares in the CF band
+    y = _panel(d, x0, y, W, "cf", f"{SECTIONS[5]} - {cf_count(a)} - {granular_total(a)} of 66 granular", crows,
+               tail="> = granular control elevated for this use case. Owners and full descriptions in the Markdown / JSON.")
     sel = {c["code"] for c in a.cf}
     sx = 201 - 2.2 - 14 * 2.9
     for k in range(14):
         on = f"CF-{k + 1}" in sel
         d.rect(sx + k * 2.9, ycf + 1.2, 2.5, 2.8, "#FFFFFF" if on else "#8E2FA3")
+    # role obligations | RACI excerpt
+    lw = (W - 4) * 0.5
+    rx, rw = x0 + lw + 4, W - lw - 4
+    orows = [(o["who"][:3].upper(), V.MAGENTA if o["who"] == "Provider" else V.VIOLET, f"{_md(o['text'])}",
+              ", ".join(o["gc"]) + (("  " + ", ".join(o["src"])) if o.get("src") else "")) for o in obligations_view(a)]
+    y1 = _panel(d, x0, y, lw, "neutral", f"{SECTIONS[6]} - {V.ROLE_SHORT[i.get('role', 'deployer')]}", orows, badge_w=7.0, lead=a.role_framing)
+    y2 = _raci_panel(d, a, rx, y, rw, body_h=y1 - y - 3.2 - 5.2) if a.raci.get("rows") else y
+    y = max(y1, y2)
     return _scoring_box(d, a, y)
 
 
@@ -415,15 +505,34 @@ def _build(a: Assessment, narrative: str | None, k1: float, k2: float):
     return d.pdf, y1, y2
 
 
+def _measure(a: Assessment, narrative: str | None, page: int, k: float) -> float:
+    """Last y of one page laid out at scale k (pages are independent, so each is sized on its own)."""
+    d = _Doc(k)
+    return _page1(d, a, narrative) if page == 1 else _page2(d, a)
+
+
+SCALES = (1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.66, 0.62, 0.58)
+LIMIT = {1: BOTTOM, 2: 281.5}
+
+
+def _scale(a: Assessment, narrative: str | None, page: int) -> float:
+    return next((k for k in SCALES if _measure(a, narrative, page, k) <= LIMIT[page]), SCALES[-1])
+
+
 def _fit(a: Assessment, narrative: str | None):
     """Exactly two pages: each page keeps the design type size and only tightens if its content would overflow."""
-    scales = (1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7)
-    k1 = next((k for k in scales if _build(a, narrative, k, 0.7)[1] <= BOTTOM), scales[-1])
-    k2 = next((k for k in scales if _build(a, narrative, k1, k)[2] <= 281.5), scales[-1])
-    return _build(a, narrative, k1, k2)
+    k1, k2 = _scale(a, narrative, 1), _scale(a, narrative, 2)
+    pdf, y1, y2 = _build(a, narrative, k1, k2)
+    return pdf, y1, y2, k1, k2
+
+
+def fit_report(a: Assessment, narrative: str | None = None) -> dict:
+    """Layout facts for tests and the eval: pages, scales and the last y on each page (must be <= the page bottom)."""
+    pdf, y1, y2, k1, k2 = _fit(a, narrative)
+    return {"pages": pdf.pages_count, "y1": y1, "y2": y2, "k1": k1, "k2": k2, "fits": y1 <= LIMIT[1] and y2 <= LIMIT[2]}
 
 
 def to_pdf(a: Assessment, narrative: str | None = None) -> bytes:
     """Return the two-page report as PDF bytes."""
-    pdf, _y1, _y2 = _fit(a, narrative)
+    pdf = _fit(a, narrative)[0]
     return bytes(pdf.output())

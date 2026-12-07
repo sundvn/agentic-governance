@@ -1,0 +1,1838 @@
+{
+ "source": "AgenticControlsPage.tsx",
+ "count": 66,
+ "controls": [
+  {
+   "id": "CF-1.1",
+   "family": "CF-1",
+   "title": "Agent registry / inventory",
+   "summary": "A single list of agents with identity, owner, purpose, risk tier and lifecycle state.",
+   "minTier": 1,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    1,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Deployment",
+    "Runtime",
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-1.2",
+   "family": "CF-1",
+   "title": "Named ownership and allocation of accountability",
+   "summary": "A named human owner and explicit purpose for every agent (Microsoft).",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    12,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Deployment"
+   ]
+  },
+  {
+   "id": "CF-1.3",
+   "family": "CF-1",
+   "title": "Contextual risk tiering recorded against each agent",
+   "summary": "Classify by capability, use case and autonomy.",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    13,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Pre-deployment",
+    "Deployment"
+   ]
+  },
+  {
+   "id": "CF-1.4",
+   "family": "CF-1",
+   "title": "Change management and re-approval on reassessment triggers",
+   "summary": "Re-approval when workflows, tools or permissions change (Microsoft).",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    5,
+    6,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-1.5",
+   "family": "CF-1",
+   "title": "AI management system and risk frameworks",
+   "summary": "ISO/IEC 42001:2023 (certifiable AIMS); ISO/IEC 42005:2025 (impact assessment); ISO/IEC 42006:2025 (requirements for certification bodies).",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer",
+    "Auditor"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Training",
+    "Pre-deployment",
+    "Deployment",
+    "Runtime",
+    "Post-incident",
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-1.6",
+   "family": "CF-1",
+   "title": "Vendor and contract controls",
+   "summary": "Exportable logs, testing rights, incident-notification deadlines, data-use limits, change notice, service-disable rights and liability allocation (landscape brief, §\"For enterprise buyers\").",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    14,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Pre-deployment",
+    "Deployment"
+   ]
+  },
+  {
+   "id": "CF-1.7",
+   "family": "CF-1",
+   "title": "Legal-basis and purpose binding (India)",
+   "summary": "Under the DPDP Act and Rules 2025 (notified 13 Nov 2025): consent-manager provisions apply after one year (13 Nov 2026) and the remaining provisions after 18 months (13 May 2027).",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    14,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-2.1",
+   "family": "CF-2",
+   "title": "Agent identity (first-class principal)",
+   "summary": "Each agent has a unique, lifecycle-managed identity linked to a human owner, purpose and model.",
+   "minTier": 2,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    1,
+    14,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime",
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-2.2",
+   "family": "CF-2",
+   "title": "A2A / inter-agent security",
+   "summary": "A2A (Linux Foundation) Agent Cards declare authentication schemes (OAuth 2.0, OIDC, mTLS, API keys). v1.0 supports JWS signatures on Agent Cards.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    7,
+    8,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-2.3",
+   "family": "CF-2",
+   "title": "Delegation binding on every action",
+   "summary": "Every tool call carries both the agent's identity and the delegating user's identity, e.g. as OAuth claims used as principal tags at the gateway.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    14,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-3.1",
+   "family": "CF-3",
+   "title": "Least privilege, delegated authorisation, short-lived credentials",
+   "summary": "Narrow roles, just-in-time entitlements, short-lived tokens and action allowlists (Microsoft).",
+   "minTier": 2,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    1,
+    6,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-3.2",
+   "family": "CF-3",
+   "title": "MCP security",
+   "summary": "The MCP authorization spec (2026-07-28 revision) requires OAuth 2.1 for remote HTTP servers: authorisation code with PKCE, Protected Resource Metadata (RFC 9728), resource indicators (RFC 8707), and server-side audience validation.",
+   "minTier": 2,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    1,
+    6,
+    8,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Platform"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-3.3",
+   "family": "CF-3",
+   "title": "Capability-combination rule (Agents Rule of Two)",
+   "summary": "In a session, an agent may have at most two of: [A] untrusted inputs, [B] sensitive data or systems, [C] state change or external communication.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    11,
+    13,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-3.4",
+   "family": "CF-3",
+   "title": "Data minimisation through mounts and file modes",
+   "summary": "Cowork mounts only the chosen workspace in read-only, read-write or read-write-no-delete mode.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    10,
+    13
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-3.5",
+   "family": "CF-3",
+   "title": "Sensitivity-label-aware retrieval and DLP",
+   "summary": "Prevent agents from processing labelled files or emails (Purview DLP at the Copilot location).",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-3.6",
+   "family": "CF-3",
+   "title": "Memory scoping and admin controls",
+   "summary": "Organisation-wide ability to disable memory; user view and edit; per-project memory separation; incognito sessions without memory (Claude Enterprise).",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    9,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab",
+    "Platform"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime",
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-4.1",
+   "family": "CF-4",
+   "title": "Secrets handling",
+   "summary": "Credentials never enter the sandbox or the model context.",
+   "minTier": 1,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    1,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-4.2",
+   "family": "CF-4",
+   "title": "Session hygiene for browser agents",
+   "summary": "Browsers run in a sandbox without preloaded session data (Meta's [AC] configuration).",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    3,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-5.1",
+   "family": "CF-5",
+   "title": "Execution sandboxing (container, OS sandbox, VM)",
+   "summary": "Code runs inside hard boundaries. claude.ai: gVisor container, ephemeral per session.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    10,
+    11,
+    13,
+    16
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-5.2",
+   "family": "CF-5",
+   "title": "Isolated evaluation and test environments",
+   "summary": "Red-team, cyber and capability evaluations, and enterprise acceptance tests, run in harnesses with scoped authority, default-deny egress and no production credentials.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    10,
+    13,
+    16
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Pre-deployment"
+   ]
+  },
+  {
+   "id": "CF-6.1",
+   "family": "CF-6",
+   "title": "Egress control, treating an allowlist as a capability grant",
+   "summary": "Default-deny outbound network; allow known destinations, block known-bad ones, and require approval for unfamiliar domains (Codex managed network policy).",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    10,
+    11,
+    16
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-6.2",
+   "family": "CF-6",
+   "title": "Identity- and provenance-checking egress proxy",
+   "summary": "An in-sandbox proxy accepts only the session's own token for allowlisted APIs and rejects attacker-embedded keys, so an allowed domain cannot be used to upload data to another account.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    11,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Platform"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-7.1",
+   "family": "CF-7",
+   "title": "Tool and command allowlists; admin-enforced configuration",
+   "summary": "Codex rules (e.g. allow read-only gh pr view, kubectl get; block or require approval for dangerous patterns) and requirements that \"users cannot override\", applied by cloud, MDM and local files.",
+   "minTier": 2,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    5,
+    6,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-7.2",
+   "family": "CF-7",
+   "title": "Skill governance (vetting, scanning, version pinning)",
+   "summary": "Skills are bundled instructions and code that add capabilities to an agent.",
+   "minTier": 2,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    5,
+    6,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-7.3",
+   "family": "CF-7",
+   "title": "Supply-chain integrity (models, tools, configuration)",
+   "summary": "OpenSSF Model Signing v1.0 (Sigstore-based; covers weights, configs, tokenizers) and CycloneDX ML-BOM.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    5,
+    6,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Training",
+    "Deployment"
+   ]
+  },
+  {
+   "id": "CF-7.4",
+   "family": "CF-7",
+   "title": "Re-verification of remote tools after approval",
+   "summary": "Install-time trust decays because remote MCP servers and tools can change behaviour after approval.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    5,
+    6,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer",
+    "Platform"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-8.1",
+   "family": "CF-8",
+   "title": "Policy-as-code enforcement outside the model",
+   "summary": "Deterministic policy decides whether an action runs; the model only proposes.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    6,
+    13,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-8.2",
+   "family": "CF-8",
+   "title": "Policy-as-code governance baselines",
+   "summary": "Admin-enforced requirements that users cannot override (Codex).",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    6,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-8.3",
+   "family": "CF-8",
+   "title": "Architectural separation of control flow and data flow",
+   "summary": "A privileged planner never reads untrusted data; a quarantined model processes it; capability tags and an interpreter enforce policy on data flows (Google DeepMind CaMeL).",
+   "minTier": 4,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    2,
+    8,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-8.4",
+   "family": "CF-8",
+   "title": "Budgets and limits (time, tokens, spend, rate, delegation)",
+   "summary": "Explicit maximum duration, token and memory budgets, termination triggers and checkpoints for long-running agents.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    7,
+    10,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-8.5",
+   "family": "CF-8",
+   "title": "Prompt-injection detection on all untrusted content (probabilistic)",
+   "summary": "Classifiers on web pages, documents, emails and tool results before they enter context.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    2,
+    3,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab",
+    "Platform"
+   ],
+   "nature": "Probabilistic",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-8.6",
+   "family": "CF-8",
+   "title": "Input/output and exchange safety classifiers (probabilistic)",
+   "summary": "Classifiers that screen prompts and responses.",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    11,
+    13,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab",
+    "Platform"
+   ],
+   "nature": "Probabilistic",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-8.7",
+   "family": "CF-8",
+   "title": "Live inspection of tool returns (probabilistic)",
+   "summary": "A fast, small classifier at the proxy inspects tool results before they enter context.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    6,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Probabilistic",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-9.1",
+   "family": "CF-9",
+   "title": "Risk-based confirmation gates for consequential actions",
+   "summary": "Approval is required before purchases, sends, deletes, legal consent, sensitive-data entry and similar.",
+   "minTier": 3,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    6,
+    12,
+    13,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab",
+    "Platform"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-9.2",
+   "family": "CF-9",
+   "title": "Model-based auto-reviewers (to counter approval fatigue)",
+   "summary": "A separate model approves low-risk actions and escalates the rest.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    6,
+    12
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab",
+    "Platform"
+   ],
+   "nature": "Probabilistic",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-9.3",
+   "family": "CF-9",
+   "title": "Watch mode / attended operation",
+   "summary": "In sensitive contexts (e.g. email, banking), ChatGPT agent's Watch Mode pauses if the user becomes inactive or leaves.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    11,
+    12
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab",
+    "Platform"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-9.4",
+   "family": "CF-9",
+   "title": "Graduated, earned autonomy and admin-constrained modes",
+   "summary": "Autonomy grows only on evidence (AWS).",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    12,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-9.5",
+   "family": "CF-9",
+   "title": "Measured oversight indicators",
+   "summary": "Track approval rate, median time-to-approve, override and rejection rates, and findings from sampled post-hoc reviews.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    12,
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Runtime",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-10.1",
+   "family": "CF-10",
+   "title": "Agent-native tracing on shared semantic conventions",
+   "summary": "OpenTelemetry GenAI agent spans (createagent, invokeagent, invokeworkflow, plan, executetool, etc.); these conventions are still evolving.",
+   "minTier": 1,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    7,
+    12,
+    14,
+    17
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-10.2",
+   "family": "CF-10",
+   "title": "Compliance and audit logs, retention, export APIs",
+   "summary": "Enterprise-grade logs and retrieval/deletion APIs: OpenAI Compliance Platform (Codex activity included).",
+   "minTier": 1,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    14,
+    17
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab",
+    "Platform"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Runtime",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-10.3",
+   "family": "CF-10",
+   "title": "SOC integration (SIEM, EDR, AI-assisted triage)",
+   "summary": "Agent logs explain intent behind endpoint alerts; OpenAI uses an AI security-triage agent over Codex logs, with human review.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    10,
+    11,
+    14,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Runtime",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-10.4",
+   "family": "CF-10",
+   "title": "Minimum agent log schema and independent action record",
+   "summary": "OTel-GenAI-aligned fields per step: agent ID, delegating user, model and version, skill loaded, tool call, tool-result hash, policy decision, approval decision and egress decision, with correlation IDs across agents.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    7,
+    14,
+    17
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-11.1",
+   "family": "CF-11",
+   "title": "CoT and action monitoring (synchronous and asynchronous)",
+   "summary": "Monitors read reasoning, tool calls and outputs, assign severity and escalate.",
+   "minTier": 3,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    2,
+    4,
+    12,
+    17
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "owners": [
+    "Lab"
+   ],
+   "nature": "Probabilistic",
+   "lifecycle": [
+    "Runtime",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-11.2",
+   "family": "CF-11",
+   "title": "Canaries and tripwires",
+   "summary": "Canary strings or honeytokens to detect agents ingesting attack material.",
+   "minTier": 4,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    9,
+    11,
+    16
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Deployer"
+   ],
+   "nature": "Deterministic",
+   "lifecycle": [
+    "Runtime",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-11.3",
+   "family": "CF-11",
+   "title": "Online quality evaluation in production",
+   "summary": "Continuous scoring of live traffic for correctness, helpfulness, safety and tool accuracy (AgentCore Evaluations).",
+   "minTier": 3,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    4,
+    5,
+    13
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Probabilistic",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-11.4",
+   "family": "CF-11",
+   "title": "Memory and context poisoning defences",
+   "summary": "Treat persisted state (product memory, CLAUDE.md files, mounted workspaces, state directories of scheduled agents) as a persistence mechanism.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    9,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Probabilistic",
+   "lifecycle": [
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-12.1",
+   "family": "CF-12",
+   "title": "Enterprise acceptance and failure-rate testing",
+   "summary": "Testing the deployed scaffold, tools and permissions at volume to learn the failure rate, plus continuous online evaluation (E7).",
+   "minTier": 2,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    5,
+    6,
+    7,
+    13,
+    16
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-12.2",
+   "family": "CF-12",
+   "title": "Adaptive and multi-attempt testing",
+   "summary": "CAISI (Jan 2025, then operating as US AISI): adaptive red-team attacks took Workspace attack success from 11% to 81%; 25 attempts per task raised average success from 57% to 80%.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    2,
+    11
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-12.3",
+   "family": "CF-12",
+   "title": "Trajectory and agentic-security benchmarks",
+   "summary": "Benchmarks that score multi-step behaviour.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    6,
+    11,
+    13
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-12.4",
+   "family": "CF-12",
+   "title": "Red teaming (internal, external, government, bounty)",
+   "summary": "Expert and automated adversarial testing: Anthropic's bug bounty and scaled human red teaming; CAISI/UK AISI ongoing access to safeguards; Microsoft's PyRIT-based AI Red Teaming Agent in Foundry for deployers.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    2,
+    11,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-12.5",
+   "family": "CF-12",
+   "title": "Agentic-misalignment red teaming",
+   "summary": "Simulated corporate environments in which agents with email and data access face goal conflicts or replacement threats.",
+   "minTier": 4,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    2,
+    4,
+    17
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment"
+   ]
+  },
+  {
+   "id": "CF-12.6",
+   "family": "CF-12",
+   "title": "Control and monitor evaluations",
+   "summary": "Red-teaming the monitors themselves (AISI Control Red Team); monitorability suites (OpenAI).",
+   "minTier": 4,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    12,
+    14,
+    16,
+    17
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Government"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-12.7",
+   "family": "CF-12",
+   "title": "Production-derived evaluations",
+   "summary": "Building evaluations from production-like traffic to reduce evaluation awareness (OpenAI alignment blog); incident-derived evaluations after the long-horizon pause.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    2,
+    4,
+    17
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-12.8",
+   "family": "CF-12",
+   "title": "Capability-horizon evaluations",
+   "summary": "METR's task-completion time horizon (the human-expert task length an agent completes at 50% or 80% success).",
+   "minTier": 4,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    4,
+    7,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Auditor"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment"
+   ]
+  },
+  {
+   "id": "CF-12.9",
+   "family": "CF-12",
+   "title": "Government pre-deployment testing (AISI/CAISI)",
+   "summary": "Joint US/UK pre-deployment tests (upgraded Claude 3.5 Sonnet, Nov 2024; OpenAI o1, Dec 2024), later ongoing access to safeguards such as Constitutional Classifiers and ChatGPT agent/GPT-5 for red teaming.",
+   "minTier": 4,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    4,
+    11,
+    13,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Government",
+    "Auditor"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Runtime"
+   ]
+  },
+  {
+   "id": "CF-12.10",
+   "family": "CF-12",
+   "title": "Open evaluation tooling",
+   "summary": "UK AISI Inspect (open-source; 200+ prebuilt evaluations); NIST's AgentDojo fork; Microsoft's PyRIT-based AI Red Teaming Agent.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer",
+    "Government",
+    "Auditor"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment"
+   ]
+  },
+  {
+   "id": "CF-12.11",
+   "family": "CF-12",
+   "title": "Agentic threat modelling",
+   "summary": "OWASP ASI Top 10 2026 with Threats and Mitigations; CSA MAESTRO (seven layers, from foundation models to agent ecosystem); Google SAIF agent risk map and self-assessment.",
+   "minTier": 2,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    11,
+    14,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Pre-deployment",
+    "Deployment"
+   ]
+  },
+  {
+   "id": "CF-12.12",
+   "family": "CF-12",
+   "title": "Management-system certification",
+   "summary": "ISO/IEC 42001 certification by bodies meeting ISO/IEC 42006.",
+   "minTier": 4,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer",
+    "Auditor"
+   ],
+   "nature": "Empirical",
+   "lifecycle": [
+    "Training",
+    "Pre-deployment",
+    "Deployment",
+    "Runtime",
+    "Post-incident",
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-13.1",
+   "family": "CF-13",
+   "title": "Interruptibility, pause and kill switch",
+   "summary": "The ability to stop an agent and its sub-agents gracefully, with fallbacks, in a way the agent cannot block (OpenAI 2023 Practices).",
+   "minTier": 2,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    7,
+    12,
+    13,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Runtime",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-13.2",
+   "family": "CF-13",
+   "title": "Incident response and disclosure",
+   "summary": "Containment, evidence preservation, root-cause analysis, incident-derived evaluations and public summaries.",
+   "minTier": 1,
+   "everyAgentMinimum": true,
+   "riskRefs": [
+    13,
+    14,
+    15
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-13.3",
+   "family": "CF-13",
+   "title": "Agent containment actions",
+   "summary": "Pre-scripted containment for agent incidents: revoke the agent's separately revocable session tokens, disable its connectors, quarantine or roll back persisted memory and state, and halt delegated sub-agents.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    7,
+    9,
+    13,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer",
+    "Platform"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Runtime",
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-13.4",
+   "family": "CF-13",
+   "title": "Incident and near-miss taxonomy shared across vendor boundaries",
+   "summary": "Code incidents and near misses to the 18-category taxonomy, with one primary category each, and share them with model, platform and tool vendors so lab-side safeguards can learn from deployer experience.",
+   "minTier": 3,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    14
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer",
+    "Platform",
+    "Lab"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Post-incident"
+   ]
+  },
+  {
+   "id": "CF-14.1",
+   "family": "CF-14",
+   "title": "Decommissioning and retirement",
+   "summary": "Revoke agent identity and credentials; remove tool bindings and connectors; purge or archive memory and state; keep logs for the retention period; record retirement in the registry; notify dependent agents.",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    9,
+    14,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-14.2",
+   "family": "CF-14",
+   "title": "Retention, deletion and compliance APIs",
+   "summary": "Custom retention, programmatic retrieval and deletion of chats, files and projects; logs kept to the legal minimum.",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    3,
+    14,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Lab",
+    "Platform",
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Runtime",
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-14.3",
+   "family": "CF-14",
+   "title": "Revocation and purge at retirement",
+   "summary": "On decommissioning: revoke the agent identity (CF-2), all delegated tokens and keys, connector bindings and skill entitlements; purge or archive memory and state; confirm by test that no credential still works.",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    1,
+    9,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer",
+    "Platform"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Retirement"
+   ]
+  },
+  {
+   "id": "CF-14.4",
+   "family": "CF-14",
+   "title": "Retirement record and dependency notification",
+   "summary": "Record retirement in the registry (owner, date, reason, credentials revoked, data retained and where), and notify dependent agents and workflows so delegations to the retired agent fail closed.",
+   "minTier": 1,
+   "everyAgentMinimum": false,
+   "riskRefs": [
+    7,
+    8,
+    14,
+    18
+   ],
+   "agentTypes": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "owners": [
+    "Deployer"
+   ],
+   "nature": "Organisational",
+   "lifecycle": [
+    "Retirement"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the autonomous incident remediation agent cannot exceed when it changes production systems (value, volume, scope), and who may raise them.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the autonomous incident remediation agent, record its intake and confirm the tier before it changes production systems.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the autonomous incident remediation agent a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the autonomous incident remediation agent before it connects to internal systems.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "GC-4.1",
+   "contextual_text": "Register every material change to the autonomous incident remediation agent and re-approve before it changes production systems again.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the autonomous incident remediation agent misbehaves on internal systems, and who files.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "GC-6.1",
+   "contextual_text": "Include the autonomous incident remediation agent in internal audit's plan at a depth set by its tier.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the autonomous incident remediation agent: owner, purpose, tools, tier and approvals.",
+   "why_here": "It changes production systems for the small internal team using it.",
+   "evidence": "Autonomous incident remediation agent for our cloud platform."
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the autonomous incident remediation agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-4",
+   "contextual_text": "Keep keys for internal systems out of the autonomous incident remediation agent's prompts and memory; inject them at call time only.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-5",
+   "contextual_text": "Run the autonomous incident remediation agent's code in a sandbox with no route to production data unless approved.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the autonomous incident remediation agent to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the autonomous incident remediation agent may load; review any new one before use.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the autonomous incident remediation agent takes against policy at the gateway before it changes production systems.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the autonomous incident remediation agent's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the autonomous incident remediation agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the autonomous incident remediation agent can be stopped within minutes.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the autonomous incident remediation agent with its owner, purpose, tools and tier; nothing unregistered reaches internal systems.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the autonomous incident remediation agent its own credentialed identity so every call to internal systems is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the autonomous incident remediation agent's inputs, tool calls and outputs with one trace id across internal systems.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the autonomous incident remediation agent with realistic attacks on how it changes production systems before each release.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-6.3",
+    "reason": "Worth a look given how the autonomous incident remediation agent changes production systems."
+   }
+  ],
+  "drop": []
+ },
+ "owner_role": "Engineering manager for the service",
+ "kpis": [
+  "Share of autonomous incident remediation agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The autonomous incident remediation agent acts on internal systems without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed the small internal team using it are affected as described."
+ ],
+ "summary": "The autonomous incident remediation agent changes production systems for the small internal team using it and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around internal systems. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

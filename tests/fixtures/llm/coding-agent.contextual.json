@@ -1,0 +1,105 @@
+{
+ "controls": [
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the coding agent, record its intake and confirm the tier before it runs code and commands.",
+   "why_here": "It runs code and commands for staff across the organisation.",
+   "evidence": "Writes, refactors and tests code in repositories, runs"
+  },
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the coding agent must never do for staff across the organisation and find any copies running outside the register.",
+   "why_here": "It runs code and commands for staff across the organisation.",
+   "evidence": "Writes, refactors and tests code in repositories, runs"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the coding agent before it connects to the open web.",
+   "why_here": "It runs code and commands for staff across the organisation.",
+   "evidence": "Writes, refactors and tests code in repositories, runs"
+  },
+  {
+   "id": "GC-4.1",
+   "contextual_text": "Register every material change to the coding agent and re-approve before it runs code and commands again.",
+   "why_here": "It runs code and commands for staff across the organisation.",
+   "evidence": "Writes, refactors and tests code in repositories, runs"
+  },
+  {
+   "id": "GC-5.3",
+   "contextual_text": "Report any action the coding agent takes outside its approved scope, even if harmless.",
+   "why_here": "It runs code and commands for staff across the organisation.",
+   "evidence": "Writes, refactors and tests code in repositories, runs"
+  },
+  {
+   "id": "GC-10.3",
+   "contextual_text": "Publish how outsiders can report vulnerabilities in the coding agent.",
+   "why_here": "It runs code and commands for staff across the organisation.",
+   "evidence": "Writes, refactors and tests code in repositories, runs"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the coding agent: owner, purpose, tools, tier and approvals.",
+   "why_here": "It runs code and commands for staff across the organisation.",
+   "evidence": "Writes, refactors and tests code in repositories, runs"
+  },
+  {
+   "id": "CF-4",
+   "contextual_text": "Keep keys for the open web out of the coding agent's prompts and memory; inject them at call time only.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-5",
+   "contextual_text": "Run the coding agent's code in a sandbox with no route to production data unless approved.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the coding agent to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the coding agent may load; review any new one before use.",
+   "why_here": "runs code or commands"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the coding agent's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the coding agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the coding agent's inputs, tool calls and outputs with one trace id across the open web.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": [
+   {
+    "id": "GC-2.1",
+    "reason": "Ownership seems covered elsewhere."
+   }
+  ]
+ },
+ "owner_role": "Engineering manager for the service",
+ "kpis": [
+  "Share of coding agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The coding agent acts on the open web without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed staff across the organisation are affected as described."
+ ],
+ "summary": "The coding agent runs code and commands for staff across the organisation and is assessed at Tier 2. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

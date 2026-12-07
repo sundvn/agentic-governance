@@ -1,0 +1,125 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the IT operations / SRE agent cannot exceed when it changes production systems (value, volume, scope), and who may raise them.",
+   "why_here": "It changes production systems for customers and members of the public.",
+   "evidence": "Watches alerts, diagnoses incidents and runs remediation runbooks"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the IT operations / SRE agent a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It changes production systems for customers and members of the public.",
+   "evidence": "Watches alerts, diagnoses incidents and runs remediation runbooks"
+  },
+  {
+   "id": "GC-4.2",
+   "contextual_text": "Review whether the IT operations / SRE agent has quietly gained more authority than approved.",
+   "why_here": "It changes production systems for customers and members of the public.",
+   "evidence": "Watches alerts, diagnoses incidents and runs remediation runbooks"
+  },
+  {
+   "id": "GC-4.3",
+   "contextual_text": "Roll the IT operations / SRE agent out in stages, widening what it may do only as evidence builds.",
+   "why_here": "It changes production systems for customers and members of the public.",
+   "evidence": "Watches alerts, diagnoses incidents and runs remediation runbooks"
+  },
+  {
+   "id": "GC-5.1",
+   "contextual_text": "Define what counts as an incident for the IT operations / SRE agent and who escalates it.",
+   "why_here": "It changes production systems for customers and members of the public.",
+   "evidence": "Watches alerts, diagnoses incidents and runs remediation runbooks"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the IT operations / SRE agent misbehaves on the open web, and who files.",
+   "why_here": "It changes production systems for customers and members of the public.",
+   "evidence": "Watches alerts, diagnoses incidents and runs remediation runbooks"
+  },
+  {
+   "id": "GC-1.5",
+   "contextual_text": "Train the people overseeing the IT operations / SRE agent to spot when it changes production systems wrongly and to stop it.",
+   "why_here": "It changes production systems for customers and members of the public.",
+   "evidence": "Watches alerts, diagnoses incidents and runs remediation runbooks"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the IT operations / SRE agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the IT operations / SRE agent takes against policy at the gateway before it changes production systems.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the IT operations / SRE agent's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the IT operations / SRE agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the IT operations / SRE agent can be stopped within minutes.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the IT operations / SRE agent its own credentialed identity so every call to the open web is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-5",
+   "contextual_text": "Run the IT operations / SRE agent's code in a sandbox with no route to production data unless approved.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the IT operations / SRE agent may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the IT operations / SRE agent's inputs, tool calls and outputs with one trace id across the open web.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the IT operations / SRE agent with realistic attacks on how it changes production systems before each release.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-6.3",
+    "reason": "Worth a look given how the IT operations / SRE agent changes production systems."
+   }
+  ],
+  "drop": [
+   {
+    "id": "GC-1.5",
+    "reason": "May duplicate an existing process."
+   }
+  ]
+ },
+ "owner_role": "Engineering manager for the service",
+ "kpis": [
+  "Share of IT operations / SRE agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The IT operations / SRE agent acts on the open web without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed customers and members of the public are affected as described."
+ ],
+ "summary": "The IT operations / SRE agent changes production systems for customers and members of the public and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

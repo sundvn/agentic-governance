@@ -1,0 +1,116 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the customer-service agent must never do for customers and members of the public and find any copies running outside the register.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Answers customer queries, looks up orders and accounts,"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the customer-service agent, record its intake and confirm the tier before it messages people outside the organisation.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Answers customer queries, looks up orders and accounts,"
+  },
+  {
+   "id": "GC-9.1",
+   "contextual_text": "Tell customers and members of the public when the customer-service agent is involved and on whose behalf it acts.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Answers customer queries, looks up orders and accounts,"
+  },
+  {
+   "id": "GC-9.2",
+   "contextual_text": "Give customers and members of the public a fast route to a person and a way to contest what the customer-service agent decided.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Answers customer queries, looks up orders and accounts,"
+  },
+  {
+   "id": "GC-9.3",
+   "contextual_text": "Collect consent and honour data-principal rights for the data the customer-service agent uses.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Answers customer queries, looks up orders and accounts,"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the customer-service agent misbehaves on third-party APIs, and who files.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Answers customer queries, looks up orders and accounts,"
+  },
+  {
+   "id": "GC-3.2",
+   "contextual_text": "Put log export, change notice and liability for the customer-service agent's errors into the contracts.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Answers customer queries, looks up orders and accounts,"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the customer-service agent takes against policy at the gateway before it messages people outside the organisation.",
+   "why_here": "sends messages outside the organisation"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the customer-service agent's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the customer-service agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the customer-service agent with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the customer-service agent its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the customer-service agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the customer-service agent may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the customer-service agent's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the customer-service agent is retired, revoke its access to third-party APIs and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-1.4",
+    "reason": "Worth a look given how the customer-service agent messages people outside the organisation."
+   }
+  ],
+  "drop": []
+ },
+ "owner_role": "Business owner of the process",
+ "kpis": [
+  "Share of customer-service agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA",
+  "An extra KPI beyond the cap"
+ ],
+ "red_flags": [
+  "The customer-service agent acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed customers and members of the public are affected as described."
+ ],
+ "summary": "The customer-service agent messages people outside the organisation for customers and members of the public and is assessed at Tier 2. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

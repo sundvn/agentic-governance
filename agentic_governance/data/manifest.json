@@ -1,14 +1,20 @@
 {
  "source": "GovernanceControlsPage.tsx",
- "sha256": "88c540244b9907f635e03e358e90dde79820d4cbc5687fc297d41be55f8a8e9d",
+ "sha256": "5997f46b38658fdee1a5cf1112a74fe95badfbc1e1f71ee4d4c4dc247a79265c",
  "files": [
   "cf_families.json",
+  "dimensions.json",
   "failure_categories.json",
   "families.json",
+  "incidents.json",
+  "interaction_settings.json",
   "narrative.json",
   "owners.json",
+  "raci.json",
   "reg_meta.json",
+  "site_routes.json",
   "sources.json",
+  "tier_formula.json",
   "tiers.json",
   "trustable.json",
   "use_cases.json"

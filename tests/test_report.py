@@ -7,6 +7,8 @@ def test_markdown_has_all_sections():
     a = assess({**D.use_case("citizen-dpi")["intake"], "name": "Citizen agent"})
     md = to_markdown(a)
     for s in SECTIONS:
+        if s == "Suggested by analysis":   # only when the LLM proposed an accepted addition
+            continue
         assert f"## {s}" in md
     assert "Tier 4: Critical" in md and "GC-6.4" in md and "**India**" in md
     assert md.index("**India**") < md.index("**Global**")

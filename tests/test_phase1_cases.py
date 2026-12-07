@@ -209,5 +209,5 @@ def test_offline_free_text_cases_render_two_page_pdfs(name):
     from agentic_governance.pdf import BOTTOM, _fit
     for i in (a, assess(intake(name, assumptions=["An assumption to confirm that is long enough to wrap onto a second line "
                                                  "of the header on page one of the PDF report."] * 3))):
-        pdf, y1, y2 = _fit(i, None)
+        pdf, y1, y2 = _fit(i, None)[:3]
         assert pdf.pages_count == 2 and y1 <= BOTTOM and y2 <= 281.5, (name, y1, y2)

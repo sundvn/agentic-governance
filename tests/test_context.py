@@ -84,14 +84,14 @@ def test_pdf_is_exactly_two_pages_for_every_use_case_and_role():
         for role in ROLES:
             for t in ("open", uc["intake"]["agent_type"]):
                 a = assess({**uc["intake"], "name": uc["name"], "description": uc["oneLine"], "role": role, "agent_type": t})
-                pdf, y1, y2 = _fit(a, None)
+                pdf, y1, y2 = _fit(a, None)[:3]
                 assert pdf.pages_count == 2, (uc["id"], role, t)
                 assert y1 <= BOTTOM and y2 <= 281.5, (uc["id"], role, t, y1, y2)
 
 
 def _pdf_text(a) -> str:
     from agentic_governance.pdf import _fit
-    pdf, _y1, _y2 = _fit(a, None)
+    pdf = _fit(a, None)[0]
     pdf.set_compression(False)
     return bytes(pdf.output()).decode("latin-1")
 
@@ -118,13 +118,12 @@ def test_html_two_pages_and_scoring():
 
 def test_scoring_note_matches_engine():
     from agentic_governance import scoring as SC
-    from agentic_governance.rules import THRESHOLDS
-    assert SC.max_score() == 18 and "0-4 Tier 1" in SC.cutoffs() and "13-18 Tier 4" in SC.cutoffs()
-    assert [t for _l, t in THRESHOLDS] == [1, 2, 3]
+    assert SC.max_score() == 30 and "0-7 Tier 1" in SC.cutoffs() and "24-30 Tier 4" in SC.cutoffs()
+    assert [t["min"] for t in D.tier_formula()["thresholds"]] == [24, 16, 8, 0]
     assert "How this is scored" in (ROOT / "SCORING.md").read_text(encoding="utf-8")
     assert "SCORING.md" in (ROOT / "README.md").read_text(encoding="utf-8")
     md = to_markdown(assess(BASE))
-    assert "## How this is scored" in md and "| Autonomy |" in md
+    assert "## How this is scored" in md and "| D1 Autonomy |" in md
 
 
 def test_cli_pdf(tmp_path):

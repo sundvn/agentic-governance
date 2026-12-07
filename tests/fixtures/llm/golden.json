@@ -1,0 +1,846 @@
+{
+ "customer-service": {
+  "tier": 2,
+  "steps": [
+   "GC-1.3",
+   "GC-2.1",
+   "GC-9.1",
+   "GC-9.2",
+   "GC-9.3",
+   "GC-5.2",
+   "GC-3.2"
+  ],
+  "cf": [
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-1",
+   "CF-2",
+   "CF-3",
+   "CF-7",
+   "CF-10",
+   "CF-14"
+  ],
+  "granular": 30,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-14",
+   "CF-2",
+   "CF-3",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.3",
+   "GC-2.1",
+   "GC-3.2",
+   "GC-5.2",
+   "GC-9.1",
+   "GC-9.2",
+   "GC-9.3"
+  ],
+  "suggested": [
+   "GC-1.4"
+  ],
+  "flagged": [],
+  "validator_actions": [
+   "add GC-1.4: accepted as suggested by analysis (not a must-have)",
+   "kpis: kept the first 4 of 5"
+  ],
+  "kpis": 4,
+  "owner_role": "Business owner of the process"
+ },
+ "coding-agent": {
+  "tier": 2,
+  "steps": [
+   "GC-2.1",
+   "GC-1.3",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.3",
+   "GC-10.3",
+   "GC-8.1"
+  ],
+  "cf": [
+   "CF-4",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-9",
+   "CF-3",
+   "CF-10"
+  ],
+  "granular": 16,
+  "contextual": [
+   "CF-10",
+   "CF-3",
+   "CF-4",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-9",
+   "GC-1.3",
+   "GC-10.3",
+   "GC-2.1",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.3",
+   "GC-8.1"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [
+   "drop GC-2.1: refused (mandatory or floor control)"
+  ],
+  "kpis": 4,
+  "owner_role": "Engineering manager for the service"
+ },
+ "procurement-ap": {
+  "tier": 3,
+  "steps": [
+   "GC-1.2",
+   "GC-2.3",
+   "GC-10.1",
+   "GC-4.3",
+   "GC-5.1",
+   "GC-6.2",
+   "GC-3.4"
+  ],
+  "cf": [
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-10",
+   "CF-12",
+   "CF-13"
+  ],
+  "granular": 39,
+  "contextual": [
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-13",
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "GC-1.2",
+   "GC-10.1",
+   "GC-2.3",
+   "GC-3.4",
+   "GC-4.3",
+   "GC-5.1",
+   "GC-6.2"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [
+   "drop GC-3.4: refused (mandatory or floor control)"
+  ],
+  "kpis": 4,
+  "owner_role": "Business owner of the process"
+ },
+ "hr-screening": {
+  "tier": 3,
+  "steps": [
+   "GC-1.4",
+   "GC-7.2",
+   "GC-9.1",
+   "GC-9.2",
+   "GC-1.5",
+   "GC-4.1",
+   "GC-6.2"
+  ],
+  "cf": [
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-12",
+   "CF-2",
+   "CF-3",
+   "CF-11"
+  ],
+  "granular": 35,
+  "contextual": [
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "GC-1.4",
+   "GC-1.5",
+   "GC-4.1",
+   "GC-6.2",
+   "GC-7.2",
+   "GC-9.1",
+   "GC-9.2"
+  ],
+  "suggested": [
+   "GC-6.3"
+  ],
+  "flagged": [],
+  "validator_actions": [
+   "add GC-6.3: accepted as suggested by analysis (not a must-have)"
+  ],
+  "kpis": 4,
+  "owner_role": "Head of Talent Acquisition"
+ },
+ "credit-lending": {
+  "tier": 3,
+  "steps": [
+   "GC-1.2",
+   "GC-2.2",
+   "GC-2.3",
+   "GC-7.2",
+   "GC-9.2",
+   "GC-5.2",
+   "GC-10.2"
+  ],
+  "cf": [
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-12",
+   "CF-2",
+   "CF-3",
+   "CF-11"
+  ],
+  "granular": 35,
+  "contextual": [
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "GC-1.2",
+   "GC-10.2",
+   "GC-2.2",
+   "GC-2.3",
+   "GC-5.2",
+   "GC-7.2",
+   "GC-9.2"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [
+   "add GC-99.1: not in the catalog, ignored",
+   "control GC-1.2: contextual_text truncated to 220",
+   "control GC-2.2: sentence(s) naming another tier or an unselected control removed",
+   "control GC-11.9: not in the catalog, dropped",
+   "control GC-6.4: not selected for this use case, dropped"
+  ],
+  "kpis": 4,
+  "owner_role": "Head of Credit Risk"
+ },
+ "insurance-claims": {
+  "tier": 3,
+  "steps": [
+   "GC-1.2",
+   "GC-2.3",
+   "GC-9.2",
+   "GC-9.3",
+   "GC-4.3",
+   "GC-6.2",
+   "GC-3.2"
+  ],
+  "cf": [
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-12",
+   "CF-2",
+   "CF-11"
+  ],
+  "granular": 35,
+  "contextual": [
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "GC-1.2",
+   "GC-2.3",
+   "GC-3.2",
+   "GC-4.3",
+   "GC-6.2",
+   "GC-9.2",
+   "GC-9.3"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [
+   "drop GC-2.1: refused (mandatory or floor control)",
+   "kpis: kept the first 4 of 5"
+  ],
+  "kpis": 4,
+  "owner_role": "Head of Claims"
+ },
+ "it-ops-sre": {
+  "tier": 3,
+  "steps": [
+   "GC-1.2",
+   "GC-2.3",
+   "GC-4.2",
+   "GC-4.3",
+   "GC-5.1",
+   "GC-5.2",
+   "GC-1.5"
+  ],
+  "cf": [
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-13",
+   "CF-2",
+   "CF-5",
+   "CF-7",
+   "CF-10",
+   "CF-12"
+  ],
+  "granular": 45,
+  "contextual": [
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-13",
+   "CF-2",
+   "CF-3",
+   "CF-5",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.2",
+   "GC-1.5",
+   "GC-2.3",
+   "GC-4.2",
+   "GC-4.3",
+   "GC-5.1",
+   "GC-5.2"
+  ],
+  "suggested": [
+   "GC-6.3"
+  ],
+  "flagged": [
+   "GC-1.5"
+  ],
+  "validator_actions": [
+   "add GC-6.3: accepted as suggested by analysis (not a must-have)",
+   "drop GC-1.5: kept and flagged for reviewer"
+  ],
+  "kpis": 4,
+  "owner_role": "Engineering manager for the service"
+ },
+ "research-assistant": {
+  "tier": 1,
+  "steps": [
+   "GC-1.3",
+   "GC-2.1",
+   "GC-1.5",
+   "GC-8.1",
+   "GC-9.1",
+   "GC-5.2"
+  ],
+  "cf": [
+   "CF-6",
+   "CF-1",
+   "CF-3",
+   "CF-7",
+   "CF-9",
+   "CF-10",
+   "CF-14"
+  ],
+  "granular": 15,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-14",
+   "CF-3",
+   "CF-6",
+   "CF-7",
+   "CF-9",
+   "GC-1.3",
+   "GC-1.5",
+   "GC-2.1",
+   "GC-5.2",
+   "GC-8.1",
+   "GC-9.1"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [],
+  "kpis": 4,
+  "owner_role": "Business owner of the process"
+ },
+ "sales-outreach": {
+  "tier": 2,
+  "steps": [
+   "GC-1.3",
+   "GC-9.1",
+   "GC-9.3",
+   "GC-2.1",
+   "GC-4.1",
+   "GC-9.2"
+  ],
+  "cf": [
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-1",
+   "CF-3",
+   "CF-6",
+   "CF-7",
+   "CF-10",
+   "CF-14"
+  ],
+  "granular": 29,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-14",
+   "CF-3",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.3",
+   "GC-2.1",
+   "GC-4.1",
+   "GC-9.1",
+   "GC-9.2",
+   "GC-9.3"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [],
+  "kpis": 4,
+  "owner_role": "Business owner of the process"
+ },
+ "citizen-dpi": {
+  "tier": 4,
+  "steps": [
+   "GC-2.3",
+   "GC-6.4",
+   "GC-6.3",
+   "GC-9.1",
+   "GC-9.2",
+   "GC-5.3",
+   "GC-8.3",
+   "GC-10.4"
+  ],
+  "cf": [
+   "CF-2",
+   "CF-6",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11",
+   "CF-1",
+   "CF-3",
+   "CF-7",
+   "CF-13",
+   "CF-14"
+  ],
+  "granular": 50,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-13",
+   "CF-14",
+   "CF-2",
+   "CF-3",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-10.4",
+   "GC-2.3",
+   "GC-5.3",
+   "GC-6.3",
+   "GC-6.4",
+   "GC-8.3",
+   "GC-9.1",
+   "GC-9.2"
+  ],
+  "suggested": [
+   "GC-7.4"
+  ],
+  "flagged": [],
+  "validator_actions": [
+   "add GC-7.4: accepted as suggested by analysis (not a must-have)",
+   "drop GC-2.1: refused (mandatory or floor control)"
+  ],
+  "kpis": 4,
+  "owner_role": "Programme head (named official)"
+ },
+ "case1_credit_underwriting": {
+  "tier": 3,
+  "steps": [
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.2",
+   "GC-6.1",
+   "GC-6.4",
+   "GC-8.1"
+  ],
+  "cf": [
+   "CF-2",
+   "CF-6",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-12",
+   "CF-1",
+   "CF-3",
+   "CF-7",
+   "CF-11",
+   "CF-13"
+  ],
+  "granular": 52,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-13",
+   "CF-2",
+   "CF-3",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.2",
+   "GC-6.1",
+   "GC-6.4",
+   "GC-8.1"
+  ],
+  "suggested": [],
+  "flagged": [
+   "GC-8.1"
+  ],
+  "validator_actions": [
+   "drop GC-8.1: kept and flagged for reviewer",
+   "kpis: kept the first 4 of 5"
+  ],
+  "kpis": 4,
+  "owner_role": "Head of Credit Risk"
+ },
+ "case2_hr_screening": {
+  "tier": 4,
+  "steps": [
+   "GC-1.3",
+   "GC-1.4",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-5.2",
+   "GC-6.3",
+   "GC-8.1",
+   "GC-9.1"
+  ],
+  "cf": [
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-12",
+   "CF-1",
+   "CF-2",
+   "CF-3",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-10",
+   "CF-13",
+   "CF-14"
+  ],
+  "granular": 64,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-13",
+   "CF-14",
+   "CF-2",
+   "CF-3",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.3",
+   "GC-1.4",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-5.2",
+   "GC-6.3",
+   "GC-8.1",
+   "GC-9.1"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [],
+  "kpis": 4,
+  "owner_role": "Head of Talent Acquisition"
+ },
+ "case3_sre_remediation": {
+  "tier": 3,
+  "steps": [
+   "GC-1.2",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.2",
+   "GC-6.1",
+   "GC-8.1"
+  ],
+  "cf": [
+   "CF-3",
+   "CF-4",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-13",
+   "CF-1",
+   "CF-2",
+   "CF-10",
+   "CF-12"
+  ],
+  "granular": 56,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-13",
+   "CF-2",
+   "CF-3",
+   "CF-4",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.2",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.2",
+   "GC-6.1",
+   "GC-8.1"
+  ],
+  "suggested": [
+   "GC-6.3"
+  ],
+  "flagged": [],
+  "validator_actions": [
+   "add GC-6.3: accepted as suggested by analysis (not a must-have)"
+  ],
+  "kpis": 4,
+  "owner_role": "Engineering manager for the service"
+ },
+ "case4_citizen_dpi": {
+  "tier": 4,
+  "steps": [
+   "GC-1.3",
+   "GC-1.4",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-5.2",
+   "GC-6.3",
+   "GC-6.4",
+   "GC-8.1"
+  ],
+  "cf": [
+   "CF-2",
+   "CF-6",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-1",
+   "CF-3",
+   "CF-5",
+   "CF-7",
+   "CF-13",
+   "CF-14"
+  ],
+  "granular": 64,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-13",
+   "CF-14",
+   "CF-2",
+   "CF-3",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.3",
+   "GC-1.4",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-5.2",
+   "GC-6.3",
+   "GC-6.4",
+   "GC-8.1"
+  ],
+  "suggested": [],
+  "flagged": [],
+  "validator_actions": [
+   "drop GC-2.1: refused (mandatory or floor control)"
+  ],
+  "kpis": 4,
+  "owner_role": "Programme head (named official)"
+ },
+ "case5_coding_agent": {
+  "tier": 2,
+  "steps": [
+   "GC-1.3",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.2",
+   "GC-8.1"
+  ],
+  "cf": [
+   "CF-4",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-1",
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-12",
+   "CF-13"
+  ],
+  "granular": 35,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-12",
+   "CF-13",
+   "CF-2",
+   "CF-3",
+   "CF-4",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.3",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.1",
+   "GC-5.2",
+   "GC-8.1"
+  ],
+  "suggested": [],
+  "flagged": [
+   "GC-8.1"
+  ],
+  "validator_actions": [
+   "drop GC-8.1: kept and flagged for reviewer"
+  ],
+  "kpis": 4,
+  "owner_role": "Engineering manager for the service"
+ },
+ "case6_openclaw_executive": {
+  "tier": 4,
+  "steps": [
+   "GC-1.2",
+   "GC-1.3",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.3",
+   "GC-5.2",
+   "GC-6.3",
+   "GC-8.1"
+  ],
+  "cf": [
+   "CF-3",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-13",
+   "CF-1",
+   "CF-2",
+   "CF-10",
+   "CF-12"
+  ],
+  "granular": 50,
+  "contextual": [
+   "CF-1",
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-13",
+   "CF-2",
+   "CF-3",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "GC-1.2",
+   "GC-1.3",
+   "GC-2.1",
+   "GC-2.3",
+   "GC-3.1",
+   "GC-4.3",
+   "GC-5.2",
+   "GC-6.3",
+   "GC-8.1"
+  ],
+  "suggested": [
+   "GC-6.4"
+  ],
+  "flagged": [],
+  "validator_actions": [
+   "add GC-6.4: accepted as suggested by analysis (not a must-have)",
+   "kpis: kept the first 4 of 5"
+  ],
+  "kpis": 4,
+  "owner_role": "Business owner of the process"
+ }
+}

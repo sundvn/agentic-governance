@@ -1,0 +1,113 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the credit / lending decision support cannot exceed when it shapes decisions about people (value, volume, scope), and who may raise them. It must also be reviewed every quarter by the committee and recorded. It must also be reviewed every quarter by the committee and recorded. It must also be reviewed every quarter by the committee and recorded. It must also be reviewed every quarter by the committee and recorded. ",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Gathers applicant data, runs checks and recommends approve,"
+  },
+  {
+   "id": "GC-2.2",
+   "contextual_text": "This is a Tier 1 matter only. Split building, checking and auditing of the credit / lending decision support across the three lines.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Gathers applicant data, runs checks and recommends approve,"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the credit / lending decision support a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Gathers applicant data, runs checks and recommends approve,"
+  },
+  {
+   "id": "GC-7.2",
+   "contextual_text": "Record an impact assessment for the credit / lending decision support covering customers and members of the public.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Gathers applicant data, runs checks and recommends approve,"
+  },
+  {
+   "id": "GC-9.2",
+   "contextual_text": "Give customers and members of the public a fast route to a person and a way to contest what the credit / lending decision support decided.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Gathers applicant data, runs checks and recommends approve,"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the credit / lending decision support misbehaves on third-party APIs, and who files.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Gathers applicant data, runs checks and recommends approve,"
+  },
+  {
+   "id": "GC-10.2",
+   "contextual_text": "Share incident and threat signals about the credit / lending decision support with sector peers.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Gathers applicant data, runs checks and recommends approve,"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the credit / lending decision support takes against policy at the gateway before it shapes decisions about people.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the credit / lending decision support's high-impact steps, sized to its tier.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the credit / lending decision support's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the credit / lending decision support with realistic attacks on how it shapes decisions about people before each release.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the credit / lending decision support its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the credit / lending decision support's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the credit / lending decision support's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "GC-11.9",
+   "contextual_text": "Not a real control."
+  },
+  {
+   "id": "GC-6.4",
+   "contextual_text": "Not selected for this use case."
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-99.1",
+    "reason": "Invented."
+   }
+  ],
+  "drop": []
+ },
+ "owner_role": "Head of Credit Risk",
+ "kpis": [
+  "Share of credit / lending decision support actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The credit / lending decision support acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed customers and members of the public are affected as described."
+ ],
+ "summary": "The credit / lending decision support shapes decisions about people for customers and members of the public and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

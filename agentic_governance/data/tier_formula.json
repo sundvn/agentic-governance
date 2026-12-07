@@ -1,0 +1,46 @@
+{
+ "source": "site tier calculator (sum of D1-D10)",
+ "max": 30,
+ "thresholds": [
+  {
+   "min": 24,
+   "tier": 4
+  },
+  {
+   "min": 16,
+   "tier": 3
+  },
+  {
+   "min": 8,
+   "tier": 2
+  },
+  {
+   "min": 0,
+   "tier": 1
+  }
+ ],
+ "overrideScore": 3,
+ "overrideMinTier": 3,
+ "bands": [
+  {
+   "tier": 1,
+   "name": "Baseline / Guarded",
+   "range": "Score 0–7"
+  },
+  {
+   "tier": 2,
+   "name": "Managed / Enterprise",
+   "range": "Score 8–15"
+  },
+  {
+   "tier": 3,
+   "name": "High-Assurance / Critical",
+   "range": "Score 16–23 (or any Single Dimension = 3)"
+  },
+  {
+   "tier": 4,
+   "name": "Autonomous High-Stakes / Extreme",
+   "range": "Score 24–30 (or multiple critical overrides)"
+  }
+ ]
+}

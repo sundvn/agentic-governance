@@ -1,0 +1,201 @@
+{
+ "actors": [
+  "Foundation Model Provider",
+  "Agent Platform",
+  "Tool / Skill Publisher",
+  "Integrator",
+  "Deployer",
+  "Enterprise User",
+  "Auditor",
+  "Regulator",
+  "Affected Person"
+ ],
+ "legend": {
+  "R": "Responsible",
+  "A": "Accountable",
+  "C": "Consulted",
+  "I": "Informed"
+ },
+ "rows": [
+  {
+   "activity": "Identity Issuance & Management",
+   "raci": [
+    "C",
+    "R",
+    "C",
+    "C",
+    "A",
+    "I",
+    "I",
+    "I",
+    "—"
+   ],
+   "desc": "Generating unique cryptographic principals and mapping them to accountable humans."
+  },
+  {
+   "activity": "Authority & Entitlement Granting",
+   "raci": [
+    "I",
+    "C",
+    "I",
+    "C",
+    "A/R",
+    "C",
+    "I",
+    "I",
+    "—"
+   ],
+   "desc": "Defining scope, tool permissions, and operational constraints for the agent."
+  },
+  {
+   "activity": "Purpose Limitation & Context Scoping",
+   "raci": [
+    "I",
+    "C",
+    "I",
+    "C",
+    "A/R",
+    "I",
+    "I",
+    "I",
+    "C"
+   ],
+   "desc": "Enforcing that data and tools are strictly used for declared lawful business goals."
+  },
+  {
+   "activity": "Evaluation & Benchmarking Evidence",
+   "raci": [
+    "R",
+    "R",
+    "C",
+    "C",
+    "A",
+    "I",
+    "C",
+    "I",
+    "—"
+   ],
+   "desc": "Producing verifiable evaluation artifacts, red-team reports, and safety cards."
+  },
+  {
+   "activity": "Gateway & Policy Configuration",
+   "raci": [
+    "I",
+    "R",
+    "I",
+    "C",
+    "A",
+    "C",
+    "I",
+    "I",
+    "—"
+   ],
+   "desc": "Enforcing deterministic policy-as-code rules preventing unauthorized actions."
+  },
+  {
+   "activity": "Correlated Logging & Retention",
+   "raci": [
+    "C",
+    "R",
+    "I",
+    "C",
+    "A/R",
+    "I",
+    "C",
+    "I",
+    "—"
+   ],
+   "desc": "Retaining immutable forensic audit trails of all thoughts, tools, and results."
+  },
+  {
+   "activity": "Runtime Trajectory Monitoring",
+   "raci": [
+    "C",
+    "R",
+    "I",
+    "C",
+    "A/R",
+    "I",
+    "C",
+    "I",
+    "—"
+   ],
+   "desc": "Real-time anomaly detection, loop detection, and emergency kill-switch actuation."
+  },
+  {
+   "activity": "Incident Notification & Disclosure",
+   "raci": [
+    "R",
+    "R",
+    "C",
+    "C",
+    "A",
+    "I",
+    "I",
+    "C",
+    "I"
+   ],
+   "desc": "Reporting agent security breaches and material harms within statutory windows (e.g. CERT-In 6hr)."
+  },
+  {
+   "activity": "User Disclosure & Notice",
+   "raci": [
+    "I",
+    "C",
+    "I",
+    "C",
+    "A/R",
+    "C",
+    "I",
+    "I",
+    "I"
+   ],
+   "desc": "Informing human counterparts that they are interacting with an autonomous AI agent."
+  },
+  {
+   "activity": "System Change & Model Updates",
+   "raci": [
+    "R",
+    "R",
+    "C",
+    "C",
+    "A",
+    "I",
+    "I",
+    "I",
+    "—"
+   ],
+   "desc": "Notifying downstream deployers of model weights updates or tool schema alterations."
+  },
+  {
+   "activity": "Retirement & Asset Decommissioning",
+   "raci": [
+    "C",
+    "R",
+    "C",
+    "C",
+    "A/R",
+    "I",
+    "I",
+    "I",
+    "—"
+   ],
+   "desc": "Revoking tokens, purging caches, deleting memory, and archiving audit logs."
+  },
+  {
+   "activity": "Independent Audit Access & Verification",
+   "raci": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "A",
+    "I",
+    "R",
+    "C",
+    "—"
+   ],
+   "desc": "Providing accredited third-party evaluators full access to system traces and test beds."
+  }
+ ]
+}

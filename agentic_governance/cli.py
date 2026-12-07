@@ -25,6 +25,24 @@ def _provider(a):
     return get_provider(cfg)
 
 
+def _contextualise(a, prov, result, terms):
+    """Contextual text (on by default when a provider is available; --no-contextualise turns it off)."""
+    want = a.contextualise if a.contextualise is not None else prov.available
+    if not want:
+        return result
+    if not prov.available:
+        print("--contextualise needs an LLM provider; skipped.", file=sys.stderr)
+        return result
+    from .llm.contextualise import contextualise
+    try:
+        result = contextualise(result, prov, a.redact, terms, cache=a.cache)
+        acts = result.llm_audit.get("validator_actions", [])
+        print(f"Contextual text: {len(acts)} validator intervention(s); cache {result.llm_audit.get('cache')}.", file=sys.stderr)
+    except ProviderError as e:
+        print(f"Contextual text skipped: {e}", file=sys.stderr)
+    return result
+
+
 def _write(a, assessment, narrative=None) -> None:
     md, ht = to_markdown(assessment, narrative), to_html(assessment, narrative)
     print(f"{policy.TITLE}: {policy.SHORT}", file=sys.stderr)
@@ -99,12 +117,13 @@ def cmd_assess(a) -> int:
     if a.role:
         intake.role = a.role
     try:
-        result = assess(intake, guide_id=a.use_case)
+        result = assess(intake, guide_id=a.use_case, per_capability=a.per_capability)
     except (IntakeError, ValueError) as e:
         print(f"Intake error: {e}", file=sys.stderr)
         return 2
+    result = _contextualise(a, prov, result, terms)
     narrative = None
-    if a.narrative and prov.available:
+    if a.narrative and prov.available and not result.contextual.get("summary"):
         try:
             narrative = write_narrative(result, prov, a.redact, terms)
         except ProviderError as e:
@@ -158,7 +177,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--allow-remote", action="store_true", help="turn off confidential mode (allow non-local endpoints)")
     s.add_argument("--redact", action="store_true", help="redact identifiers before sending text to the LLM")
     s.add_argument("--redact-terms", help="comma-separated names to redact (clients, projects)")
-    s.add_argument("--narrative", action="store_true", help="add an LLM-written summary (tier/controls unchanged)")
+    s.add_argument("--narrative", action="store_true", help="add an LLM-written summary (tier/controls unchanged); "
+                   "the contextualisation call already writes one")
+    s.add_argument("--contextualise", dest="contextualise", action="store_true", default=None,
+                   help="LLM-written contextual text for the selected controls (default: on when a provider is available)")
+    s.add_argument("--no-contextualise", dest="contextualise", action="store_false", help="canonical control text only")
+    s.add_argument("--cache", help="opt-in local cache directory for LLM contextual text (or $AG_LLM_CACHE); off by default")
+    s.add_argument("--per-capability", action="store_true",
+                   help="tier each entry of intake.capabilities and use the highest (or $AG_PER_CAPABILITY=1)")
     s.add_argument("--yes", "-y", action="store_true", help="accept the drafted intake without prompting")
     s.add_argument("--save-intake", help="save the drafted intake JSON to this path")
     out_args(s)

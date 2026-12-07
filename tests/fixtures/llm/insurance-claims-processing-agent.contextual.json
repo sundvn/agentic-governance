@@ -1,0 +1,106 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the insurance claims processing agent cannot exceed when it moves money (value, volume, scope), and who may raise them.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "Triages claims, checks documents, detects fraud signals, settles"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the insurance claims processing agent a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "Triages claims, checks documents, detects fraud signals, settles"
+  },
+  {
+   "id": "GC-9.2",
+   "contextual_text": "Give customers and members of the public a fast route to a person and a way to contest what the insurance claims processing agent decided.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "Triages claims, checks documents, detects fraud signals, settles"
+  },
+  {
+   "id": "GC-9.3",
+   "contextual_text": "Collect consent and honour data-principal rights for the data the insurance claims processing agent uses.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "Triages claims, checks documents, detects fraud signals, settles"
+  },
+  {
+   "id": "GC-4.3",
+   "contextual_text": "Roll the insurance claims processing agent out in stages, widening what it may do only as evidence builds.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "Triages claims, checks documents, detects fraud signals, settles"
+  },
+  {
+   "id": "GC-6.2",
+   "contextual_text": "Test that the insurance claims processing agent's limits, approvals and kill switch actually work.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "Triages claims, checks documents, detects fraud signals, settles"
+  },
+  {
+   "id": "GC-3.2",
+   "contextual_text": "Put log export, change notice and liability for the insurance claims processing agent's errors into the contracts.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "Triages claims, checks documents, detects fraud signals, settles"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the insurance claims processing agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the insurance claims processing agent takes against policy at the gateway before it moves money.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the insurance claims processing agent's high-impact steps, sized to its tier.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the insurance claims processing agent's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the insurance claims processing agent with realistic attacks on how it moves money before each release.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the insurance claims processing agent its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the insurance claims processing agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": [
+   {
+    "id": "GC-2.1",
+    "reason": "Ownership seems covered elsewhere."
+   }
+  ]
+ },
+ "owner_role": "Head of Claims",
+ "kpis": [
+  "Share of insurance claims processing agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA",
+  "An extra KPI beyond the cap"
+ ],
+ "red_flags": [
+  "The insurance claims processing agent acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed customers and members of the public are affected as described."
+ ],
+ "summary": "The insurance claims processing agent moves money for customers and members of the public and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

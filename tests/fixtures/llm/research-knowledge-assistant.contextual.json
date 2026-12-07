@@ -1,0 +1,94 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the research & knowledge assistant must never do for staff across the organisation and find any copies running outside the register.",
+   "why_here": "It reads and summarises information for staff across the organisation.",
+   "evidence": "Searches internal documents and the web, summarises and"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the research & knowledge assistant, record its intake and confirm the tier before it reads and summarises information.",
+   "why_here": "It reads and summarises information for staff across the organisation.",
+   "evidence": "Searches internal documents and the web, summarises and"
+  },
+  {
+   "id": "GC-1.5",
+   "contextual_text": "Train the people overseeing the research & knowledge assistant to spot when it reads and summarises information wrongly and to stop it.",
+   "why_here": "It reads and summarises information for staff across the organisation.",
+   "evidence": "Searches internal documents and the web, summarises and"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the research & knowledge assistant: owner, purpose, tools, tier and approvals.",
+   "why_here": "It reads and summarises information for staff across the organisation.",
+   "evidence": "Searches internal documents and the web, summarises and"
+  },
+  {
+   "id": "GC-9.1",
+   "contextual_text": "Tell staff across the organisation when the research & knowledge assistant is involved and on whose behalf it acts.",
+   "why_here": "It reads and summarises information for staff across the organisation.",
+   "evidence": "Searches internal documents and the web, summarises and"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the research & knowledge assistant misbehaves on the open web, and who files.",
+   "why_here": "It reads and summarises information for staff across the organisation.",
+   "evidence": "Searches internal documents and the web, summarises and"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the research & knowledge assistant to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "reaches the internet or DPI"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the research & knowledge assistant with its owner, purpose, tools and tier; nothing unregistered reaches the open web.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the research & knowledge assistant's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the research & knowledge assistant may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the research & knowledge assistant's high-impact steps, sized to its tier.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the research & knowledge assistant's inputs, tool calls and outputs with one trace id across the open web.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the research & knowledge assistant is retired, revoke its access to the open web and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": []
+ },
+ "owner_role": "Business owner of the process",
+ "kpis": [
+  "Share of research & knowledge assistant actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The research & knowledge assistant acts on the open web without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed staff across the organisation are affected as described."
+ ],
+ "summary": "The research & knowledge assistant reads and summarises information for staff across the organisation and is assessed at Tier 1. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}
