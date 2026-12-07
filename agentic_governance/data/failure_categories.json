@@ -1,0 +1,20 @@
+[
+ "Identity & Trust",
+ "Instruction & Goal",
+ "Data & Knowledge",
+ "Model Behaviour",
+ "Skill & Capability",
+ "Tool driven failures/ risks",
+ "Orchestration & Planning",
+ "Communication & Interface",
+ "Memory, Context & State",
+ "Infrastructure & Runtime",
+ "Security & Adversarial",
+ "Human Oversight",
+ "Outcome & Impact",
+ "Governance & Oversight",
+ "Agent weaponisation by malicious operators",
+ "Containment & evaluation-environment failure",
+ "Deception & unfaithful self-reporting",
+ "Consent, revocation & conduct toward third parties"
+]

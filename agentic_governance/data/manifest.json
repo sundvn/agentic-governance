@@ -1,0 +1,16 @@
+{
+ "source": "GovernanceControlsPage.tsx",
+ "sha256": "88c540244b9907f635e03e358e90dde79820d4cbc5687fc297d41be55f8a8e9d",
+ "files": [
+  "cf_families.json",
+  "failure_categories.json",
+  "families.json",
+  "narrative.json",
+  "owners.json",
+  "reg_meta.json",
+  "sources.json",
+  "tiers.json",
+  "trustable.json",
+  "use_cases.json"
+ ]
+}

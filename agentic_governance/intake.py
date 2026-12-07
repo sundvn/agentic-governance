@@ -1,0 +1,158 @@
+"""Intake schema: the facts about a use case that drive the rules engine."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field, fields
+from typing import Any
+
+AGENT_TYPES = {
+    "coding": "Coding agent",
+    "engineered": "Engineered agent (built with code and agentic AI frameworks)",
+    "platform": "Platform agent (created via the UI of an AI platform)",
+    "open": "Open / ambient autonomous agent (e.g. Hermes, OpenClaw)",
+}
+AGENT_TYPES_SHORT = {"coding": "Coding", "engineered": "Engineered", "platform": "Platform", "open": "Open / ambient"}
+ROLES = {
+    "deployer": "Deployer: puts the agent into use in its own organisation",
+    "provider": "Provider: builds or offers the agent or agent platform to others",
+    "both": "Both: builds the agent and also deploys it (in-house or for others)",
+}
+AUTONOMY = {
+    "suggest": "Suggests only; a person acts",
+    "approve_each": "Acts after a person approves each action",
+    "act_within_limits": "Acts on its own within set limits",
+    "fully_autonomous": "Acts on its own with broad discretion",
+}
+ACTIONS = {
+    "read_only": "Reads and summarises only",
+    "write_internal": "Writes to internal systems or records",
+    "external_messages": "Sends messages to people outside the organisation",
+    "code_execution": "Runs code or commands",
+    "production_change": "Changes production systems",
+    "payments": "Initiates payments or financial transactions",
+    "decisions_about_people": "Makes or shapes decisions about people (hiring, credit, claims, benefits)",
+    "public_service_delivery": "Delivers public services to citizens",
+}
+DATA_SENSITIVITY = {
+    "public": "Public data only",
+    "internal": "Internal, non-personal",
+    "confidential": "Confidential business data",
+    "personal": "Personal data",
+    "sensitive_personal": "Sensitive personal data (health, financial, biometric, children)",
+}
+SECTORS = {
+    "general": "General / cross-industry",
+    "technology": "Technology / IT",
+    "bfsi": "Banking, financial services (BFSI)",
+    "insurance": "Insurance",
+    "health": "Health",
+    "hr": "HR / employment",
+    "public_sector": "Public sector / government",
+    "critical_infrastructure": "Critical infrastructure",
+}
+USERS = {
+    "internal_small": "A small internal team",
+    "internal_large": "Many internal users",
+    "external_small": "A limited set of external parties",
+    "external_large": "Many customers or members of the public",
+    "citizens_at_scale": "Citizens at population scale",
+}
+CONNECTIONS = {
+    "internet": "Open internet / web",
+    "third_party_apis": "Third-party APIs or SaaS",
+    "external_agents": "Other organisations' agents",
+    "dpi": "Digital public infrastructure (e.g. Aadhaar, UPI, DigiLocker, Account Aggregator)",
+}
+REVERSIBILITY = {
+    "reversible": "Easily reversed",
+    "partly_reversible": "Partly reversible or can be stopped",
+    "irreversible": "Hard or impossible to reverse",
+}
+JURISDICTIONS = {"IN": "India", "EU": "European Union", "SG": "Singapore", "HK": "Hong Kong SAR", "US": "United States", "UK": "United Kingdom"}
+
+CHOICES = {
+    "agent_type": AGENT_TYPES,
+    "role": ROLES,
+    "autonomy": AUTONOMY,
+    "data_sensitivity": DATA_SENSITIVITY,
+    "sector": SECTORS,
+    "users_affected": USERS,
+    "reversibility": REVERSIBILITY,
+}
+MULTI = {"actions": ACTIONS, "external_connections": CONNECTIONS, "jurisdictions": JURISDICTIONS}
+
+
+class IntakeError(ValueError):
+    pass
+
+
+@dataclass
+class Intake:
+    name: str = "Unnamed use case"
+    description: str = ""
+    agent_type: str = "engineered"
+    role: str = "deployer"
+    autonomy: str = "approve_each"
+    actions: list[str] = field(default_factory=lambda: ["read_only"])
+    data_sensitivity: str = "internal"
+    sector: str = "general"
+    users_affected: str = "internal_small"
+    external_connections: list[str] = field(default_factory=list)
+    reversibility: str = "reversible"
+    vendor_model: bool = True
+    jurisdictions: list[str] = field(default_factory=lambda: ["IN"])
+
+    def validate(self) -> "Intake":
+        errs = []
+        for k, allowed in CHOICES.items():
+            if getattr(self, k) not in allowed:
+                errs.append(f"{k}={getattr(self, k)!r} not in {sorted(allowed)}")
+        for k, allowed in MULTI.items():
+            bad = [v for v in getattr(self, k) if v not in allowed]
+            if bad:
+                errs.append(f"{k} has unknown values {bad}; allowed {sorted(allowed)}")
+        if not self.actions:
+            errs.append("actions must not be empty")
+        if errs:
+            raise IntakeError("; ".join(errs))
+        return self
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any], strict: bool = True) -> "Intake":
+        """Build an Intake. strict=False drops unknown values (used for LLM drafts) instead of failing."""
+        known = {f.name for f in fields(cls)}
+        kw = {k: v for k, v in d.items() if k in known}
+        for k in MULTI:
+            if k in kw and isinstance(kw[k], str):
+                kw[k] = [x.strip() for x in kw[k].split(",") if x.strip()]
+        if "vendor_model" in kw and isinstance(kw["vendor_model"], str):
+            kw["vendor_model"] = kw["vendor_model"].strip().lower() in ("true", "yes", "1", "y")
+        obj = cls(**kw)
+        if not strict:
+            default = cls()
+            for k, allowed in CHOICES.items():
+                if getattr(obj, k) not in allowed:
+                    setattr(obj, k, getattr(default, k))
+            for k, allowed in MULTI.items():
+                setattr(obj, k, [v for v in getattr(obj, k) if v in allowed])
+            if not obj.actions:
+                obj.actions = ["read_only"]
+            if not obj.jurisdictions:
+                obj.jurisdictions = ["IN"]
+        return obj.validate()
+
+
+def schema_for_prompt() -> str:
+    """Compact description of the schema for LLM extraction prompts."""
+    lines = ['Return JSON with keys: name, description,']
+    for k, allowed in CHOICES.items():
+        lines.append(f'  {k}: one of {list(allowed)}')
+    for k, allowed in MULTI.items():
+        lines.append(f'  {k}: list of {list(allowed)}')
+    lines.append('  vendor_model: true if a third-party model or agent platform is used, else false')
+    lines.append('  agent_type: coding = coding agents; engineered = built with code and agentic AI frameworks; '
+                 'platform = created via the UI of an AI platform; open = open / ambient autonomous agents such as Hermes or OpenClaw')
+    lines.append('  role: provider = builds or offers the agent or platform to others; deployer = uses it in its own organisation; both')
+    return "\n".join(lines)

@@ -1,0 +1,58 @@
+[
+ {
+  "code": "CF-1",
+  "name": "Registry & Named Ownership"
+ },
+ {
+  "code": "CF-2",
+  "name": "Cryptographic Agent Identity"
+ },
+ {
+  "code": "CF-3",
+  "name": "Least Privilege & JIT Credentials"
+ },
+ {
+  "code": "CF-4",
+  "name": "Secrets Isolation & Hygiene"
+ },
+ {
+  "code": "CF-5",
+  "name": "Execution Sandboxing"
+ },
+ {
+  "code": "CF-6",
+  "name": "Egress & Network Control"
+ },
+ {
+  "code": "CF-7",
+  "name": "Tool & Skill Allowlists"
+ },
+ {
+  "code": "CF-8",
+  "name": "Policy-as-Code at Gateway"
+ },
+ {
+  "code": "CF-9",
+  "name": "Approval Gates & Human Oversight"
+ },
+ {
+  "code": "CF-10",
+  "name": "Correlated Logging & Traceability"
+ },
+ {
+  "code": "CF-11",
+  "name": "Runtime Trajectory Monitoring"
+ },
+ {
+  "code": "CF-12",
+  "name": "Evaluation & Adversarial Red-Teaming"
+ },
+ {
+  "code": "CF-13",
+  "name": "Agent Incident Response & Containment"
+ },
+ {
+  "code": "CF-14",
+  "name": "Retirement & Decommissioning"
+ }
+]

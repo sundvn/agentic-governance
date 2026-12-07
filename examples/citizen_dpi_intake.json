@@ -1,0 +1,22 @@
+{
+ "name": "State welfare-scheme assistant",
+ "description": "Helps citizens check eligibility, fetch documents via DigiLocker and submit scheme applications.",
+ "agent_type": "platform",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "public_service_delivery",
+  "external_messages"
+ ],
+ "data_sensitivity": "sensitive_personal",
+ "sector": "public_sector",
+ "users_affected": "citizens_at_scale",
+ "external_connections": [
+  "dpi"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "role": "deployer"
+}

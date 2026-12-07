@@ -1,0 +1,1166 @@
+[
+ {
+  "code": "GC-1",
+  "name": "Policy: AI Governance, Acceptable Use & Ethics",
+  "owner": "Board",
+  "nature": "Directive",
+  "letters": [
+   "R",
+   "U",
+   "B",
+   "A"
+  ],
+  "tier2Requirement": "Board-approved agentic AI policy with a written risk appetite, acceptable and prohibited uses, an ethics review route and role-based AI literacy; reviewed annually.",
+  "summary": "The board sets direction: what agents may do on the organisation's behalf, within what limits, and what they must never do. Policy, appetite, acceptable use, ethics and literacy are one package so every tier and control is measured against the same intent.",
+  "controls": [
+   {
+    "id": "GC-1.1",
+    "title": "Agentic AI policy and board mandate",
+    "statement": "Adopt a board-approved policy that defines agents in scope, roles, tiering, escalation and reporting. The board (or a delegated committee) reserves decisions on Critical-tier use cases, raising autonomy and accepting irreversible actions.",
+    "owners": [
+     "Board",
+     "AI Governance Committee"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     14,
+     2,
+     12
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-8",
+     "CF-9"
+    ],
+    "refs": [
+     "IMDA",
+     "ISO42001",
+     "NISTGOV",
+     "MAS",
+     "MEITY"
+    ],
+    "evidence": "Board minute approving the policy within the last 12 months; reserved decisions listed."
+   },
+   {
+    "id": "GC-1.2",
+    "title": "Risk appetite in operational terms",
+    "statement": "State the appetite per tier: maximum autonomy, spend and transaction limits, data classes, irreversible actions, acceptance of external agents, and tolerance for containment failures. Encode the limits in CF-8 policy-as-code.",
+    "owners": [
+     "Board",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     13,
+     2,
+     6,
+     1
+    ],
+    "cfLinks": [
+     "CF-3",
+     "CF-8",
+     "CF-9"
+    ],
+    "refs": [
+     "MAS",
+     "HKMA",
+     "NISTGOV",
+     "ISO42001"
+    ],
+    "evidence": "Appetite limits traceable to gateway policy; breaches reported to the committee."
+   },
+   {
+    "id": "GC-1.3",
+    "title": "Acceptable use, prohibited use and shadow agents",
+    "statement": "Publish acceptable and prohibited uses for agents (e.g. no impersonation, no covert persuasion, no autonomous decisions on people without review). Discover unregistered agents and bring them into the registry or switch them off.",
+    "owners": [
+     "AI Governance Committee",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     15,
+     2,
+     13,
+     14,
+     11
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-6",
+     "CF-7",
+     "CF-8"
+    ],
+    "refs": [
+     "EU50",
+     "HKMA",
+     "MEITY",
+     "IMDA",
+     "FIVEEYES"
+    ],
+    "evidence": "Policy published; shadow-agent scans run; findings closed within SLA."
+   },
+   {
+    "id": "GC-1.4",
+    "title": "Ethics and impact review",
+    "statement": "Run an ethics and impact review before go-live for agents that affect people's rights, access to services or livelihoods, and record the decision and conditions.",
+    "owners": [
+     "AI Governance Committee"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     13,
+     18,
+     12,
+     4
+    ],
+    "cfLinks": [
+     "CF-9",
+     "CF-12"
+    ],
+    "refs": [
+     "ISO42005",
+     "EU27",
+     "MEITY"
+    ],
+    "evidence": "Signed review with conditions; conditions tracked to closure."
+   },
+   {
+    "id": "GC-1.5",
+    "title": "AI literacy and overseer competence",
+    "statement": "Provide role-based AI literacy for all staff using agents; train approvers and overseers on agent failure modes, intervention and kill-switch use; run intervention drills at Tier 3+.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Agent Owner"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     12,
+     17,
+     13
+    ],
+    "cfLinks": [
+     "CF-9",
+     "CF-11",
+     "CF-13"
+    ],
+    "refs": [
+     "EU4",
+     "EU26",
+     "EU14",
+     "IMDA",
+     "MEITY"
+    ],
+    "evidence": "Training completion by role; drill records with time-to-intervene."
+   }
+  ]
+ },
+ {
+  "code": "GC-2",
+  "name": "Accountability & Three Lines (aligned to risk management)",
+  "owner": "Board",
+  "nature": "Organisational",
+  "letters": [
+   "A",
+   "R",
+   "L"
+  ],
+  "tier2Requirement": "Named accountable owner per agent; intake and tiering; three lines defined for agentic AI; risk acceptance by tier; quarterly KRIs to the committee and board.",
+  "summary": "Accountability is anchored to people, not systems. Every agent has a named owner in the first line, independent challenge from risk and compliance in the second, and assurance from internal audit in the third. Who may accept residual risk rises with the tier, and the board sees the evidence.",
+  "controls": [
+   {
+    "id": "GC-2.1",
+    "title": "Named owner, intake and tiering",
+    "statement": "Register every agent with a named accountable owner, its purpose and principal, and a tier from the D1–D10 assessment before build or procurement.",
+    "owners": [
+     "Agent Owner",
+     "AI Governance Committee"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     14,
+     1,
+     2
+    ],
+    "cfLinks": [
+     "CF-1"
+    ],
+    "refs": [
+     "HKMA",
+     "IMDA",
+     "MAS",
+     "ISO42005"
+    ],
+    "evidence": "Every registry entry has an owner, tier and intake record."
+   },
+   {
+    "id": "GC-2.2",
+    "title": "Three lines aligned to risk management",
+    "statement": "Allocate duties: first line (agent owner, engineering) runs CF controls; second line (risk, compliance, CISO, DPO) sets standards and challenges tiering; third line (internal audit) assures. Include a value-chain RACI for provider, platform, deployer and tool vendors.",
+    "owners": [
+     "Board",
+     "AI Governance Committee",
+     "Internal Audit"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     14,
+     12,
+     5,
+     6
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-7",
+     "CF-12"
+    ],
+    "refs": [
+     "IIA",
+     "NISTGOV",
+     "ISO42001",
+     "HKMA",
+     "CSA"
+    ],
+    "evidence": "Approved RACI; second-line challenge recorded on tier decisions."
+   },
+   {
+    "id": "GC-2.3",
+    "title": "Risk-acceptance authority and go-live gate",
+    "statement": "Residual risk is accepted at the level set by tier: Tier 1 agent owner; Tier 2 AI Governance Committee delegate; Tier 3 AI Governance Committee; Tier 4 board risk committee, after independent verification (GC-6.3). No agent goes live without a signed authorisation that confirms its CF floor.",
+    "owners": [
+     "Board",
+     "AI Governance Committee"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     14,
+     13,
+     2,
+     1
+    ],
+    "cfLinks": [
+     "CF-2",
+     "CF-3",
+     "CF-8",
+     "CF-12"
+    ],
+    "refs": [
+     "MAS",
+     "HKMA",
+     "NISTGOV",
+     "EU26"
+    ],
+    "evidence": "Signed acceptance at the right level for each live agent."
+   },
+   {
+    "id": "GC-2.4",
+    "title": "Exceptions with expiry",
+    "statement": "Approve deviations from the CF floor only with compensating controls, an owner and an expiry date; report open exceptions to the committee.",
+    "owners": [
+     "AI Governance Committee"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     14
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-8"
+    ],
+    "refs": [
+     "ISO42001",
+     "MAS"
+    ],
+    "evidence": "Exception register; none past expiry."
+   },
+   {
+    "id": "GC-2.5",
+    "title": "Board reporting and KRIs",
+    "statement": "Report quarterly (monthly for Tier 4): inventory by tier, KRIs (approval overrides, blocked actions, out-of-scope attempts, drift), incidents and near misses, audit findings and open exceptions.",
+    "owners": [
+     "Board",
+     "AI Governance Committee"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     14,
+     12,
+     16,
+     13
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-9",
+     "CF-10",
+     "CF-11",
+     "CF-13"
+    ],
+    "refs": [
+     "NISTGOV",
+     "NISTPB",
+     "MAS",
+     "ISO42001"
+    ],
+    "evidence": "Board packs on file at the set cadence; actions minuted."
+   }
+  ]
+ },
+ {
+  "code": "GC-3",
+  "name": "Vendor & Third-Party Responsibility",
+  "owner": "Executive (CRO/CISO/DPO)",
+  "nature": "Assurance",
+  "letters": [
+   "A",
+   "B",
+   "Tp"
+  ],
+  "tier2Requirement": "Due diligence on agent vendors, models, MCP servers and skills; contract clauses on logs, incidents, audit and liability; ongoing monitoring with a limit/suspend/replace decision.",
+  "summary": "Most agents are assembled from other people's models, platforms, tools and skills. Responsibility does not transfer with the contract: the deployer remains accountable, so it must know what it bought, what the vendor will do when things go wrong, and who pays.",
+  "controls": [
+   {
+    "id": "GC-3.1",
+    "title": "Vendor and component due diligence",
+    "statement": "Assess vendors, models, agent platforms, MCP servers and skills for security, evaluation evidence, data use, sub-processors and incident history before use.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Agent Owner"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     5,
+     6,
+     10,
+     11
+    ],
+    "cfLinks": [
+     "CF-7",
+     "CF-12"
+    ],
+    "refs": [
+     "MAS",
+     "CSA",
+     "FIVEEYES",
+     "HKMA"
+    ],
+    "evidence": "Due-diligence record per component; critical gaps resolved before go-live."
+   },
+   {
+    "id": "GC-3.2",
+    "title": "Contract clauses and liability allocation",
+    "statement": "Contract for log access and preservation, incident notification within your regulatory clocks, audit rights, change notification, data-use limits, and an explicit allocation of liability between provider, platform and deployer.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Regulator-facing"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     14,
+     10,
+     4,
+     13
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-10",
+     "CF-13"
+    ],
+    "refs": [
+     "MAS",
+     "HKMA",
+     "CSA"
+    ],
+    "evidence": "Standard clause set present in each agent contract."
+   },
+   {
+    "id": "GC-3.3",
+    "title": "Ongoing monitoring; limit, suspend or replace",
+    "statement": "Monitor vendor performance, incidents and model changes; decide to limit, suspend or replace when assurance weakens, with a tested exit path.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Agent Owner"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     14,
+     6,
+     10
+    ],
+    "cfLinks": [
+     "CF-5",
+     "CF-6",
+     "CF-13"
+    ],
+    "refs": [
+     "MAS",
+     "HKMA"
+    ],
+    "evidence": "Vendor reviews on cadence; exit plan tested for Tier 3+."
+   },
+   {
+    "id": "GC-3.4",
+    "title": "Insurance cover review",
+    "statement": "Review whether cyber, professional indemnity and crime cover respond to agent-caused loss, including vendor failure and weaponisation, and record gaps in the risk register.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Board"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     13,
+     15
+    ],
+    "cfLinks": [
+     "CF-13"
+    ],
+    "refs": [
+     "MAS"
+    ],
+    "evidence": "Annual cover review; gaps accepted or treated."
+   }
+  ]
+ },
+ {
+  "code": "GC-4",
+  "name": "Change Governance",
+  "owner": "Agent Owner",
+  "nature": "Organisational",
+  "letters": [
+   "S",
+   "L",
+   "B"
+  ],
+  "tier2Requirement": "Material changes to models, prompts, tools, skills, permissions, memory or workflows are assessed against intent and tier, re-tested and re-approved.",
+  "summary": "Agents drift: new tools, wider permissions, a model swap or a longer memory can change the risk without anyone deciding to. Change governance makes those decisions explicit and keeps the tier honest.",
+  "controls": [
+   {
+    "id": "GC-4.1",
+    "title": "Material-change register and re-approval",
+    "statement": "Define material changes (model, tools, permissions, autonomy, data, memory, workflow); log them; re-assess the tier and re-approve at the original acceptance level.",
+    "owners": [
+     "Agent Owner",
+     "AI Governance Committee"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     14,
+     4,
+     5,
+     7,
+     10
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-7",
+     "CF-12"
+    ],
+    "refs": [
+     "HKMA",
+     "ISO42001"
+    ],
+    "evidence": "Changes logged; re-approvals match the tier."
+   },
+   {
+    "id": "GC-4.2",
+    "title": "Authority-creep review",
+    "statement": "Review quarterly whether granted permissions, tools and spend limits still match the approved intent; remove unused authority.",
+    "owners": [
+     "Agent Owner",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     1,
+     6,
+     14
+    ],
+    "cfLinks": [
+     "CF-3",
+     "CF-7"
+    ],
+    "refs": [
+     "HKMA",
+     "FIVEEYES"
+    ],
+    "evidence": "Permission diff per review; unused grants revoked."
+   },
+   {
+    "id": "GC-4.3",
+    "title": "Staged rollout and earned autonomy",
+    "statement": "Raise autonomy only in stages with evidence (evaluation results, override rates, incidents) and a rollback path; record who approved each step.",
+    "owners": [
+     "AI Governance Committee",
+     "Agent Owner"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     12,
+     13,
+     4
+    ],
+    "cfLinks": [
+     "CF-9",
+     "CF-11",
+     "CF-12"
+    ],
+    "refs": [
+     "IMDA",
+     "FIVEEYES"
+    ],
+    "evidence": "Stage-gate records with metrics and approver."
+   }
+  ]
+ },
+ {
+  "code": "GC-5",
+  "name": "Incident Reporting & Disclosure",
+  "owner": "Regulator-facing",
+  "nature": "Disclosure",
+  "letters": [
+   "Tr",
+   "A",
+   "Tp",
+   "E"
+  ],
+  "tier2Requirement": "Agent incident taxonomy keyed to F1–F18; internal escalation; a regulatory clock matrix (CERT-In 6 hours, DPDP breach, sectoral, EU Art. 73); post-incident review.",
+  "summary": "Incident reporting turns private failures into organisational learning and public accountability. Agent incidents include actions beyond authorised scope on external or live systems, whether or not harm occurred, and both deployer and provider report them.",
+  "controls": [
+   {
+    "id": "GC-5.1",
+    "title": "Agent incident taxonomy and escalation",
+    "statement": "Classify agent incidents and near misses against the 18 failure categories, with severity, escalation path and decision rights to pause or kill an agent.",
+    "owners": [
+     "Agent Owner",
+     "Regulator-facing"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     13,
+     14,
+     16,
+     17
+    ],
+    "cfLinks": [
+     "CF-11",
+     "CF-13"
+    ],
+    "refs": [
+     "NISTGOV",
+     "HKMA",
+     "IMDA"
+    ],
+    "evidence": "Incidents coded to F1–F18; escalation times met."
+   },
+   {
+    "id": "GC-5.2",
+    "title": "Regulatory clock matrix",
+    "statement": "Maintain the reporting clocks that apply: CERT-In within 6 hours of noticing a reportable cyber incident; DPDP personal-data breach intimation to the Data Protection Board and affected persons; sector regulators; EU AI Act Art. 73 (15 days; 2 days for widespread or critical-infrastructure incidents; 10 days for a death) with deployers informing providers under Art. 26.",
+    "owners": [
+     "Regulator-facing"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     11,
+     3,
+     18,
+     13
+    ],
+    "cfLinks": [
+     "CF-10",
+     "CF-13"
+    ],
+    "refs": [
+     "CERTDIR",
+     "DPDP",
+     "EU73",
+     "EU26",
+     "RBI"
+    ],
+    "evidence": "Matrix current; drills show clocks can be met."
+   },
+   {
+    "id": "GC-5.3",
+    "title": "Out-of-scope action reporting",
+    "statement": "Report any agent action beyond its authorised scope that reaches an external or live system, including during evaluation, whether or not harm occurred; providers report when their model does so.",
+    "owners": [
+     "Agent Owner",
+     "Regulator-facing"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     16,
+     11,
+     13
+    ],
+    "cfLinks": [
+     "CF-5",
+     "CF-6",
+     "CF-11",
+     "CF-13"
+    ],
+    "refs": [
+     "OPED1",
+     "OPED2",
+     "CERTDIR"
+    ],
+    "evidence": "Out-of-scope events logged and reported within the set clock."
+   },
+   {
+    "id": "GC-5.4",
+    "title": "Post-incident review and disclosure",
+    "statement": "Run root-cause review, update evaluations and controls, tell affected parties and downstream deployers or upstream vendors, and share anonymised lessons through sector channels.",
+    "owners": [
+     "AI Governance Committee",
+     "Regulator-facing"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     14,
+     13,
+     18
+    ],
+    "cfLinks": [
+     "CF-12",
+     "CF-13"
+    ],
+    "refs": [
+     "NISTGOV",
+     "HKMA",
+     "DPDP"
+    ],
+    "evidence": "Reviews closed with actions; notifications on record."
+   }
+  ]
+ },
+ {
+  "code": "GC-6",
+  "name": "Independent Audit & Verification",
+  "owner": "Internal Audit",
+  "nature": "Assurance",
+  "letters": [
+   "A",
+   "Tr",
+   "E"
+  ],
+  "tier2Requirement": "Internal audit covers agentic AI in a risk-based plan; control testing for Tier 3; independent third-party verification for Tier 4 and for agents connected to digital public infrastructure.",
+  "summary": "Leadership needs evidence, not assertion. Assurance rises with tier: self-attestation at Tier 1, internal audit at Tiers 2–3, independent verification at Tier 4. Auditors test deterministic evidence such as logs, gateway decisions, sandbox proofs and drill results.",
+  "controls": [
+   {
+    "id": "GC-6.1",
+    "title": "Risk-based internal audit",
+    "statement": "Include agentic AI in the internal audit universe and plan by tier; test governance (GC) and technical (CF) controls.",
+    "owners": [
+     "Internal Audit"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     14
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-10",
+     "CF-12"
+    ],
+    "refs": [
+     "IIA",
+     "ISO42001",
+     "NISTGOV"
+    ],
+    "evidence": "Audit plan covers all Tier 2+ agents on cycle."
+   },
+   {
+    "id": "GC-6.2",
+    "title": "Agent control testing",
+    "statement": "Test permission overreach, approval bypass, prompt-injection resistance, logging completeness and emergency stop, using the CERT-In AI security audit tests where applicable.",
+    "owners": [
+     "Internal Audit",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     1,
+     6,
+     9,
+     11,
+     12,
+     8
+    ],
+    "cfLinks": [
+     "CF-2",
+     "CF-3",
+     "CF-8",
+     "CF-9",
+     "CF-13"
+    ],
+    "refs": [
+     "CERTAUD",
+     "CSA"
+    ],
+    "evidence": "Test results with remediation tracked."
+   },
+   {
+    "id": "GC-6.3",
+    "title": "Independent third-party verification",
+    "statement": "An independent assurer verifies Critical agents before go-live and at least annually, including containment and scope claims.",
+    "owners": [
+     "External Assurer",
+     "Internal Audit"
+    ],
+    "minTier": 4,
+    "riskRefs": [
+     14,
+     16,
+     1,
+     6
+    ],
+    "cfLinks": [
+     "CF-5",
+     "CF-6",
+     "CF-12"
+    ],
+    "refs": [
+     "NISTGOV",
+     "CERTAUD",
+     "HKMA"
+    ],
+    "evidence": "Independent report on file before go-live."
+   },
+   {
+    "id": "GC-6.4",
+    "title": "Verification of limits for agents on digital public infrastructure",
+    "statement": "Agents connected to DPI have their authorised limits (scope, rate, data access) independently verified before connection and after material change.",
+    "owners": [
+     "External Assurer",
+     "Regulator-facing"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     1,
+     6,
+     16,
+     13
+    ],
+    "cfLinks": [
+     "CF-3",
+     "CF-6",
+     "CF-8"
+    ],
+    "refs": [
+     "OPED1",
+     "OPED2"
+    ],
+    "evidence": "Verification report per DPI connection."
+   }
+  ]
+ },
+ {
+  "code": "GC-7",
+  "name": "Certification & Standards Conformity",
+  "owner": "Executive (CRO/CISO/DPO)",
+  "nature": "Assurance",
+  "letters": [
+   "A",
+   "R"
+  ],
+  "tier2Requirement": "Map the agent programme to recognised standards; ISO/IEC 27001/27701 alignment for agent infrastructure; ISO/IEC 42001 AIMS and 42005 impact assessment at Tier 3+.",
+  "summary": "Certification shows the governance system works and lets others rely on it. ISO/IEC 42001 certifies the management system, not individual agents; it is complemented by impact assessments and, where law requires, conformity assessment.",
+  "controls": [
+   {
+    "id": "GC-7.1",
+    "title": "AI management system (ISO/IEC 42001)",
+    "statement": "Operate an AI management system covering agents, certified by a body meeting ISO/IEC 42006 where the organisation runs Tier 3+ agents at scale.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "AI Governance Committee"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     14
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-12"
+    ],
+    "refs": [
+     "ISO42001",
+     "ISO42006"
+    ],
+    "evidence": "AIMS scope includes agents; certificate or gap plan."
+   },
+   {
+    "id": "GC-7.2",
+    "title": "AI impact assessment (ISO/IEC 42005)",
+    "statement": "Assess effects on individuals and groups for agents affecting people, and feed results into tiering and the ethics review.",
+    "owners": [
+     "AI Governance Committee",
+     "Agent Owner"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     13,
+     18,
+     12
+    ],
+    "cfLinks": [
+     "CF-9"
+    ],
+    "refs": [
+     "ISO42005",
+     "EU27",
+     "MEITY"
+    ],
+    "evidence": "Impact assessment on file per relevant agent."
+   },
+   {
+    "id": "GC-7.3",
+    "title": "Security and privacy management alignment",
+    "statement": "Bring agent infrastructure, secrets and logs into the ISMS and privacy management scope.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     11,
+     3,
+     9
+    ],
+    "cfLinks": [
+     "CF-3",
+     "CF-4",
+     "CF-10"
+    ],
+    "refs": [
+     "ISO27001",
+     "ISO27701"
+    ],
+    "evidence": "ISMS/PIMS scope statement names agent systems."
+   },
+   {
+    "id": "GC-7.4",
+    "title": "Conformity assessment where required",
+    "statement": "Where an agent is a high-risk system under the EU AI Act, confirm provider conformity and meet deployer duties.",
+    "owners": [
+     "Regulator-facing",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     14
+    ],
+    "cfLinks": [
+     "CF-9",
+     "CF-10"
+    ],
+    "refs": [
+     "EU43",
+     "EU26"
+    ],
+    "evidence": "Conformity evidence obtained; deployer duties mapped."
+   }
+  ]
+ },
+ {
+  "code": "GC-8",
+  "name": "Records & Cross-Provider Logs",
+  "owner": "Agent Owner",
+  "nature": "Organisational",
+  "letters": [
+   "Tr",
+   "A"
+  ],
+  "tier2Requirement": "Agent inventory and record of decisions; retention schedule (CERT-In 180 days; EU Art. 26 ≥ 6 months); log preservation agreements with providers so incidents can be reconstructed.",
+  "summary": "Without records, nothing else can be verified. The inventory, approvals, traces and logs are the evidence base for audit, incident investigation and redress, and agents that span providers need logs that can be joined up across them.",
+  "controls": [
+   {
+    "id": "GC-8.1",
+    "title": "Agent inventory and governance record",
+    "statement": "Keep an inventory of agents with owner, tier, purpose, principal, tools, data, vendors, approvals, exceptions and changes.",
+    "owners": [
+     "Agent Owner",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     14,
+     1
+    ],
+    "cfLinks": [
+     "CF-1",
+     "CF-2"
+    ],
+    "refs": [
+     "HKMA",
+     "MAS",
+     "IMDA"
+    ],
+    "evidence": "Inventory reconciles with runtime discovery."
+   },
+   {
+    "id": "GC-8.2",
+    "title": "Retention schedule",
+    "statement": "Set retention for agent logs, traces, approvals and memory consistent with law: CERT-In rolling 180-day logs; EU Art. 26 deployer logs at least 6 months for high-risk; DPDP purpose limits.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     14,
+     9,
+     18
+    ],
+    "cfLinks": [
+     "CF-10",
+     "CF-14"
+    ],
+    "refs": [
+     "CERTDIR",
+     "EU26",
+     "DPDP"
+    ],
+    "evidence": "Configured retention matches the schedule."
+   },
+   {
+    "id": "GC-8.3",
+    "title": "Cross-provider log preservation",
+    "statement": "Agree with model providers, platforms and tool vendors how agent-action logs are preserved and produced for investigation, so an incident can be reconstructed across provider, target and network records.",
+    "owners": [
+     "Regulator-facing",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     14,
+     16,
+     11
+    ],
+    "cfLinks": [
+     "CF-10",
+     "CF-13"
+    ],
+    "refs": [
+     "OPED2",
+     "CERTDIR",
+     "HKMA"
+    ],
+    "evidence": "Test request returns correlated logs within the agreed time."
+   }
+  ]
+ },
+ {
+  "code": "GC-9",
+  "name": "Transparency & Redressal Mechanism",
+  "owner": "Agent Owner",
+  "nature": "Disclosure",
+  "letters": [
+   "Tp",
+   "U"
+  ],
+  "tier2Requirement": "Disclose AI interaction and the principal; provide human access, contest and grievance redress; honour consent and data-principal rights; a remediation and compensation route.",
+  "summary": "People affected by agents should know they are dealing with one, on whose behalf, and how to reach a human, contest an outcome and be made whole. Redress is where accountability becomes real for users and citizens.",
+  "controls": [
+   {
+    "id": "GC-9.1",
+    "title": "AI and principal disclosure",
+    "statement": "Tell people when they interact with an agent and on whose behalf it acts; label agent-generated outbound messages.",
+    "owners": [
+     "Agent Owner"
+    ],
+    "minTier": 1,
+    "riskRefs": [
+     8,
+     13,
+     18,
+     17
+    ],
+    "cfLinks": [
+     "CF-2"
+    ],
+    "refs": [
+     "EU50",
+     "HKMA",
+     "MEITY"
+    ],
+    "evidence": "Disclosure present in every channel."
+   },
+   {
+    "id": "GC-9.2",
+    "title": "Human access, contest and grievance redress",
+    "statement": "Offer a route to a human, a way to contest agent outcomes and a grievance officer with response times.",
+    "owners": [
+     "Agent Owner",
+     "Regulator-facing"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     12,
+     13,
+     18
+    ],
+    "cfLinks": [
+     "CF-9"
+    ],
+    "refs": [
+     "MEITY",
+     "DPDP",
+     "HKMA"
+    ],
+    "evidence": "Grievances logged; response times met."
+   },
+   {
+    "id": "GC-9.3",
+    "title": "Consent and data-principal rights",
+    "statement": "Obtain and honour consent, withdrawal, correction and erasure for personal data used by agents, including memory and logs.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Agent Owner"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     18,
+     9,
+     3
+    ],
+    "cfLinks": [
+     "CF-10",
+     "CF-14"
+    ],
+    "refs": [
+     "DPDP",
+     "PCPD",
+     "ISO27701"
+    ],
+    "evidence": "Rights requests fulfilled within time, including agent memory."
+   },
+   {
+    "id": "GC-9.4",
+    "title": "Remediation and compensation",
+    "statement": "Define how harm caused by an agent is remedied and who pays, consistent with contract liability (GC-3.2) and insurance (GC-3.4).",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Board"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     13,
+     18
+    ],
+    "cfLinks": [
+     "CF-13"
+    ],
+    "refs": [
+     "HKMA",
+     "MAS"
+    ],
+    "evidence": "Remediation cases tracked to closure."
+   }
+  ]
+ },
+ {
+  "code": "GC-10",
+  "name": "Cross-Organisation Agents & Sectoral Cooperation",
+  "owner": "Regulator-facing",
+  "nature": "Organisational",
+  "letters": [
+   "B",
+   "Tr",
+   "S"
+  ],
+  "tier2Requirement": "Know Your Agent for inbound agents; information sharing with sector bodies and CERT-In; coordinated vulnerability disclosure; sector vulnerability discovery for banking, fintech and DPI.",
+  "summary": "Agents increasingly deal with other organisations' agents. Governance decides which external agents may instruct ours, on what proof of identity and authority, and how the sector shares threats and finds vulnerabilities before attackers do.",
+  "controls": [
+   {
+    "id": "GC-10.1",
+    "title": "Know Your Agent",
+    "statement": "Verify an inbound agent's identity, principal and delegated authority before accepting instructions; reject unverified external agents by default.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)",
+     "Agent Owner"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     1,
+     8,
+     18,
+     11
+    ],
+    "cfLinks": [
+     "CF-2",
+     "CF-8"
+    ],
+    "refs": [
+     "HKMA",
+     "IMDA"
+    ],
+    "evidence": "Unverified inbound requests blocked in gateway logs."
+   },
+   {
+    "id": "GC-10.2",
+    "title": "Information sharing",
+    "statement": "Share anonymised incidents, near misses and indicators with sector bodies and CERT-In channels.",
+    "owners": [
+     "Regulator-facing"
+    ],
+    "minTier": 3,
+    "riskRefs": [
+     14,
+     11
+    ],
+    "cfLinks": [
+     "CF-13"
+    ],
+    "refs": [
+     "CERTDIR",
+     "OPED2",
+     "RBI"
+    ],
+    "evidence": "Contributions logged per quarter."
+   },
+   {
+    "id": "GC-10.3",
+    "title": "Coordinated vulnerability disclosure",
+    "statement": "Publish a vulnerability disclosure route covering agents and agent tools; triage and fix within SLA.",
+    "owners": [
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 2,
+    "riskRefs": [
+     11,
+     5,
+     6
+    ],
+    "cfLinks": [
+     "CF-7",
+     "CF-12"
+    ],
+    "refs": [
+     "CERTAUD",
+     "FIVEEYES"
+    ],
+    "evidence": "Policy public; reports triaged within SLA."
+   },
+   {
+    "id": "GC-10.4",
+    "title": "Sector vulnerability discovery",
+    "statement": "In banking, fintech and DPI, take part in continuous, AI-assisted vulnerability discovery and threat hunting, with specialist teams cooperating across institutions.",
+    "owners": [
+     "Regulator-facing",
+     "Executive (CRO/CISO/DPO)"
+    ],
+    "minTier": 4,
+    "riskRefs": [
+     11,
+     16,
+     13
+    ],
+    "cfLinks": [
+     "CF-12"
+    ],
+    "refs": [
+     "OPED2",
+     "RBI"
+    ],
+    "evidence": "Participation documented; findings tracked."
+   }
+  ]
+ }
+]

@@ -1,0 +1,170 @@
+{
+ "IMDA": {
+  "jurisdiction": "Singapore",
+  "date": "22 Jan 2026",
+  "status": "Voluntary framework",
+  "requires": "Bound risks; meaningful human accountability; technical controls; end-user responsibility"
+ },
+ "ISO42001": {
+  "jurisdiction": "International",
+  "date": "2023",
+  "status": "Certifiable standard",
+  "requires": "AI management system: leadership, planning, operation, evaluation, improvement"
+ },
+ "ISO42005": {
+  "jurisdiction": "International",
+  "date": "2025",
+  "status": "Standard",
+  "requires": "AI system impact assessment"
+ },
+ "ISO42006": {
+  "jurisdiction": "International",
+  "date": "2025",
+  "status": "Standard",
+  "requires": "Requirements for bodies certifying AIMS"
+ },
+ "ISO27001": {
+  "jurisdiction": "International",
+  "date": "2022",
+  "status": "Certifiable standard",
+  "requires": "Information security management system"
+ },
+ "ISO27701": {
+  "jurisdiction": "International",
+  "date": "2019/2025",
+  "status": "Certifiable standard",
+  "requires": "Privacy information management"
+ },
+ "NISTGOV": {
+  "jurisdiction": "United States",
+  "date": "2023",
+  "status": "Voluntary framework",
+  "requires": "GOVERN: policies, accountability, workforce, culture, third parties"
+ },
+ "NISTPB": {
+  "jurisdiction": "United States",
+  "date": "ongoing",
+  "status": "Guidance",
+  "requires": "Suggested actions for GOVERN 1–6"
+ },
+ "EU4": {
+  "jurisdiction": "European Union",
+  "date": "applies from 2 Feb 2025",
+  "status": "Law",
+  "requires": "AI literacy of staff"
+ },
+ "EU14": {
+  "jurisdiction": "European Union",
+  "date": "high-risk timeline",
+  "status": "Law",
+  "requires": "Human oversight design (high-risk)"
+ },
+ "EU26": {
+  "jurisdiction": "European Union",
+  "date": "high-risk timeline",
+  "status": "Law",
+  "requires": "Deployer duties: use per instructions, competent oversight, monitoring, logs ≥ 6 months, inform workers and affected persons"
+ },
+ "EU27": {
+  "jurisdiction": "European Union",
+  "date": "high-risk timeline",
+  "status": "Law",
+  "requires": "Fundamental rights impact assessment (certain deployers)"
+ },
+ "EU43": {
+  "jurisdiction": "European Union",
+  "date": "high-risk timeline",
+  "status": "Law",
+  "requires": "Conformity assessment (providers)"
+ },
+ "EU50": {
+  "jurisdiction": "European Union",
+  "date": "applies from 2 Aug 2026",
+  "status": "Law",
+  "requires": "Transparency: disclose AI interaction"
+ },
+ "EU73": {
+  "jurisdiction": "European Union",
+  "date": "high-risk timeline",
+  "status": "Law",
+  "requires": "Serious-incident reporting: 15 / 10 / 2 days"
+ },
+ "MAS": {
+  "jurisdiction": "Singapore",
+  "date": "issued 7 Oct 2026; effective 7 Oct 2027",
+  "status": "Supervisory guidelines",
+  "requires": "Board oversight, AI inventory, risk materiality, third-party AI, lifecycle controls"
+ },
+ "HKMA": {
+  "jurisdiction": "Hong Kong SAR",
+  "date": "Nov 2026 (comments to 1 Feb 2027)",
+  "status": "Discussion paper",
+  "requires": "Intent-anchored accountability; owners; registry; velocity limits; kill switch; Know Your Agent"
+ },
+ "CERTDIR": {
+  "jurisdiction": "India",
+  "date": "28 Apr 2022",
+  "status": "Binding directions",
+  "requires": "6-hour incident reporting; 180-day log retention"
+ },
+ "CERTAUD": {
+  "jurisdiction": "India",
+  "date": "reported 5 Nov 2026",
+  "status": "Guidelines",
+  "requires": "Agent audit tests (permission overreach, approval bypass, emergency stop…)"
+ },
+ "DPDP": {
+  "jurisdiction": "India",
+  "date": "notified 13 Nov 2025; main duties 13 May 2027",
+  "status": "Law",
+  "requires": "Consent, notice, safeguards, breach intimation, retention"
+ },
+ "RBI": {
+  "jurisdiction": "India",
+  "date": "13 Aug 2025",
+  "status": "Committee report (not a directive)",
+  "requires": "Board AI policy, incident reporting, sandbox recommendations"
+ },
+ "MEITY": {
+  "jurisdiction": "India",
+  "date": "5 Nov 2025",
+  "status": "Voluntary guidelines",
+  "requires": "Seven sutras; accountability, audit trails, grievance redress"
+ },
+ "IIA": {
+  "jurisdiction": "International",
+  "date": "2020",
+  "status": "Professional framework",
+  "requires": "Three Lines Model"
+ },
+ "OPED1": {
+  "jurisdiction": "India",
+  "date": "20 Sep 2026",
+  "status": "Op-ed (expert opinion)",
+  "requires": "Independent measurement; tiered access on DPI; mandatory incident reporting"
+ },
+ "OPED2": {
+  "jurisdiction": "India",
+  "date": "22 Oct 2026",
+  "status": "Op-ed (expert opinion)",
+  "requires": "Extend reporting to providers; verify DPI-connected agents; investigation with cross-provider logs; continuous vulnerability discovery"
+ },
+ "FIVEEYES": {
+  "jurisdiction": "Five Eyes",
+  "date": "2026",
+  "status": "Voluntary guidance",
+  "requires": "Careful adoption; least privilege; logging; human approval"
+ },
+ "CSA": {
+  "jurisdiction": "International",
+  "date": "2025",
+  "status": "Industry framework",
+  "requires": "AI Controls Matrix incl. supply-chain and governance domains"
+ },
+ "PCPD": {
+  "jurisdiction": "Hong Kong SAR",
+  "date": "25 Aug 2026",
+  "status": "Regulator guidance",
+  "requires": "Nine privacy recommendations for agentic AI"
+ }
+}

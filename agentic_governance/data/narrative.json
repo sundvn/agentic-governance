@@ -1,0 +1,7 @@
+[
+ "An AI agent is a delegation of authority, and delegation is a governance act before it is an engineering one. The risk controls page (the 18 failure categories, the D1–D10 tiering and CF-1 to CF-14) is the machinery that makes delegation safe. This page is the governance layer above it, with TRUSTABLE as the spine.",
+ "**Ten governance control families** answer four questions: *who decides* (GC-1 Policy, GC-2 Accountability), *within what limits* (GC-3 Vendors, GC-4 Change), *how we know* (GC-6 Audit, GC-7 Certification, GC-8 Records) and *who answers when it goes wrong* (GC-5 Incidents, GC-9 Redress, GC-10 Cross-organisation cooperation).",
+ "**Proportion comes from the tier.** Each control has a starting tier; the higher the tier, the more senior the approver, the shorter the reporting cycle and the more independent the assurance. Tier 4 agents are accepted by the board risk committee after independent verification.",
+ "**India first, aligned globally.** Controls reference CERT-In, DPDP, RBI FREE-AI, MeitY's AI Governance Guidelines and CERT-In's AI audit guidance, alongside IMDA, ISO/IEC 42001, NIST AI RMF, the EU AI Act, MAS and HKMA. Agents that act beyond scope on external or live systems are reportable; agents on digital public infrastructure have their limits independently verified; logs are preserved across providers.",
+ "**Use-case guides** turn the families into one-page plans for ten common agents, from a research assistant (Tier 1) to a citizen-service agent on DPI (Tier 4)."
+]

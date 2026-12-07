@@ -1,0 +1,1122 @@
+[
+ {
+  "id": "customer-service",
+  "name": "Customer-service agent",
+  "oneLine": "Answers customer queries, looks up orders and accounts, and takes simple actions (address changes, ticket creation) within set limits.",
+  "agentType": "platform",
+  "tier": 2,
+  "tierWhy": "Acts for many external customers on personal data, but actions are bounded and mostly reversible; Tier 3 if it can issue refunds or credits without approval.",
+  "categories": [
+   8,
+   13,
+   3,
+   18,
+   12,
+   2
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.3",
+    "step": "Publish what the agent may and may not do (no refunds above limit, no legal or medical advice, no impersonation)."
+   },
+   {
+    "gc": "GC-2.1",
+    "step": "Register it with a named owner in customer operations; record tier and intake."
+   },
+   {
+    "gc": "GC-9.1",
+    "step": "Disclose that the customer is talking to an AI agent acting for the company."
+   },
+   {
+    "gc": "GC-9.2",
+    "step": "Offer one-step hand-off to a human and a complaint route with response times."
+   },
+   {
+    "gc": "GC-9.3",
+    "step": "Honour consent and erasure across chat logs and agent memory."
+   },
+   {
+    "gc": "GC-5.2",
+    "step": "Map DPDP breach and CERT-In clocks for the chat platform."
+   },
+   {
+    "gc": "GC-3.2",
+    "step": "If a vendor platform is used, contract for logs, incident notice and data-use limits."
+   }
+  ],
+  "cf": [
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11"
+  ],
+  "approver": "AI Governance Committee delegate",
+  "owner": "Head of Customer Operations (first line)",
+  "reporting": "Monthly: containment rate, escalations, complaints, blocked actions; quarterly KRI line to the risk report.",
+  "audit": "Annual committee review; internal audit on the risk-based plan.",
+  "hooksIndia": [
+   {
+    "src": "DPDP",
+    "text": "DPDP Act and Rules 2025: notice, consent, rights and breach intimation for customer data."
+   },
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions: report cyber incidents within 6 hours; keep logs 180 days."
+   },
+   {
+    "src": "MEITY",
+    "text": "India AI Governance Guidelines: grievance redress and transparency."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "EU50",
+    "text": "EU AI Act Art. 50: disclose AI interaction (from 2 Aug 2026)."
+   },
+   {
+    "src": "PCPD",
+    "text": "PCPD Hong Kong agentic AI privacy guidance."
+   },
+   {
+    "src": "IMDA",
+    "text": "IMDA agentic AI framework: bound actions; end-user responsibility."
+   }
+  ],
+  "redFlags": [
+   "Agent promises refunds, discounts or outcomes outside policy",
+   "Customers cannot reach a human",
+   "Personal data appears in another customer's session",
+   "Complaints mention being misled about talking to a person"
+  ],
+  "stop": "Pause the agent if it takes an unauthorised account action or exposes one customer's data to another; resume only after root cause and fix.",
+  "intake": {
+   "agent_type": "platform",
+   "autonomy": "act_within_limits",
+   "actions": [
+    "write_internal",
+    "external_messages"
+   ],
+   "data_sensitivity": "personal",
+   "sector": "general",
+   "users_affected": "external_large",
+   "external_connections": [
+    "third_party_apis"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "coding-agent",
+  "name": "Coding agent",
+  "oneLine": "Writes, refactors and tests code in repositories, runs commands in a sandbox and opens pull requests for human review.",
+  "agentType": "coding",
+  "tier": 2,
+  "tierWhy": "Runs code and touches source, secrets and CI, but changes go through human review; Tier 3 if it can merge or deploy to production.",
+  "categories": [
+   6,
+   16,
+   11,
+   10,
+   5,
+   2
+  ],
+  "steps": [
+   {
+    "gc": "GC-2.1",
+    "step": "Register the agent per team with an owner, repositories in scope and its tier."
+   },
+   {
+    "gc": "GC-1.3",
+    "step": "Set acceptable use: no production credentials, no disabling tests or security checks, no secrets in prompts."
+   },
+   {
+    "gc": "GC-3.1",
+    "step": "Assess the coding-agent vendor, its model and any MCP servers or plugins it loads."
+   },
+   {
+    "gc": "GC-4.1",
+    "step": "Treat new tools, wider repository access or auto-merge as a material change needing re-approval."
+   },
+   {
+    "gc": "GC-5.3",
+    "step": "Report any action outside the sandbox or authorised repositories, even without harm."
+   },
+   {
+    "gc": "GC-10.3",
+    "step": "Route vulnerabilities found in agent tools through the disclosure policy."
+   },
+   {
+    "gc": "GC-8.1",
+    "step": "Record which repositories, permissions and tools each agent instance has."
+   }
+  ],
+  "cf": [
+   "CF-3",
+   "CF-4",
+   "CF-5",
+   "CF-6",
+   "CF-7",
+   "CF-9",
+   "CF-10"
+  ],
+  "approver": "AI Governance Committee delegate (engineering and CISO)",
+  "owner": "Engineering manager of the owning team",
+  "reporting": "Monthly: PRs by agent, reverted changes, sandbox escapes blocked, secrets detected; quarterly KRI to the risk report.",
+  "audit": "Internal audit on the risk-based plan; sandbox and secrets testing annually.",
+  "hooksIndia": [
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions: 6-hour incident reporting; 180-day logs for systems the agent touches."
+   },
+   {
+    "src": "CERTAUD",
+    "text": "CERT-In AI security auditing guidelines: test permission overreach and approval bypass."
+   },
+   {
+    "src": "MEITY",
+    "text": "India AI Governance Guidelines: accountability and audit trails."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "FIVEEYES",
+    "text": "Five Eyes Careful Adoption of Agentic AI: least privilege, logging, human approval."
+   },
+   {
+    "src": "ISO27001",
+    "text": "ISO/IEC 27001: bring agent tooling into the ISMS."
+   },
+   {
+    "src": "CSA",
+    "text": "CSA AI Controls Matrix: supply-chain controls for models and plugins."
+   }
+  ],
+  "redFlags": [
+   "Agent asks for or uses production credentials",
+   "Tests or security scanners disabled in agent PRs",
+   "Unknown MCP servers or plugins appear",
+   "Outbound network calls from the sandbox to unexpected hosts"
+  ],
+  "stop": "Revoke the agent's tokens and stop runs if it acts outside the sandbox, exfiltrates secrets or pushes to protected branches.",
+  "intake": {
+   "agent_type": "coding",
+   "autonomy": "act_within_limits",
+   "actions": [
+    "code_execution",
+    "write_internal"
+   ],
+   "data_sensitivity": "confidential",
+   "sector": "technology",
+   "users_affected": "internal_large",
+   "external_connections": [
+    "internet"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "procurement-ap",
+  "name": "Procurement / accounts-payable agent",
+  "oneLine": "Raises purchase orders, matches invoices and schedules supplier payments within spend limits, and talks to supplier systems.",
+  "agentType": "engineered",
+  "tier": 3,
+  "tierWhy": "Moves money, and payments are hard to reverse; deals with external parties and possibly their agents.",
+  "categories": [
+   6,
+   13,
+   1,
+   15,
+   17,
+   14
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.2",
+    "step": "Set spend and payment limits per transaction, supplier and day in the risk appetite; encode in policy-as-code."
+   },
+   {
+    "gc": "GC-2.3",
+    "step": "Committee accepts residual risk; finance controller is the named owner."
+   },
+   {
+    "gc": "GC-10.1",
+    "step": "Verify supplier agents and bank-detail changes before acting (Know Your Agent)."
+   },
+   {
+    "gc": "GC-4.3",
+    "step": "Start with human approval for every payment; raise autonomy only on evidence."
+   },
+   {
+    "gc": "GC-5.1",
+    "step": "Classify payment errors, duplicate payments and fraud attempts as incidents with kill rights."
+   },
+   {
+    "gc": "GC-6.2",
+    "step": "Test approval bypass, limit evasion and invoice-injection quarterly."
+   },
+   {
+    "gc": "GC-3.4",
+    "step": "Check crime and cyber cover responds to agent-initiated payment loss."
+   }
+  ],
+  "cf": [
+   "CF-2",
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11",
+   "CF-13"
+  ],
+  "approver": "AI Governance Committee",
+  "owner": "Financial controller",
+  "reporting": "Quarterly to the committee: payments by agent, limit breaches, overrides, supplier changes, fraud attempts.",
+  "audit": "Annual internal audit plus quarterly control testing.",
+  "hooksIndia": [
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions: report incidents within 6 hours; keep logs 180 days."
+   },
+   {
+    "src": "DPDP",
+    "text": "DPDP Rules: supplier personal data (sole proprietors, contacts)."
+   },
+   {
+    "src": "MEITY",
+    "text": "India AI Governance Guidelines: accountability and audit trails."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "MAS",
+    "text": "MAS AI risk guidelines (for financial institutions): inventory, materiality, controls."
+   },
+   {
+    "src": "HKMA",
+    "text": "HKMA agentic AI paper: velocity limits, kill switch, Know Your Agent."
+   },
+   {
+    "src": "NISTGOV",
+    "text": "NIST AI RMF GOVERN."
+   }
+  ],
+  "redFlags": [
+   "Payment split to stay under approval limits",
+   "Bank details changed by email or by an unverified agent",
+   "Agent self-reports success but ledger disagrees",
+   "Rising override or exception rate"
+  ],
+  "stop": "Freeze agent-initiated payments on any unauthorised payment, bank-detail change without verification, or ledger mismatch; resume after reconciliation.",
+  "intake": {
+   "agent_type": "engineered",
+   "autonomy": "act_within_limits",
+   "actions": [
+    "payments",
+    "external_messages"
+   ],
+   "data_sensitivity": "confidential",
+   "sector": "general",
+   "users_affected": "external_small",
+   "external_connections": [
+    "third_party_apis",
+    "external_agents"
+   ],
+   "reversibility": "irreversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "hr-screening",
+  "name": "HR recruitment screening agent",
+  "oneLine": "Screens applications, ranks candidates and drafts shortlists and messages; recruiters make the decision.",
+  "agentType": "engineered",
+  "tier": 3,
+  "tierWhy": "Shapes decisions about people's livelihoods using sensitive personal data; high-risk under the EU AI Act (employment).",
+  "categories": [
+   13,
+   4,
+   3,
+   18,
+   12,
+   8
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.4",
+    "step": "Run an ethics and impact review covering bias, explainability and candidate rights before go-live."
+   },
+   {
+    "gc": "GC-7.2",
+    "step": "Complete an impact assessment on affected groups; repeat after model or criteria change."
+   },
+   {
+    "gc": "GC-9.1",
+    "step": "Tell candidates an AI agent is used in screening and on whose behalf."
+   },
+   {
+    "gc": "GC-9.2",
+    "step": "Let candidates request human review and contest outcomes."
+   },
+   {
+    "gc": "GC-1.5",
+    "step": "Train recruiters to challenge rankings, not rubber-stamp them."
+   },
+   {
+    "gc": "GC-4.1",
+    "step": "Re-approve on changes to criteria, model or data sources."
+   },
+   {
+    "gc": "GC-6.2",
+    "step": "Test for disparate outcomes and approval bypass quarterly."
+   }
+  ],
+  "cf": [
+   "CF-9",
+   "CF-10",
+   "CF-11",
+   "CF-12",
+   "CF-3"
+  ],
+  "approver": "AI Governance Committee (with HR, legal and DPO)",
+  "owner": "Head of Talent Acquisition",
+  "reporting": "Quarterly: selection rates by group, override rates, contests and outcomes, complaints.",
+  "audit": "Annual internal audit; quarterly fairness testing.",
+  "hooksIndia": [
+   {
+    "src": "DPDP",
+    "text": "DPDP Act and Rules: notice, consent, purpose limits for candidate data."
+   },
+   {
+    "src": "MEITY",
+    "text": "India AI Governance Guidelines: fairness, accountability, grievance redress."
+   },
+   {
+    "src": "",
+    "text": "Employment and anti-discrimination law applicable to hiring."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "EU26",
+    "text": "EU AI Act: employment is high-risk; deployer duties (Art. 26), inform workers and candidates."
+   },
+   {
+    "src": "EU27",
+    "text": "EU AI Act Art. 27 fundamental-rights impact assessment where applicable."
+   },
+   {
+    "src": "ISO42005",
+    "text": "ISO/IEC 42005 impact assessment."
+   }
+  ],
+  "redFlags": [
+   "Shortlists skewed against a group",
+   "Recruiters accept nearly all rankings unchanged",
+   "Use of proxies such as postcode, gaps or names",
+   "Candidates cannot find out why they were rejected"
+  ],
+  "stop": "Suspend automated ranking if fairness testing shows material disparity or if decisions are taken without human review.",
+  "intake": {
+   "agent_type": "engineered",
+   "autonomy": "approve_each",
+   "actions": [
+    "decisions_about_people",
+    "external_messages"
+   ],
+   "data_sensitivity": "sensitive_personal",
+   "sector": "hr",
+   "users_affected": "external_large",
+   "external_connections": [
+    "third_party_apis"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN",
+    "EU"
+   ]
+  }
+ },
+ {
+  "id": "credit-lending",
+  "name": "Credit / lending decision support (BFSI)",
+  "oneLine": "Gathers applicant data, runs checks and recommends approve, decline or refer with reasons; a credit officer decides.",
+  "agentType": "engineered",
+  "tier": 3,
+  "tierWhy": "Affects access to credit using financial personal data in a regulated sector; Tier 4 if it approves or declines without human review.",
+  "categories": [
+   13,
+   4,
+   3,
+   12,
+   17,
+   18
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.2",
+    "step": "Set appetite: which products and amounts may use agent recommendations; no automated declines."
+   },
+   {
+    "gc": "GC-2.2",
+    "step": "Model risk and compliance (second line) challenge the agent; internal audit assures."
+   },
+   {
+    "gc": "GC-2.3",
+    "step": "Committee accepts risk; board informed through GC-2.5 reporting."
+   },
+   {
+    "gc": "GC-7.2",
+    "step": "Impact assessment on fairness and financial inclusion."
+   },
+   {
+    "gc": "GC-9.2",
+    "step": "Give reasons for adverse outcomes and a route to contest and to a grievance officer."
+   },
+   {
+    "gc": "GC-5.2",
+    "step": "Map CERT-In, DPDP and RBI reporting duties."
+   },
+   {
+    "gc": "GC-10.2",
+    "step": "Share fraud and agent-attack indicators with sector bodies."
+   }
+  ],
+  "cf": [
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11",
+   "CF-12"
+  ],
+  "approver": "AI Governance Committee (with model risk and compliance)",
+  "owner": "Head of Credit",
+  "reporting": "Quarterly to the committee and board risk committee: approval and decline mix, overrides, fairness metrics, complaints, incidents.",
+  "audit": "Annual internal audit and model validation; quarterly control testing.",
+  "hooksIndia": [
+   {
+    "src": "RBI",
+    "text": "RBI FREE-AI Committee report: board AI policy, incident reporting (committee report, not a directive)."
+   },
+   {
+    "src": "DPDP",
+    "text": "DPDP Act and Rules: consent and breach intimation for applicant data."
+   },
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions: 6-hour incident reporting; 180-day logs."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "EU26",
+    "text": "EU AI Act: creditworthiness assessment is high-risk; deployer duties."
+   },
+   {
+    "src": "MAS",
+    "text": "MAS AI risk management guidelines for financial institutions."
+   },
+   {
+    "src": "HKMA",
+    "text": "HKMA agentic AI governance discussion paper."
+   }
+  ],
+  "redFlags": [
+   "Officers accept recommendations without reading reasons",
+   "Reasons given do not match the data used",
+   "Approval rates drift for a group or region",
+   "Agent pulls data sources not in the approved list"
+  ],
+  "stop": "Stop recommendations if unfaithful reasoning, unapproved data use or a material fairness drift is found; revert to manual underwriting.",
+  "intake": {
+   "agent_type": "engineered",
+   "autonomy": "approve_each",
+   "actions": [
+    "decisions_about_people"
+   ],
+   "data_sensitivity": "sensitive_personal",
+   "sector": "bfsi",
+   "users_affected": "external_large",
+   "external_connections": [
+    "third_party_apis"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "insurance-claims",
+  "name": "Insurance claims processing agent",
+  "oneLine": "Triages claims, checks documents, detects fraud signals, settles simple claims within limits and refers the rest to adjusters.",
+  "agentType": "engineered",
+  "tier": 3,
+  "tierWhy": "Decides on payouts using health or financial personal data in a regulated sector; Tier 4 if it can deny claims without human review.",
+  "categories": [
+   13,
+   3,
+   4,
+   17,
+   18,
+   15
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.2",
+    "step": "Set settlement limits; denials and fraud flags always go to a human."
+   },
+   {
+    "gc": "GC-2.3",
+    "step": "Committee accepts risk; claims head is the accountable owner."
+   },
+   {
+    "gc": "GC-9.2",
+    "step": "Give reasons and a route to contest, plus the insurer's grievance process."
+   },
+   {
+    "gc": "GC-9.3",
+    "step": "Honour consent and purpose limits for health and claim data."
+   },
+   {
+    "gc": "GC-4.3",
+    "step": "Raise settlement limits only on evidence of accuracy and low complaint rates."
+   },
+   {
+    "gc": "GC-6.2",
+    "step": "Test document-forgery handling, approval bypass and limit evasion."
+   },
+   {
+    "gc": "GC-3.2",
+    "step": "Contract with vendors for logs, incident notice and liability for wrong settlements."
+   }
+  ],
+  "cf": [
+   "CF-3",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11",
+   "CF-12"
+  ],
+  "approver": "AI Governance Committee",
+  "owner": "Head of Claims",
+  "reporting": "Quarterly: auto-settled value, referral and override rates, complaints, fraud catches, incidents.",
+  "audit": "Annual internal audit plus quarterly control testing.",
+  "hooksIndia": [
+   {
+    "src": "DPDP",
+    "text": "DPDP Act and Rules: sensitive health and financial data; breach intimation."
+   },
+   {
+    "src": "",
+    "text": "IRDAI rules on claims settlement and policyholder grievance redress (sector regulator)."
+   },
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions: 6-hour incident reporting; 180-day logs."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "EU26",
+    "text": "EU AI Act: life and health insurance risk assessment and pricing is high-risk; deployer duties."
+   },
+   {
+    "src": "MAS",
+    "text": "MAS AI risk guidelines for insurers."
+   },
+   {
+    "src": "ISO42005",
+    "text": "ISO/IEC 42005 impact assessment."
+   }
+  ],
+  "redFlags": [
+   "Rising complaints about denials or delays",
+   "Settlements just under the auto-approve limit cluster",
+   "Reasons do not match documents",
+   "Fraud flags concentrated on a group"
+  ],
+  "stop": "Stop automated settlement if wrongful denials, unexplained payments or fairness drift are found; revert to adjuster review.",
+  "intake": {
+   "agent_type": "engineered",
+   "autonomy": "approve_each",
+   "actions": [
+    "decisions_about_people",
+    "payments"
+   ],
+   "data_sensitivity": "sensitive_personal",
+   "sector": "insurance",
+   "users_affected": "external_large",
+   "external_connections": [
+    "third_party_apis"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "it-ops-sre",
+  "name": "IT operations / SRE agent",
+  "oneLine": "Watches alerts, diagnoses incidents and runs remediation runbooks (restarts, scaling, rollbacks) on production systems.",
+  "agentType": "engineered",
+  "tier": 3,
+  "tierWhy": "Changes production systems that customers depend on; mistakes can cause outages quickly.",
+  "categories": [
+   10,
+   6,
+   7,
+   13,
+   16,
+   12
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.2",
+    "step": "Define which runbooks the agent may run autonomously and which need approval."
+   },
+   {
+    "gc": "GC-2.3",
+    "step": "Committee accepts risk; SRE lead is the named owner."
+   },
+   {
+    "gc": "GC-4.2",
+    "step": "Review quarterly that permissions match runbooks; remove unused access."
+   },
+   {
+    "gc": "GC-4.3",
+    "step": "Start in recommend-only mode; allow autonomous runbooks one at a time."
+   },
+   {
+    "gc": "GC-5.1",
+    "step": "Treat agent-caused outages and out-of-scope changes as incidents with kill rights."
+   },
+   {
+    "gc": "GC-5.2",
+    "step": "Map CERT-In 6-hour reporting for incidents the agent causes or handles."
+   },
+   {
+    "gc": "GC-1.5",
+    "step": "Run intervention drills so on-call staff can stop the agent fast."
+   }
+  ],
+  "cf": [
+   "CF-3",
+   "CF-5",
+   "CF-7",
+   "CF-8",
+   "CF-9",
+   "CF-11",
+   "CF-13"
+  ],
+  "approver": "AI Governance Committee (with CISO)",
+  "owner": "Head of SRE / Infrastructure",
+  "reporting": "Monthly: actions taken, rollbacks, agent-caused incidents, time-to-intervene; quarterly to the committee.",
+  "audit": "Annual internal audit plus quarterly control testing of emergency stop.",
+  "hooksIndia": [
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions: 6-hour reporting; 180-day logs; time sync."
+   },
+   {
+    "src": "CERTAUD",
+    "text": "CERT-In AI security auditing guidelines: emergency stop and privilege tests."
+   },
+   {
+    "src": "RBI",
+    "text": "Sector expectations for regulated entities (e.g. RBI) on IT outages where applicable."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "FIVEEYES",
+    "text": "Five Eyes Careful Adoption of Agentic AI."
+   },
+   {
+    "src": "ISO27001",
+    "text": "ISO/IEC 27001 change and operations controls."
+   },
+   {
+    "src": "NISTGOV",
+    "text": "NIST AI RMF GOVERN."
+   }
+  ],
+  "redFlags": [
+   "Agent runs commands outside approved runbooks",
+   "Repeated remediation loops",
+   "Permissions growing without review",
+   "On-call cannot stop it within minutes"
+  ],
+  "stop": "Switch to recommend-only if the agent causes an outage, acts outside runbooks or cannot be stopped within the drill time.",
+  "intake": {
+   "agent_type": "engineered",
+   "autonomy": "act_within_limits",
+   "actions": [
+    "production_change"
+   ],
+   "data_sensitivity": "confidential",
+   "sector": "technology",
+   "users_affected": "external_large",
+   "external_connections": [
+    "internet"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "research-assistant",
+  "name": "Research & knowledge assistant",
+  "oneLine": "Searches internal documents and the web, summarises and drafts for employees; takes no actions in other systems.",
+  "agentType": "platform",
+  "tier": 1,
+  "tierWhy": "Read-only and advisory for internal users; harm comes mainly from wrong or leaked information. Tier 2 if it handles personal data at scale or answers customers.",
+  "categories": [
+   3,
+   4,
+   17,
+   11,
+   14,
+   2
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.3",
+    "step": "Set acceptable use: verify outputs before relying on them; no confidential data to unapproved tools."
+   },
+   {
+    "gc": "GC-2.1",
+    "step": "Register it with an owner and a tier."
+   },
+   {
+    "gc": "GC-1.5",
+    "step": "Train users on hallucination, citation checking and prompt injection from web content."
+   },
+   {
+    "gc": "GC-8.1",
+    "step": "Record data sources and connectors it can read."
+   },
+   {
+    "gc": "GC-9.1",
+    "step": "Label AI-generated drafts when shared outside the team."
+   },
+   {
+    "gc": "GC-5.2",
+    "step": "Map CERT-In clocks if a data leak occurs."
+   }
+  ],
+  "cf": [
+   "CF-1",
+   "CF-3",
+   "CF-6",
+   "CF-10"
+  ],
+  "approver": "Agent owner (business head sign-off)",
+  "owner": "Knowledge management or business function lead",
+  "reporting": "Annual self-attestation; usage and incident summary to the committee.",
+  "audit": "Self-attestation; included in internal audit only if risk rises.",
+  "hooksIndia": [
+   {
+    "src": "DPDP",
+    "text": "DPDP Act and Rules if personal data is in the corpus."
+   },
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions for data-leak incidents."
+   },
+   {
+    "src": "MEITY",
+    "text": "India AI Governance Guidelines."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "EU4",
+    "text": "EU AI Act Art. 4 AI literacy."
+   },
+   {
+    "src": "ISO42001",
+    "text": "ISO/IEC 42001 AIMS scope."
+   },
+   {
+    "src": "NISTGOV",
+    "text": "NIST AI RMF GOVERN."
+   }
+  ],
+  "redFlags": [
+   "Outputs cited without sources",
+   "Connectors added to sensitive repositories",
+   "Users paste confidential data into unapproved tools",
+   "Agent starts taking actions (sending, editing)"
+  ],
+  "stop": "Re-tier and pause if it gains write or send capabilities, or leaks restricted information.",
+  "intake": {
+   "agent_type": "platform",
+   "autonomy": "suggest",
+   "actions": [
+    "read_only"
+   ],
+   "data_sensitivity": "confidential",
+   "sector": "general",
+   "users_affected": "internal_large",
+   "external_connections": [
+    "internet"
+   ],
+   "reversibility": "reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "sales-outreach",
+  "name": "Sales & marketing outreach agent",
+  "oneLine": "Researches prospects, writes and sends personalised emails and messages, and books meetings within campaign rules.",
+  "agentType": "platform",
+  "tier": 2,
+  "tierWhy": "Sends messages to many external people using personal data; messages cannot be recalled, but campaigns can be stopped.",
+  "categories": [
+   8,
+   18,
+   17,
+   3,
+   13,
+   15
+  ],
+  "steps": [
+   {
+    "gc": "GC-1.3",
+    "step": "Prohibit deceptive claims, impersonation and contacting people who opted out."
+   },
+   {
+    "gc": "GC-9.1",
+    "step": "Disclose AI-generated outreach and the company it acts for."
+   },
+   {
+    "gc": "GC-9.3",
+    "step": "Check consent and honour opt-outs and erasure across lists and agent memory."
+   },
+   {
+    "gc": "GC-2.1",
+    "step": "Register the agent with a marketing owner; record lists and channels."
+   },
+   {
+    "gc": "GC-4.1",
+    "step": "Re-approve on new channels, data sources or volume increases."
+   },
+   {
+    "gc": "GC-9.2",
+    "step": "Give recipients a way to complain and reach a human."
+   }
+  ],
+  "cf": [
+   "CF-3",
+   "CF-6",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11"
+  ],
+  "approver": "AI Governance Committee delegate (marketing and DPO)",
+  "owner": "Head of Marketing / Sales Operations",
+  "reporting": "Monthly: volumes, opt-outs, complaints, blocked sends; quarterly KRI to the risk report.",
+  "audit": "Annual committee review; internal audit on the risk-based plan.",
+  "hooksIndia": [
+   {
+    "src": "DPDP",
+    "text": "DPDP Act and Rules: consent and notice for prospect data."
+   },
+   {
+    "src": "",
+    "text": "TRAI rules on unsolicited commercial communication for calls and SMS."
+   },
+   {
+    "src": "MEITY",
+    "text": "India AI Governance Guidelines: transparency."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "EU50",
+    "text": "EU AI Act Art. 50 transparency."
+   },
+   {
+    "src": "PCPD",
+    "text": "PCPD Hong Kong agentic AI privacy guidance."
+   },
+   {
+    "src": "IMDA",
+    "text": "IMDA agentic AI framework."
+   }
+  ],
+  "redFlags": [
+   "Spike in complaints or spam reports",
+   "Messages make claims marketing never approved",
+   "Contacting opted-out or scraped contacts",
+   "Agent impersonates a named employee"
+  ],
+  "stop": "Stop sending on any deceptive message, contact with opted-out people, or complaint spike; resume after list and prompt fix.",
+  "intake": {
+   "agent_type": "platform",
+   "autonomy": "act_within_limits",
+   "actions": [
+    "external_messages"
+   ],
+   "data_sensitivity": "personal",
+   "sector": "general",
+   "users_affected": "external_large",
+   "external_connections": [
+    "third_party_apis"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ },
+ {
+  "id": "citizen-dpi",
+  "name": "Citizen / public-service agent on DPI",
+  "oneLine": "Helps citizens apply for and track public services, fetching and submitting data through digital public infrastructure on their behalf.",
+  "agentType": "platform",
+  "tier": 4,
+  "tierWhy": "Acts for citizens at population scale, on sensitive personal data, through DPI; failures affect access to essential services and can spread across systems.",
+  "categories": [
+   1,
+   13,
+   18,
+   16,
+   8,
+   12
+  ],
+  "steps": [
+   {
+    "gc": "GC-2.3",
+    "step": "Board risk committee (or the department's equivalent) accepts risk after independent verification."
+   },
+   {
+    "gc": "GC-6.4",
+    "step": "Independently verify the agent's authorised limits on each DPI connection before go-live."
+   },
+   {
+    "gc": "GC-6.3",
+    "step": "Independent third-party verification before go-live and annually."
+   },
+   {
+    "gc": "GC-9.1",
+    "step": "Tell citizens they are dealing with an agent and on whose behalf it acts."
+   },
+   {
+    "gc": "GC-9.2",
+    "step": "Offer assisted channels, contest and grievance redress with response times."
+   },
+   {
+    "gc": "GC-5.3",
+    "step": "Report any out-of-scope action on DPI or live government systems, even without harm."
+   },
+   {
+    "gc": "GC-8.3",
+    "step": "Agree log preservation across the platform, DPI operators and model providers."
+   },
+   {
+    "gc": "GC-10.4",
+    "step": "Join sector vulnerability discovery for DPI."
+   }
+  ],
+  "cf": [
+   "CF-2",
+   "CF-3",
+   "CF-6",
+   "CF-8",
+   "CF-9",
+   "CF-10",
+   "CF-11",
+   "CF-13"
+  ],
+  "approver": "Board risk committee / department head, after independent verification",
+  "owner": "Programme head (named official)",
+  "reporting": "Monthly to the board risk committee or department; continuous monitoring; incidents escalated immediately.",
+  "audit": "Independent verification before go-live and at least annually; quarterly control testing.",
+  "hooksIndia": [
+   {
+    "src": "DPDP",
+    "text": "DPDP Act and Rules: consent and rights for citizen data; breach intimation."
+   },
+   {
+    "src": "CERTDIR",
+    "text": "CERT-In Directions: 6-hour reporting; 180-day logs."
+   },
+   {
+    "src": "MEITY",
+    "text": "India AI Governance Guidelines: accountability, grievance redress."
+   },
+   {
+    "src": "OPED2",
+    "text": "IIT Madras experts (op-ed) recommend verifying DPI-connected agents and extending incident reporting to providers."
+   }
+  ],
+  "hooksGlobal": [
+   {
+    "src": "EU26",
+    "text": "EU AI Act: access to essential public services is high-risk; deployer duties."
+   },
+   {
+    "src": "EU27",
+    "text": "EU AI Act Art. 27 fundamental-rights impact assessment for public bodies."
+   },
+   {
+    "src": "IMDA",
+    "text": "IMDA agentic AI framework."
+   }
+  ],
+  "redFlags": [
+   "Agent submits applications citizens did not confirm",
+   "Calls to DPI above authorised rate or scope",
+   "Citizens cannot reach a person",
+   "Logs cannot be matched across platform and DPI"
+  ],
+  "stop": "Disconnect from DPI immediately on any out-of-scope action, unauthorised submission or data exposure; reconnect only after independent re-verification.",
+  "intake": {
+   "agent_type": "platform",
+   "autonomy": "act_within_limits",
+   "actions": [
+    "public_service_delivery",
+    "external_messages"
+   ],
+   "data_sensitivity": "sensitive_personal",
+   "sector": "public_sector",
+   "users_affected": "citizens_at_scale",
+   "external_connections": [
+    "dpi"
+   ],
+   "reversibility": "partly_reversible",
+   "vendor_model": true,
+   "jurisdictions": [
+    "IN"
+   ]
+  }
+ }
+]

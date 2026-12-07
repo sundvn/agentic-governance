@@ -1,0 +1,74 @@
+[
+ {
+  "id": "Tp",
+  "letter": "T",
+  "name": "Transparent",
+  "kind": "Principle",
+  "meaning": "Transparency as a principle of trustworthy governance",
+  "gov": "Leadership decides what is disclosed, to whom (users, regulators, the board) and how agents identify themselves and their principal."
+ },
+ {
+  "id": "R",
+  "letter": "R",
+  "name": "Risk Managed",
+  "kind": "Principle",
+  "meaning": "Governance must identify, assess and manage risks",
+  "gov": "The board sets the risk appetite and decides who may accept residual risk at each tier."
+ },
+ {
+  "id": "U",
+  "letter": "U",
+  "name": "User-Centric",
+  "kind": "Principle",
+  "meaning": "Governance must account for the user and their interaction",
+  "gov": "Leadership commits to fair treatment, human access, contest and redress, and to competent oversight."
+ },
+ {
+  "id": "S",
+  "letter": "S",
+  "name": "Stable",
+  "kind": "Principle",
+  "meaning": "The system should remain stable and dependable",
+  "gov": "Leadership requires resilience: governed change, staged rollout and continuity across vendors and partners."
+ },
+ {
+  "id": "Tr",
+  "letter": "T",
+  "name": "Traceable",
+  "kind": "Principle",
+  "meaning": "Actions and relevant system behaviour should be traceable",
+  "gov": "Leadership requires records good enough to reconstruct any agent action, including across providers."
+ },
+ {
+  "id": "A",
+  "letter": "A",
+  "name": "Accountable & Auditable",
+  "kind": "Condition",
+  "meaning": "There must be accountability and the ability to audit the system",
+  "gov": "Named owners, the three lines, independent audit and certification make accountability real."
+ },
+ {
+  "id": "B",
+  "letter": "B",
+  "name": "Bounded",
+  "kind": "Condition",
+  "meaning": "The agent must operate within defined boundaries",
+  "gov": "Leadership approves the boundaries (appetite, acceptable use, authorised limits) that technical controls enforce."
+ },
+ {
+  "id": "L",
+  "letter": "L",
+  "name": "Longitudinal Runtime Oversight",
+  "kind": "Condition",
+  "meaning": "Oversight must continue during runtime, not be a one-time activity",
+  "gov": "Governance oversight is continuous: KRIs, change review and re-tiering keep approvals current."
+ },
+ {
+  "id": "E",
+  "letter": "E",
+  "name": "Enforceable & Intervenable",
+  "kind": "Condition",
+  "meaning": "Requirements must be enforceable; meaningful intervention is required",
+  "gov": "Leadership requires that limits are enforced outside the model and that people can stop agents — and that this is drilled and reported."
+ }
+]

@@ -1,0 +1,34 @@
+[
+ {
+  "tier": 1,
+  "name": "Minimal",
+  "focus": "Standard organisational IT and data policies",
+  "approver": "Agent owner (business head sign-off)",
+  "cadence": "Annual self-attestation; review on material change",
+  "audit": "Self-attestation"
+ },
+ {
+  "tier": 2,
+  "name": "Standard",
+  "focus": "Baseline TRUSTABLE principles; annual reviews",
+  "approver": "AI Governance Committee delegate (first and second line)",
+  "cadence": "Annual committee review; KRIs in the quarterly risk report",
+  "audit": "Internal audit on the risk-based plan"
+ },
+ {
+  "tier": 3,
+  "name": "Enhanced",
+  "focus": "Human-in-the-loop; quarterly audits; robust monitoring",
+  "approver": "AI Governance Committee",
+  "cadence": "Quarterly KRI and incident report to the committee; quarterly control testing",
+  "audit": "Annual internal audit plus quarterly control testing"
+ },
+ {
+  "tier": 4,
+  "name": "Critical",
+  "focus": "Continuous oversight; independent third-party audits; strict kill-switches",
+  "approver": "Board risk committee, after independent verification",
+  "cadence": "Monthly to the board risk committee; continuous monitoring; incidents escalated immediately",
+  "audit": "Independent verification before go-live and at least annually"
+ }
+]

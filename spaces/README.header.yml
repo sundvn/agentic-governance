@@ -1,0 +1,11 @@
+---
+title: Agentic AI Governance Report
+emoji: 🧭
+colorFrom: purple
+colorTo: red
+sdk: docker
+app_port: 7860
+pinned: false
+license: mit
+short_description: Two-page governance reports for agentic AI use cases
+---

@@ -1,0 +1,170 @@
+[
+ {
+  "key": "IMDA",
+  "label": "IMDA Model AI Governance Framework for Agentic AI (22 Jan 2026)",
+  "url": "https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf",
+  "kind": "government"
+ },
+ {
+  "key": "ISO42001",
+  "label": "ISO/IEC 42001:2023 AI management system",
+  "url": "https://www.iso.org/standard/42001",
+  "kind": "standard"
+ },
+ {
+  "key": "ISO42005",
+  "label": "ISO/IEC 42005:2025 AI system impact assessment",
+  "url": "https://www.iso.org/standard/42005",
+  "kind": "standard"
+ },
+ {
+  "key": "ISO42006",
+  "label": "ISO/IEC 42006:2025 Requirements for AIMS certification bodies",
+  "url": "https://www.iso.org/standard/42006",
+  "kind": "standard"
+ },
+ {
+  "key": "ISO27001",
+  "label": "ISO/IEC 27001:2022 Information security management",
+  "url": "https://www.iso.org/standard/27001",
+  "kind": "standard"
+ },
+ {
+  "key": "ISO27701",
+  "label": "ISO/IEC 27701 Privacy information management",
+  "url": "https://www.iso.org/standard/27701",
+  "kind": "standard"
+ },
+ {
+  "key": "NISTGOV",
+  "label": "NIST AI RMF 1.0 — GOVERN function",
+  "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+  "kind": "nist"
+ },
+ {
+  "key": "NISTPB",
+  "label": "NIST AI RMF Playbook — GOVERN",
+  "url": "https://airc.nist.gov/airmf-resources/playbook/govern/",
+  "kind": "nist"
+ },
+ {
+  "key": "EU4",
+  "label": "EU AI Act Art. 4 AI literacy",
+  "url": "https://artificialintelligenceact.eu/article/4/",
+  "kind": "regulation"
+ },
+ {
+  "key": "EU14",
+  "label": "EU AI Act Art. 14 Human oversight",
+  "url": "https://artificialintelligenceact.eu/article/14/",
+  "kind": "regulation"
+ },
+ {
+  "key": "EU26",
+  "label": "EU AI Act Art. 26 Deployer obligations",
+  "url": "https://artificialintelligenceact.eu/article/26/",
+  "kind": "regulation"
+ },
+ {
+  "key": "EU27",
+  "label": "EU AI Act Art. 27 Fundamental rights impact assessment",
+  "url": "https://artificialintelligenceact.eu/article/27/",
+  "kind": "regulation"
+ },
+ {
+  "key": "EU43",
+  "label": "EU AI Act Art. 43 Conformity assessment",
+  "url": "https://artificialintelligenceact.eu/article/43/",
+  "kind": "regulation"
+ },
+ {
+  "key": "EU50",
+  "label": "EU AI Act Art. 50 Transparency obligations",
+  "url": "https://artificialintelligenceact.eu/article/50/",
+  "kind": "regulation"
+ },
+ {
+  "key": "EU73",
+  "label": "EU AI Act Art. 73 Reporting of serious incidents",
+  "url": "https://artificialintelligenceact.eu/article/73/",
+  "kind": "regulation"
+ },
+ {
+  "key": "MAS",
+  "label": "MAS Guidelines on AI Risk Management (7 Oct 2026)",
+  "url": "https://www.mas.gov.sg/news/media-releases/2026/mas-sets-out-supervisory-expectations-on-responsible-ai-adoption-by-financial-institutions",
+  "kind": "regulator"
+ },
+ {
+  "key": "HKMA",
+  "label": "HKMA Discussion Paper on Agentic A.I. Governance (Nov 2026)",
+  "url": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261102e3a1.pdf",
+  "kind": "regulator"
+ },
+ {
+  "key": "CERTDIR",
+  "label": "CERT-In Directions under s.70B(6) IT Act (28 Apr 2022)",
+  "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+  "kind": "regulation"
+ },
+ {
+  "key": "CERTAUD",
+  "label": "CERT-In AI Security Auditing Guidelines (reported 5 Nov 2026)",
+  "url": "https://www.thehindu.com/business/Industry/cert-in-calls-for-testing-ai-agents-for-unauthorised-tool-use-privilege-abuse/article71668646.ece",
+  "kind": "government"
+ },
+ {
+  "key": "DPDP",
+  "label": "DPDP Rules 2025 (notified 13 Nov 2025)",
+  "url": "https://egazette.gov.in/WriteReadData/2025/267647.pdf",
+  "kind": "regulation"
+ },
+ {
+  "key": "RBI",
+  "label": "RBI FREE-AI Committee Report (13 Aug 2025) — committee report, not a directive",
+  "url": "https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1306",
+  "kind": "regulator"
+ },
+ {
+  "key": "MEITY",
+  "label": "India AI Governance Guidelines (MeitY, 5 Nov 2025)",
+  "url": "https://psa.gov.in/CMS/web/sites/default/files/publication/India%20Al%20Governance%20Guidelines%205%C2%A0Nov%C2%A02025.pdf",
+  "kind": "government"
+ },
+ {
+  "key": "IIA",
+  "label": "IIA Three Lines Model (2020)",
+  "url": "https://www.theiia.org/en/content/position-papers/2020/the-iias-three-lines-model-an-update-of-the-three-lines-of-defense/",
+  "kind": "industry"
+ },
+ {
+  "key": "OPED1",
+  "label": "Ravindran & Joshi, 'Why India must have a plan to play with AI fire', New Indian Express, 20 Sep 2026",
+  "url": "https://www.newindianexpress.com/opinion/2026/Sep/20/why-india-must-have-a-plan-to-play-with-ai-fire",
+  "kind": "research"
+ },
+ {
+  "key": "OPED2",
+  "label": "Ravindran & Joshi, 'The urgency for a large, well-armed AI defence force', New Indian Express, 22 Oct 2026",
+  "url": "https://www.newindianexpress.com/opinion/2026/Oct/22/the-urgency-for-a-large-well-armed-ai-defence-force",
+  "kind": "research"
+ },
+ {
+  "key": "FIVEEYES",
+  "label": "Five Eyes, Careful Adoption of Agentic AI Services (2026)",
+  "url": "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services",
+  "kind": "government"
+ },
+ {
+  "key": "CSA",
+  "label": "CSA AI Controls Matrix (AICM)",
+  "url": "https://cloudsecurityalliance.org/artifacts/ai-controls-matrix",
+  "kind": "industry"
+ },
+ {
+  "key": "PCPD",
+  "label": "PCPD Hong Kong, Agentic AI privacy guidance (25 Aug 2026)",
+  "url": "https://www.pcpd.org.hk/english/news_events/media_statements/press_20260825.html",
+  "kind": "regulator"
+ }
+]

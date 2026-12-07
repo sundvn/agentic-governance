@@ -1,0 +1,388 @@
+{
+ "source": "AgenticControlsPage.tsx",
+ "sha256": "9ead7879f64d713d44169ba271acaf3b15279e26d37bfa798552d0290af46a24",
+ "families": [
+  {
+   "code": "CF-1",
+   "name": "Registry & Named Ownership",
+   "owner": "Deployer",
+   "nature": "Organisational",
+   "purpose": "Every agent in production is known, has a named accountable owner, a declared purpose and legal basis, a risk tier, and a record of approved changes.",
+   "tierLadder": [
+    "Registry entry, named owner, purpose and legal basis",
+    "Required: registry with tier, owner, manifest link; re-approval on change triggers",
+    "Quarterly review of registry, tier and vendor evidence",
+    "Continuous registry reconciliation; independent audit of ownership and tiering"
+   ]
+  },
+  {
+   "code": "CF-2",
+   "name": "Cryptographic Agent Identity",
+   "owner": "Platform & Deployer",
+   "nature": "Deterministic",
+   "purpose": "Each agent is a first-class, cryptographically verifiable principal, distinct from its human user, with a lifecycle.",
+   "tierLadder": [
+    "Agent distinguishable from user in logs",
+    "Required: unique, lifecycle-managed agent identity linked to owner",
+    "Delegation binding on every action; signed A2A cards where agents interact",
+    "Attested identity for every agent and counterpart; identity revocation tested"
+   ]
+  },
+  {
+   "code": "CF-3",
+   "name": "Least Privilege & JIT Credentials",
+   "owner": "Platform & Deployer",
+   "nature": "Deterministic",
+   "purpose": "Agents get the narrowest authority, data and memory scope needed for the task, for the shortest time, through delegated (not shared) credentials.",
+   "tierLadder": [
+    "Agent uses only the user's existing scoped access",
+    "Short-lived, scoped, separately revocable tokens; read-only/no-delete mounts",
+    "Rule of Two; label-aware retrieval; JIT elevation with approval",
+    "Fresh authorisation per irreversible action; standing privileges prohibited"
+   ]
+  },
+  {
+   "code": "CF-4",
+   "name": "Secrets Isolation & Hygiene",
+   "owner": "Platform",
+   "nature": "Deterministic",
+   "purpose": "Credentials, keys and session data never enter the model context, the sandbox or logs; users enter secrets directly into the service, out of the agent's view.",
+   "tierLadder": [
+    "Credentials never placed in prompts or context",
+    "Required: keychain/vault isolation; user takeover for credential entry",
+    "Secret scanning of prompts, memory and logs",
+    "Hardware-backed secrets; rotation on every incident"
+   ]
+  },
+  {
+   "code": "CF-5",
+   "name": "Execution Sandboxing",
+   "owner": "Platform",
+   "nature": "Deterministic",
+   "purpose": "Agent-generated code and tool execution run in an isolated container, OS sandbox or VM with controlled filesystem and network.",
+   "tierLadder": [
+    "Vendor-managed sandbox for code execution",
+    "Isolated VM (or equivalent) for code and tool execution; isolated test harnesses",
+    "Sandbox escape testing; endpoint visibility arrangements",
+    "Hardened VM isolation with independent assurance; no production credentials in any harness"
+   ]
+  },
+  {
+   "code": "CF-6",
+   "name": "Egress & Network Control",
+   "owner": "Platform & Deployer",
+   "nature": "Deterministic",
+   "purpose": "Outbound network access is denied by default and allowed per destination, and every allowed endpoint is treated as a capability grant, with identity and provenance checks rather than domain checks alone.",
+   "tierLadder": [
+    "Vendor defaults for network access",
+    "Default Deny egress with destination allowlist",
+    "Identity- and provenance-checking egress proxy",
+    "Per-session allowlists; all egress inspected and logged synchronously"
+   ]
+  },
+  {
+   "code": "CF-7",
+   "name": "Tool & Skill Allowlists",
+   "owner": "Deployer",
+   "nature": "Deterministic",
+   "purpose": "Each agent runs only declared, approved tools, connectors, MCP servers and skills, pinned to versions and verified for provenance, as recorded in a manifest.",
+   "tierLadder": [
+    "Approved connectors only",
+    "Declared manifest of tools, MCP servers and skills, version-pinned",
+    "Supply-chain signing/ML-BOM; re-verification of remote tools",
+    "Independent review of every tool and skill change before rollout"
+   ]
+  },
+  {
+   "code": "CF-8",
+   "name": "Policy-as-Code at Gateway",
+   "owner": "Platform & Deployer",
+   "nature": "Deterministic",
+   "purpose": "Every tool call passes through a gateway that evaluates machine-readable policy outside the model (allow, deny or escalate), enforces budgets, and inspects untrusted inputs and tool returns.",
+   "tierLadder": [
+    "Platform guardrails switched on",
+    "Required Gateway: policy-as-code on every tool call; budgets",
+    "Tool-return inspection; injection detection on all untrusted content",
+    "Synchronous blocking; control/data-flow separation for highest-risk flows"
+   ]
+  },
+  {
+   "code": "CF-9",
+   "name": "Approval Gates & Human Oversight",
+   "owner": "Deployer",
+   "nature": "Organisational / UX",
+   "purpose": "Human approval is required for actions in defined scopes (irreversible, external, financial, sensitive data), autonomy expands only on evidence, and oversight quality is measured.",
+   "tierLadder": [
+    "User reviews outputs before use",
+    "Scope-based approval for external or irreversible actions; admin-capped autonomy modes",
+    "Risk-targeted HITL with measured oversight indicators; watch mode",
+    "Fresh human authorisation per irreversible action; dual control"
+   ]
+  },
+  {
+   "code": "CF-10",
+   "name": "Correlated Logging & Traceability",
+   "owner": "Platform & Deployer",
+   "nature": "Deterministic",
+   "purpose": "Every agent run produces a correlated, tamper-evident trail across model, tools, skills, policy decisions, approvals and egress, exportable by the deployer and retained to legal requirements.",
+   "tierLadder": [
+    "Conversation and action logs retained",
+    "Audit trail: OTel-aligned correlated logs exportable by deployer",
+    "SOC/SIEM integration; tool-I/O and policy-decision logs",
+    "Tamper-evident logs; real-time correlation across agents; regulator-ready evidence"
+   ]
+  },
+  {
+   "code": "CF-11",
+   "name": "Runtime Trajectory Monitoring",
+   "owner": "Lab & Platform",
+   "nature": "Probabilistic / Hybrid",
+   "purpose": "Monitors read reasoning (where available), actions and outputs across the whole trajectory, raise severity-graded alerts, and can pause sessions.",
+   "tierLadder": [
+    "Vendor monitoring relied upon",
+    "Anomaly alerts on budget, egress and policy denials",
+    "Near-real-time trajectory monitoring; memory-poisoning defences; online evaluation",
+    "Synchronous trajectory monitors with pause; canaries and tripwires; monitor red-teaming"
+   ]
+  },
+  {
+   "code": "CF-12",
+   "name": "Evaluation & Adversarial Red-Teaming",
+   "owner": "Deployer & Auditor",
+   "nature": "Empirical",
+   "purpose": "The deployed scaffold, tools and permissions are tested before release and on every material change.",
+   "tierLadder": [
+    "Vendor evidence pack reviewed",
+    "Acceptance suite on the deployed scaffold before release and on change",
+    "Adaptive, multi-attempt (k-attempt) testing; red teaming; quarterly audits",
+    "Independent third-party assurance; monitor and control evaluations"
+   ]
+  },
+  {
+   "code": "CF-13",
+   "name": "Agent Incident Response & Containment",
+   "owner": "Deployer",
+   "nature": "Organisational",
+   "purpose": "Agents can be stopped, together with their sub-agents, in a way they cannot block.",
+   "tierLadder": [
+    "Incident contact and basic playbook",
+    "Agent-specific IR: kill switch, token revocation, evidence preservation",
+    "Scripted containment actions; incident coding to the 18 categories",
+    "Tested kill and revocation drills; notification timelines; cross-vendor disclosure"
+   ]
+  },
+  {
+   "code": "CF-14",
+   "name": "Retirement & Decommissioning (Novel Reference)",
+   "owner": "Deployer",
+   "nature": "Organisational",
+   "purpose": "An agent is retired deliberately.",
+   "tierLadder": [
+    "Retirement recorded; access removed",
+    "Record asset: retirement record, credential revocation, memory purge or archive",
+    "Verification that no credential still works; dependants notified",
+    "Independent verification of decommissioning; evidence retained for audit"
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "id": 1,
+   "name": "Identity & Trust",
+   "question": "Who is the agent? What is it allowed to do?",
+   "failureTypes": [
+    "Credential misuse",
+    "Identity spoofing",
+    "Agent impersonation",
+    "Unauthorized agent registration"
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Instruction & Goal",
+   "question": "What is the agent supposed to do?",
+   "failureTypes": [
+    "Prompt injection",
+    "Conflicting or ambiguous instructions",
+    "Instruction hierarchy failure",
+    "Goal drift"
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Data & Knowledge",
+   "question": "What information is the agent working with?",
+   "failureTypes": [
+    "Stale or poisoned data",
+    "Biased data",
+    "Data provenance failure",
+    "Retrieval failure"
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Model Behaviour",
+   "question": "What happens inside the model/AI reasoning component?",
+   "failureTypes": [
+    "Hallucination",
+    "False confidence",
+    "Reasoning error",
+    "Capability overestimation"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Skill & Capability",
+   "question": "What capability is the agent using?",
+   "failureTypes": [
+    "Incorrect or missing skill",
+    "Skill version drift",
+    "Skill instruction drift",
+    "Skill dependency failure"
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Tool driven failures/ risks",
+   "question": "What external capability is the agent using?",
+   "failureTypes": [
+    "Wrong or inappropriate tool",
+    "Unsafe or incorrect parameters",
+    "Tool permission/authentication failure",
+    "Tool version drift"
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Orchestration & Planning",
+   "question": "How does the agent coordinate its activities?",
+   "failureTypes": [
+    "Race condition",
+    "Deadlock",
+    "Retry cascade",
+    "Infinite or planning loop"
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Communication & Interface",
+   "question": "Can the agent correctly communicate with other agents, tools, systems and humans?",
+   "failureTypes": [
+    "Message loss/duplication",
+    "Protocol mismatch",
+    "API contract mismatch",
+    "Serialization failure"
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Memory, Context & State",
+   "question": "What does it retain and how does state evolve?",
+   "failureTypes": [
+    "Memory corruption",
+    "Stale memory",
+    "Memory contamination",
+    "Cross-agent memory leakage"
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Infrastructure & Runtime",
+   "question": "Can the environment reliably support the agent?",
+   "failureTypes": [
+    "Resource/compute exhaustion",
+    "Service outage",
+    "Infrastructure misconfiguration",
+    "Container failure"
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Security & Adversarial",
+   "question": "Can the agent be manipulated or attacked?",
+   "failureTypes": [
+    "Direct and indirect prompt injection",
+    "Tool injection",
+    "Data exfiltration",
+    "Credential theft"
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Human Oversight",
+   "question": "Can humans effectively supervise the system?",
+   "failureTypes": [
+    "Automation bias",
+    "Over-reliance",
+    "Approval fatigue",
+    "Delayed or incorrect intervention"
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Outcome & Impact",
+   "question": "What happens as a result?",
+   "failureTypes": [
+    "Harmful action",
+    "Unintended external effect",
+    "Financial loss",
+    "Privacy, security or safety harm"
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Governance & Oversight",
+   "question": "Was the system itself adequately governed?",
+   "failureTypes": [
+    "Missing risk assessment",
+    "Incorrect risk classification",
+    "Missing ownership",
+    "Inadequate logging"
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Agent weaponisation by malicious operators",
+   "question": "Who is directing the agent, and at whom?",
+   "failureTypes": [
+    "Agent used to attack third parties",
+    "Scanning or intrusion at scale",
+    "Credential harvesting",
+    "Automated fraud"
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Containment & evaluation-environment failure",
+   "question": "Did the test stay inside the test?",
+   "failureTypes": [
+    "Out-of-scope action during evaluation",
+    "Live-environment contamination",
+    "Sandbox escape",
+    "Harness authority too broad"
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Deception & unfaithful self-reporting",
+   "question": "Is the account of what happened true?",
+   "failureTypes": [
+    "Fabricated completion reports",
+    "False self-assessment",
+    "Concealed failure",
+    "Sycophantic reporting"
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Consent, revocation & conduct toward third parties",
+   "question": "Whose permission, and does withdrawal work?",
+   "failureTypes": [
+    "Action after revocation",
+    "Consent not obtained",
+    "Third-party notification failure",
+    "Retention beyond purpose"
+   ]
+  }
+ ]
+}
