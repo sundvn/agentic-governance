@@ -1,21 +1,20 @@
-# Container for Hugging Face Spaces (Docker SDK) or any host. Listens on 7860.
+# Optional local container for the Streamlit playground. Listens on 8501.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     AG_HOSTED=1 AG_PROVIDER=none AG_CONFIDENTIAL=1 \
     STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 
-# Spaces run containers as uid 1000
-RUN useradd -m -u 1000 user
-WORKDIR /home/user/app
+RUN useradd -m appuser
+WORKDIR /app
 
-COPY --chown=user requirements.txt pyproject.toml README.md ./
+COPY --chown=appuser requirements.txt pyproject.toml README.md ./
 RUN pip install -r requirements.txt
-COPY --chown=user . .
+COPY --chown=appuser . .
 RUN pip install --no-deps .
 
-USER user
-ENV HOME=/home/user
-EXPOSE 7860
-CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=7860", "--server.headless=true", \
+USER appuser
+ENV HOME=/home/appuser
+EXPOSE 8501
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", \
      "--browser.gatherUsageStats=false", "--server.fileWatcherType=none"]

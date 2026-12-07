@@ -38,8 +38,6 @@ and the EU hooks (Art. 26 deployer duties vs Art. 16/43 provider duties).
 An LLM is optional and does only two things: (1) drafts the intake from your free text, which you
 confirm or edit, and (2) writes a short summary around the result. It cannot change the tier or the controls.
 
-Publishing to GitHub and Hugging Face Spaces: see [PUBLISHING.md](PUBLISHING.md).
-
 ## Quickstart (offline, no LLM)
 
 ```bash
@@ -64,7 +62,7 @@ streamlit run app.py                # opens on http://localhost:8501 (same as pl
 
 The playground shows the policy notice, a text box, agent-type and role pickers, an editable intake form, a provider
 picker, a confidential-mode switch and redaction options. You tick an acknowledgement before "Generate report";
-the result shows the visual two-page report with PDF / HTML / Markdown / JSON downloads. Docker: `docker build -t agentic-gov . && docker run -p 7860:7860 agentic-gov`.
+the result shows the visual two-page report with PDF / HTML / Markdown / JSON downloads. Optional local container: `docker build -t agentic-gov . && docker run -p 8501:8501 agentic-gov`.
 
 ## Confidential mode: what leaves your machine
 
@@ -77,8 +75,8 @@ the result shows the visual two-page report with PDF / HTML / Markdown / JSON do
 - **No storage, logging or telemetry.** The library and playground keep inputs in memory for the session only; they do not
   log prompts, responses or reports, use no caches or databases, and write files only where you ask (`--out`, downloads).
   Streamlit usage statistics are disabled in `.streamlit/config.toml`. Tests check that generating a report writes nothing.
-- **Hosted copies** (Docker / Hugging Face Space) set `AG_HOSTED=1`, which limits the provider to `none` (offline) unless the
-  operator sets `AG_ALLOW_LLM=1`.
+- **Hosted deployments** set `AG_HOSTED=1`, which limits the provider to `none` (offline) unless the
+  operator sets `AG_ALLOW_LLM=1`. Nothing entered is persisted.
 - If you turn confidential mode off to use a hosted API, your text goes to that provider under its terms.
 
 ## Fork and connect your LLM
@@ -152,10 +150,10 @@ the same tier from the engine as the guide states.
 
 ```
 agentic_governance/   core: data, intake, rules, context, visual, report, pdf, policy, redact, cli; llm/ providers, extract, narrative
-app.py                entry point for Hugging Face Spaces / `streamlit run app.py`
-Dockerfile            container for Spaces (Docker SDK) or any host
-.github/workflows/    ci.yml (tests + data check), sync-to-hf.yml (push to a Space)
-scripts/              sync_from_tsx.py, build_space.py (Space README with YAML header)
+app.py                entry point for `streamlit run app.py`
+Dockerfile            optional local container for the playground
+.github/workflows/    ci.yml (tests + data check)
+scripts/              sync_from_tsx.py
 data (in package)     agentic_governance/data/*.json, synced from the TSX
 playground/app.py     Streamlit playground
 examples/             sample text, intake JSON, custom provider, output/ sample reports
@@ -167,4 +165,7 @@ web/                  GovernanceControlsPage.tsx (source of truth)
 
 Working draft for consultation. See the policy notice above: guidance only, not legal advice or compliance evidence.
 Check the regulatory hooks against the current texts.
-The licence file is an **MIT placeholder; NASSCOM should choose the final licence** (code and data may warrant different licences).
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+This repository is shared as knowledge, for the convenience of industry to use, adapt and build upon.
+It is not a product, a service, a certification scheme, legal advice or compliance evidence,
+and it implies no endorsement, warranty or obligation.

@@ -1,4 +1,4 @@
-"""Entry point for Hugging Face Spaces and `streamlit run app.py`: runs the playground."""
+"""Entry point for `streamlit run app.py`: runs the playground."""
 import runpy
 from pathlib import Path
 

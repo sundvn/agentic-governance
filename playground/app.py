@@ -1,9 +1,9 @@
 """Streamlit playground: describe a use case, confirm the intake, get a visual governance two-page report.
 
-Run:  streamlit run playground/app.py      (or: streamlit run app.py from the repo root / Hugging Face Space)
+Run:  streamlit run playground/app.py      (or: streamlit run app.py from the repo root)
 Nothing is stored: inputs live only in this browser session's memory; the app writes no files and keeps no logs.
 Usage statistics are disabled in .streamlit/config.toml. Confidential mode allows local LLM endpoints only.
-Hosted mode (AG_HOSTED=1, set in the Dockerfile) offers only the offline provider unless AG_ALLOW_LLM=1.
+Hosted deployments (AG_HOSTED=1, set in the Dockerfile) offer only the offline provider unless AG_ALLOW_LLM=1.
 """
 from __future__ import annotations
 
