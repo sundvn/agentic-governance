@@ -110,7 +110,7 @@
   "Overrides rise week on week"
  ],
  "assumptions": [
-  "Assumed customers and members of the public are affected as described."
+  "users_affected = customers and members of the public: assumed as described."
  ],
  "summary": "The customer-service agent messages people outside the organisation for customers and members of the public and is assessed at Tier 2. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
 }

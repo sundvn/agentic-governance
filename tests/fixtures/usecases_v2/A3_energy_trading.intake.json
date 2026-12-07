@@ -1,0 +1,44 @@
+{
+ "name": "Continuous energy and trading agent across 40 malls",
+ "agent_type": "open",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "production_change",
+  "commits_spend"
+ ],
+ "money_limits": {
+  "commits_spend": {
+   "limit": 1500000,
+   "currency": "INR",
+   "per": "day"
+  }
+ },
+ "data_sensitivity": "confidential",
+ "sector": "energy_utilities",
+ "users_affected": "external_large",
+ "external_connections": [
+  "third_party_apis"
+ ],
+ "reversibility": "irreversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "operates_critical_function": true,
+ "domain": "energy_operations",
+ "ambient_signals": [
+  "always_on",
+  "self_initiated",
+  "standing_goals"
+ ],
+ "agent_type_reason": "Runs continuously, bids into power markets on its own and adjusts its strategy over time.",
+ "assumptions": [
+  "sector = energy_utilities: the agent trades on the power exchange; the operator itself is a mall operator.",
+  "operates_critical_function = true: it dispatches battery and solar power into the grid markets.",
+  "users_affected = external_large: shoppers in 40 malls feel the HVAC and lighting changes.",
+  "reversibility = irreversible: accepted exchange bids settle and cannot be undone."
+ ],
+ "description": "A mall operator runs a continuous AI agent across 40 shopping malls. It adjusts air conditioning, lighting and battery storage every few minutes based on footfall and weather, and bids surplus solar and battery power into the Indian Energy Exchange day-ahead and real-time markets on its own, within a daily trading limit of INR 15 lakh. It learns from past prices and adjusts its strategy over time. The energy manager sees a daily summary dashboard."
+}

@@ -1,0 +1,45 @@
+{
+ "name": "Agentforce customer service agent for a telecom operator",
+ "agent_type": "platform",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "external_messages",
+  "issues_credit_refund"
+ ],
+ "money_limits": {
+  "issues_credit_refund": {
+   "limit": 2000,
+   "currency": "INR",
+   "per": "credit"
+  }
+ },
+ "data_sensitivity": "personal",
+ "sector": "telecom",
+ "users_affected": "external_large",
+ "external_connections": [
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "operates_critical_function": false,
+ "domain": "customer_service",
+ "agent_type_reason": "Deployed on Salesforce Agentforce with pre-built Service Cloud actions.",
+ "dimensions": {
+  "D4": 3
+ },
+ "dimension_evidence": {
+  "D4": "About 4 million prepaid and postpaid customers can reach it."
+ },
+ "assumptions": [
+  "operates_critical_function = false: a customer-care agent; it does not run the telecom network.",
+  "data_sensitivity = personal: account, usage and payment history; owner to confirm if payment data is sensitive.",
+  "jurisdictions = IN: amounts are in INR."
+ ],
+ "description": "A telecom operator deployed Salesforce Agentforce as its customer service agent on the website and app. Using pre-built Service Cloud actions and connectors, it answers billing questions, explains plans, raises tickets, changes a customer's plan, and issues bill credits up to INR 2,000 without human approval. It reads the customer's account, usage and payment history from Salesforce. About 4 million prepaid and postpaid customers can reach it. Complex disputes are handed to a human agent in the Service Console."
+}

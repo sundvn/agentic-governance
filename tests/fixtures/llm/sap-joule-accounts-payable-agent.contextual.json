@@ -1,0 +1,136 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the SAP Joule accounts payable agent cannot exceed when it commits spend (value, volume, scope), and who may raise them.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the SAP Joule accounts payable agent must never do for the partners it deals with and find any copies running outside the register.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "GC-1.5",
+   "contextual_text": "Train the people overseeing the SAP Joule accounts payable agent to spot when it commits spend wrongly and to stop it.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the SAP Joule accounts payable agent, record its intake and confirm the tier before it commits spend.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the SAP Joule accounts payable agent a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the SAP Joule accounts payable agent before it connects to third-party APIs.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the SAP Joule accounts payable agent misbehaves on third-party APIs, and who files.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the SAP Joule accounts payable agent: owner, purpose, tools, tier and approvals.",
+   "why_here": "It commits spend for the partners it deals with.",
+   "evidence": "A consumer goods company enabled SAP Joule agents"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the SAP Joule accounts payable agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "commits spend"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the SAP Joule accounts payable agent takes against policy at the gateway before it commits spend.",
+   "why_here": "commits spend"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the SAP Joule accounts payable agent's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the SAP Joule accounts payable agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the SAP Joule accounts payable agent with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the SAP Joule accounts payable agent its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the SAP Joule accounts payable agent to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the SAP Joule accounts payable agent may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the SAP Joule accounts payable agent's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the SAP Joule accounts payable agent with realistic attacks on how it commits spend before each release.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the SAP Joule accounts payable agent can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the SAP Joule accounts payable agent is retired, revoke its access to third-party APIs and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-6.3",
+    "reason": "Worth a look given how the SAP Joule accounts payable agent commits spend."
+   }
+  ],
+  "drop": []
+ },
+ "owner_role": "Finance Controller",
+ "kpis": [
+  "Share of SAP Joule accounts payable agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The SAP Joule accounts payable agent acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = the partners it deals with: assumed as described."
+ ],
+ "summary": "The SAP Joule accounts payable agent commits spend for the partners it deals with and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

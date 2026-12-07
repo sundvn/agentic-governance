@@ -1,0 +1,39 @@
+{
+ "name": "Procurement negotiation agents",
+ "agent_type": "engineered",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "external_messages",
+  "commits_spend"
+ ],
+ "money_limits": {
+  "commits_spend": {
+   "limit": 25000,
+   "currency": "USD",
+   "per": "PO"
+  }
+ },
+ "data_sensitivity": "confidential",
+ "sector": "manufacturing",
+ "users_affected": "external_small",
+ "external_connections": [
+  "third_party_apis",
+  "external_agents"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "domain": "procurement_finance",
+ "agent_type_reason": "Built with CrewAI as a system of procurement agents.",
+ "assumptions": [
+  "money_limits = commits spend up to USD 25k per PO: orders above that go to a category manager.",
+  "reversibility = partly_reversible: a raised PO can be cancelled, at a cost, before delivery.",
+  "jurisdictions = IN: the company's country is not stated; India is the default."
+ ],
+ "description": "A manufacturing company built a CrewAI system of procurement agents. A demand agent reads stock levels from SAP; a sourcing agent requests quotes from approved suppliers, some of which reply through their own sales agents over an agent-to-agent protocol; a negotiation agent haggles on price and delivery; and an ordering agent raises purchase orders in SAP up to USD 25,000 without approval. Orders above that go to a category manager. The agents keep memory of past negotiations and supplier behaviour across months."
+}

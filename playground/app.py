@@ -19,7 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agentic_governance import data as D  # noqa: E402
 from agentic_governance import policy  # noqa: E402
 from agentic_governance.intake import (ACTIONS, AGENT_TYPES, AUTONOMY, CONNECTIONS, DATA_SENSITIVITY,  # noqa: E402
-                                       INTERACTION, JURISDICTIONS, REVERSIBILITY, ROLES, SECTORS, USERS, Intake)
+                                       DOMAINS, INTERACTION, JURISDICTIONS, MONEY_ACTIONS, REVERSIBILITY, ROLES,
+                                       SECTORS, USERS, Intake, normalize_actions)
 from agentic_governance.llm import PROVIDERS, ProviderError, draft_intake, get_provider, write_narrative  # noqa: E402
 from agentic_governance.llm.providers import ProviderConfig  # noqa: E402
 from agentic_governance.redact import redact  # noqa: E402
@@ -100,6 +101,7 @@ if st.button("Draft intake from text", disabled=not text):
 
 st.subheader("2. Confirm or edit the intake")
 cur = {**Intake().to_dict(), **st.session_state.intake}
+cur["actions"] = normalize_actions(cur.get("actions") or [])
 r1, r2 = st.columns(2)
 with r1:
     agent_type = st.radio("Agent type", list(AGENT_TYPES), index=list(AGENT_TYPES).index(cur["agent_type"]), format_func=AGENT_TYPES.get)
@@ -120,6 +122,24 @@ with c3:
     conns = st.multiselect("External / DPI connections", list(CONNECTIONS), default=cur["external_connections"], format_func=CONNECTIONS.get)
     vendor = st.checkbox("Third-party model or agent platform", value=cur["vendor_model"])
     juris = st.multiselect("Jurisdictions", list(JURISDICTIONS), default=cur["jurisdictions"], format_func=JURISDICTIONS.get)
+k1, k2 = st.columns(2)
+with k1:
+    dom_opts = [""] + list(DOMAINS)
+    domain = st.selectbox("Business domain / function (empty = inferred from the text)", dom_opts,
+                          index=dom_opts.index(cur.get("domain") or ""), format_func=lambda k: DOMAINS.get(k, "(infer)"))
+    critical = st.checkbox("Operates a critical function (controls or materially affects an essential service)",
+                           value=bool(cur.get("operates_critical_function")),
+                           help="Not for a customer-care or back-office agent of a telco or utility.")
+with k2:
+    limits = dict(cur.get("money_limits") or {})
+    for act in [x for x in MONEY_ACTIONS if x in actions]:
+        lim = limits.get(act) or {}
+        v = st.number_input(f"Limit for {ACTIONS[act].split(':')[0].lower()} (0 = not stated)", min_value=0.0,
+                            value=float(lim.get("limit") or 0.0), key=f"lim_{act}")
+        cur_code = st.text_input(f"Currency ({act})", lim.get("currency", "INR"), key=f"cur_{act}")
+        per = st.text_input(f"Per ({act}, e.g. PO, day, claim)", lim.get("per", ""), key=f"per_{act}")
+        limits[act] = {"limit": v, "currency": cur_code.upper()[:3] or "USD", **({"per": per} if per else {})} if v else None
+    limits = {k: v for k, v in limits.items() if v and k in actions}
 description = st.text_input("One-line description", cur.get("description", "")[:300])
 inter = st.multiselect("Interaction setting (empty = derived)", list(INTERACTION), default=cur.get("interaction_setting") or [],
                        format_func=INTERACTION.get)
@@ -145,7 +165,10 @@ if st.button("Generate report", type="primary", disabled=not ack):
                         assumptions=[x.strip() for x in assump_txt.splitlines() if x.strip()],
                         source_text=cur.get("source_text", "") or text, interaction_setting=inter,
                         dimensions=cur.get("dimensions") or {}, dimension_rationale=cur.get("dimension_rationale") or {},
-                        dimension_evidence=cur.get("dimension_evidence") or {}, capabilities=cur.get("capabilities") or []).validate()
+                        dimension_evidence=cur.get("dimension_evidence") or {}, capabilities=cur.get("capabilities") or [],
+                        domain=domain, operates_critical_function=critical, money_limits=limits,
+                        ambient_signals=cur.get("ambient_signals") or [],
+                        agent_type_reason=cur.get("agent_type_reason") or "").validate()
         st.session_state.intake = intake.to_dict()
         result = assess(intake, guide_id=guide_pick if (use_guide and guide_pick != "(none)") else None)
         narrative = None

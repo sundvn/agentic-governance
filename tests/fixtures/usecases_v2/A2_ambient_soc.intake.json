@@ -1,0 +1,38 @@
+{
+ "name": "Always-on managed security agent for 150 clients",
+ "agent_type": "open",
+ "role": "both",
+ "autonomy": "fully_autonomous",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "production_change"
+ ],
+ "data_sensitivity": "confidential",
+ "sector": "technology",
+ "users_affected": "external_large",
+ "external_connections": [
+  "third_party_apis",
+  "external_agents"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "domain": "security_operations",
+ "ambient_signals": [
+  "always_on",
+  "self_initiated",
+  "standing_goals",
+  "open_channels"
+ ],
+ "agent_type_reason": "Always on around the clock, acts on its own when it judges an attack is under way, and coordinates with clients' tools and other vendors' agents.",
+ "assumptions": [
+  "role = both: the provider runs its own agent as a service inside 150 client environments.",
+  "reversibility = partly_reversible: isolation and blocks can be undone; revoked keys and outages cannot.",
+  "data_sensitivity = confidential: security logs and admin credentials; personal data in logs is likely.",
+  "jurisdictions = IN: the provider's country is not stated; add the clients' jurisdictions."
+ ],
+ "description": "A managed security provider runs an always-on security agent for 150 client companies. It watches EDR, firewall and cloud logs around the clock, investigates alerts, and on its own isolates endpoints, disables user accounts, blocks IP ranges and revokes cloud keys when it judges an attack is under way. Analysts review its actions the next morning. It holds long-lived admin credentials in each client environment and coordinates with clients' own security tools and other vendors' agents."
+}

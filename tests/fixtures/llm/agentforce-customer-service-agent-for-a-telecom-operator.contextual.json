@@ -1,0 +1,137 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the agentforce customer service agent for a telecom operator cannot exceed when it issues credits (value, volume, scope), and who may raise them.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the agentforce customer service agent for a telecom operator must never do for customers and members of the public and find any copies running outside the register.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the agentforce customer service agent for a telecom operator, record its intake and confirm the tier before it issues credits.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the agentforce customer service agent for a telecom operator a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the agentforce customer service agent for a telecom operator before it connects to third-party APIs.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the agentforce customer service agent for a telecom operator misbehaves on third-party APIs, and who files.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the agentforce customer service agent for a telecom operator: owner, purpose, tools, tier and approvals.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "GC-9.1",
+   "contextual_text": "Tell customers and members of the public when the agentforce customer service agent for a telecom operator is involved and on whose behalf it acts.",
+   "why_here": "It issues credits for customers and members of the public.",
+   "evidence": "A telecom operator deployed Salesforce Agentforce as its"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the agentforce customer service agent for a telecom operator's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "issues credits or refunds"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the agentforce customer service agent for a telecom operator takes against policy at the gateway before it issues credits.",
+   "why_here": "issues credits or refunds"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the agentforce customer service agent for a telecom operator's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the agentforce customer service agent for a telecom operator's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the agentforce customer service agent for a telecom operator with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the agentforce customer service agent for a telecom operator its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the agentforce customer service agent for a telecom operator to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the agentforce customer service agent for a telecom operator may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the agentforce customer service agent for a telecom operator's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the agentforce customer service agent for a telecom operator with realistic attacks on how it issues credits before each release.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the agentforce customer service agent for a telecom operator can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the agentforce customer service agent for a telecom operator is retired, revoke its access to third-party APIs and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": [
+   {
+    "id": "GC-2.1",
+    "reason": "Ownership seems covered elsewhere."
+   }
+  ]
+ },
+ "owner_role": "Head of Customer Care",
+ "kpis": [
+  "Share of agentforce customer service agent for a telecom operator actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA",
+  "An extra KPI beyond the cap"
+ ],
+ "red_flags": [
+  "The agentforce customer service agent for a telecom operator acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = customers and members of the public: assumed as described."
+ ],
+ "summary": "The agentforce customer service agent for a telecom operator issues credits for customers and members of the public and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

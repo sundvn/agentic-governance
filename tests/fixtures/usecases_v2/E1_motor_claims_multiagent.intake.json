@@ -1,0 +1,44 @@
+{
+ "name": "Multi-agent motor claims system",
+ "agent_type": "engineered",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "external_messages",
+  "decisions_about_people",
+  "moves_money"
+ ],
+ "money_limits": {
+  "moves_money": {
+   "limit": 50000,
+   "currency": "INR",
+   "per": "claim"
+  }
+ },
+ "data_sensitivity": "sensitive_personal",
+ "sector": "insurance",
+ "users_affected": "external_large",
+ "external_connections": [
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "domain": "insurance_claims",
+ "agent_type_reason": "Built with LangGraph as a multi-agent system.",
+ "dimensions": {
+  "D4": 2
+ },
+ "dimension_evidence": {
+  "D4": "It handles about 30,000 claims a month."
+ },
+ "assumptions": [
+  "reversibility = partly_reversible: only approvals are automated; denials and flagged claims go to a surveyor.",
+  "data_sensitivity = sensitive_personal: bank accounts, claim history and photos of policyholders.",
+  "vendor_model = true: a third-party model is assumed; the text does not name one."
+ ],
+ "description": "A general insurer in India built a multi-agent system with LangGraph to handle motor insurance claims. An intake agent reads claim forms, photos and garage estimates sent on WhatsApp; a damage-assessment agent estimates repair cost from photos; a fraud agent checks claim history and the IIB database; and a settlement agent approves and pays claims up to INR 50,000 directly to the policyholder's bank account through the payments API. Claims above INR 50,000, or flagged as possible fraud, go to a human surveyor. It handles about 30,000 claims a month."
+}

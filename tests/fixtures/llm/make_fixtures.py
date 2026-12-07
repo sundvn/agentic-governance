@@ -1,4 +1,4 @@
-"""Write the synthetic recorded LLM responses used by FixtureProvider (one per fixture: 10 guides + 6 cases).
+"""Write the synthetic recorded LLM responses used by FixtureProvider (one per fixture: 10 guides + 6 cases + 13 v2 cases).
 
 These are NOT live LLM output: they are built from each intake with templates so the golden tests and
 scripts/eval_cases.py can run offline. A few fixtures carry deliberate faults (unknown ids, unselected ids,
@@ -18,11 +18,11 @@ from agentic_governance import data as D  # noqa: E402
 from agentic_governance.evaluation import assess_fixture, fixtures  # noqa: E402
 from agentic_governance.llm.fixture_provider import slug  # noqa: E402
 
-ACT = {"payments": "moves money", "decisions_about_people": "shapes decisions about people",
+ACT = {"moves_money": "moves money", "commits_spend": "commits spend", "issues_credit_refund": "issues credits", "decisions_about_people": "shapes decisions about people",
        "public_service_delivery": "delivers public services", "production_change": "changes production systems",
        "code_execution": "runs code and commands", "external_messages": "messages people outside the organisation",
        "write_internal": "updates internal records", "read_only": "reads and summarises information"}
-ORDER = ["payments", "decisions_about_people", "public_service_delivery", "production_change", "code_execution",
+ORDER = ["moves_money", "commits_spend", "issues_credit_refund", "decisions_about_people", "public_service_delivery", "production_change", "code_execution",
          "external_messages", "write_internal", "read_only"]
 WHO = {"internal_small": "the small internal team using it", "internal_large": "staff across the organisation",
        "external_small": "the partners it deals with", "external_large": "customers and members of the public",
@@ -138,14 +138,16 @@ def response(n: int, a) -> dict:
         proposals["add"].append({"id": "GC-99.1", "reason": "Invented."})
     owner = {"bfsi": "Head of Credit Risk", "hr": "Head of Talent Acquisition", "insurance": "Head of Claims",
              "public_sector": "Programme head (named official)", "technology": "Engineering manager for the service",
-             "health": "Clinical safety officer"}.get(a.intake["sector"], "Business owner of the process")
+             "health": "Clinical safety officer", "telecom": "Head of Customer Care",
+             "manufacturing": "Head of Procurement", "energy_utilities": "Head of Energy Operations",
+             "pharma_life_sciences": "Qualified Person for Pharmacovigilance", "retail": "Finance Controller"}.get(a.intake["sector"], "Business owner of the process")
     kpis = [f"Share of {f['uc']} actions approved without rework", "Out-of-scope actions caught per 1,000 runs",
             "Median time to stop the agent in a drill", "Complaints or contests resolved within SLA"]
     if n % 5 == 0:
         kpis.append("An extra KPI beyond the cap")
     return {"controls": controls, "proposals": proposals, "owner_role": owner, "kpis": kpis,
             "red_flags": [f"The {f['uc']} acts on {f['sys']} without a trace id", "Overrides rise week on week"],
-            "assumptions": [f"Assumed {f['who']} are affected as described."],
+            "assumptions": [f"users_affected = {f['who']}: assumed as described."],
             "summary": (f"The {f['uc']} {f['act']} for {f['who']} and is assessed at Tier {a.tier}. "
                         f"The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails "
                         f"around {f['sys']}. The owner should confirm the assumptions, run the control tests before go-live and "
@@ -167,22 +169,58 @@ def golden_entry(a) -> dict:
             "owner_role": a.contextual.get("owner_role", "")}
 
 
-def golden() -> dict:
+SHORT = {"red_flags": "Agent actions without a trace id", "kpis": "Share of actions approved without rework"}
+
+
+def shortenings(resp: dict) -> dict:
+    """Synthetic re-prompt answers (original text -> shortened text) for the over-budget list fields. The deliberate
+    over-length contextual_text fault is left unanswered so the sentence-boundary cut is exercised too."""
+    from agentic_governance.llm.contextualise import over_budget
+    out = {}
+    for key, (text, _b) in over_budget(resp).items():
+        k = key.split(".")[0]
+        if k in SHORT:
+            out[text] = SHORT[k]
+    return out
+
+
+def guide_reply(a, n: int) -> dict:
+    """Synthetic guide pick: the rules' top candidate when close, else 'none'. One deliberate fault (a non-candidate)."""
+    g = a.closest_guide or {}
+    if n == 5:
+        return {"choice": "research-assistant", "reason": "Deliberate fault: not a candidate, must be ignored."}
+    c = (g.get("candidates") or [None])[0]
+    if c and g.get("close"):
+        return {"choice": c["id"], "reason": f"Same business function as {c['name']}."}
+    return {"choice": "none", "reason": "No candidate covers this business function closely."}
+
+
+def golden(items=None) -> dict:
     from agentic_governance.evaluation import CASES_DIR
     from agentic_governance.llm.contextualise import contextualise
     from agentic_governance.llm.fixture_provider import FixtureProvider
     fp = FixtureProvider(HERE, CASES_DIR)
-    return {f["slug"]: golden_entry(contextualise(assess_fixture(f), fp)) for f in fixtures()}
+    return {f["slug"]: golden_entry(contextualise(assess_fixture(f), fp)) for f in (items or fixtures())}
 
 
 def main() -> int:
-    for n, f in enumerate(fixtures()):
+    from agentic_governance.evaluation import v2_fixtures
+    short = {}
+    for n, f in enumerate(fixtures() + v2_fixtures()):
         a = assess_fixture(f)
         s = slug(a.intake["name"])
-        (HERE / f"{s}.contextual.json").write_text(json.dumps(response(n, a), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        resp = response(n, a)
+        short.update(shortenings(resp))
+        (HERE / f"{s}.contextual.json").write_text(json.dumps(resp, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         (HERE / f"{s}.judge.json").write_text(json.dumps(judge(a), indent=1) + "\n", encoding="utf-8")
+        if f["kind"] == "v2":
+            (HERE / f"{s}.guide.json").write_text(json.dumps(guide_reply(a, n - len(fixtures())), indent=1) + "\n",
+                                                  encoding="utf-8")
+    (HERE / "shorten.json").write_text(json.dumps(short, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     (HERE / "golden.json").write_text(json.dumps(golden(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print("wrote", len(fixtures()), "fixtures and golden.json to", HERE)
+    (HERE / "golden_v2.json").write_text(json.dumps(golden(v2_fixtures()), ensure_ascii=False, indent=1) + "\n",
+                                         encoding="utf-8")
+    print("wrote", len(fixtures()) + len(v2_fixtures()), "fixtures, shorten.json, golden.json and golden_v2.json to", HERE)
     return 0
 
 

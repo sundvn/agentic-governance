@@ -1,0 +1,29 @@
+{
+ "name": "ServiceNow IT service management agent for a bank",
+ "agent_type": "platform",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "production_change"
+ ],
+ "data_sensitivity": "personal",
+ "sector": "bfsi",
+ "users_affected": "internal_large",
+ "external_connections": [
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "domain": "it_operations",
+ "agent_type_reason": "ServiceNow AI Agents on the IT service management platform.",
+ "assumptions": [
+  "production_change = yes: it grants and removes application access in Entra ID, a production system.",
+  "jurisdictions = IN: the bank's country is not stated; India is the default."
+ ],
+ "description": "A bank's IT team uses ServiceNow AI Agents in its IT service management platform. Employees chat with the agent in Microsoft Teams; it resolves incidents, resets passwords, unlocks accounts, and grants or removes application access by calling Microsoft Entra ID through a pre-built integration spoke, following catalogue rules. Access to core banking and payment systems needs a manager's approval in ServiceNow. It also closes duplicate incidents and updates the CMDB. About 25,000 employees use it."
+}

@@ -104,7 +104,7 @@
   "Overrides rise week on week"
  ],
  "assumptions": [
-  "Assumed the partners it deals with are affected as described."
+  "users_affected = the partners it deals with: assumed as described."
  ],
  "summary": "The procurement / accounts-payable agent moves money for the partners it deals with and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs and other organisations' agents. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
 }

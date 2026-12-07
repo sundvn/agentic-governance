@@ -1,7 +1,8 @@
 """FixtureProvider: a recorded-response provider for tests and the eval script (no network, deterministic).
 
 Responses live in a directory as <slug>.<kind>.json, where slug is the use-case name slugified and kind is
-'contextual' (contextualise call) or 'judge' (eval rubric). Extraction calls are answered from an optional
+'contextual' (contextualise call), 'guide' (optional guide pick) or 'judge' (eval rubric); 'shorten'
+re-prompts are answered from shorten.json (original text -> shortened text). Extraction calls are answered from an optional
 cases directory: the <case>.intake.json next to the <case>.txt whose text was sent.
 The bundled fixtures (tests/fixtures/llm) are synthetic recordings written for the tests, not live LLM output."""
 from __future__ import annotations
@@ -29,12 +30,18 @@ class FixtureProvider(Provider):
         return True
 
     def _kind(self, system: str) -> str:
+        from .contextualise import SHORTEN_SYSTEM
         from .contextualise import SYSTEM as CTX
         from .extract import SYSTEM as EXT
+        from .guide_pick import SYSTEM as GUIDE
         if system == CTX:
             return "contextual"
         if system == EXT:
             return "extract"
+        if system == SHORTEN_SYSTEM:
+            return "shorten"
+        if system == GUIDE:
+            return "guide"
         return "judge"
 
     def _chat(self, system: str, user: str) -> str:
@@ -49,6 +56,13 @@ class FixtureProvider(Provider):
                     d.pop("source_text", None)
                     return json.dumps(d)
             raise ProviderError("FixtureProvider: no recorded extraction for this text")
+        if kind == "shorten":
+            # Recorded shortenings, keyed by field key, in shorten.json (optional). Unknown keys get no answer, so
+            # the deterministic sentence-boundary cut is used.
+            f = self.dir / "shorten.json"
+            rec = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+            req = json.loads(user)
+            return json.dumps({"fields": {x["key"]: rec[x["text"]] for x in req.get("fields", []) if x["text"] in rec}})
         try:
             name = json.loads(user).get("use_case", "")
         except (json.JSONDecodeError, AttributeError):

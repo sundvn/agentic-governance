@@ -122,6 +122,12 @@ def cmd_assess(a) -> int:
         print(f"Intake error: {e}", file=sys.stderr)
         return 2
     result = _contextualise(a, prov, result, terms)
+    if a.guide_pick and not a.use_case:
+        if prov.available:
+            from .llm.guide_pick import pick_guide
+            result = pick_guide(result, prov)
+        else:
+            print("--guide-pick needs an LLM provider; the rules' guide choice is used.", file=sys.stderr)
     narrative = None
     if a.narrative and prov.available and not result.contextual.get("summary"):
         try:
@@ -183,6 +189,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="LLM-written contextual text for the selected controls (default: on when a provider is available)")
     s.add_argument("--no-contextualise", dest="contextualise", action="store_false", help="canonical control text only")
     s.add_argument("--cache", help="opt-in local cache directory for LLM contextual text (or $AG_LLM_CACHE); off by default")
+    s.add_argument("--guide-pick", action="store_true",
+                   help="let the LLM choose the reference guide among the rules' top 3 same-domain candidates or 'none' "
+                        "(recorded in the audit record; the tier and controls do not change)")
     s.add_argument("--per-capability", action="store_true",
                    help="tier each entry of intake.capabilities and use the highest (or $AG_PER_CAPABILITY=1)")
     s.add_argument("--yes", "-y", action="store_true", help="accept the drafted intake without prompting")

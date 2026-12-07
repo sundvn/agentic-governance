@@ -1,0 +1,126 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the multi-agent motor claims system cannot exceed when it moves money (value, volume, scope), and who may raise them.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the multi-agent motor claims system, record its intake and confirm the tier before it moves money.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the multi-agent motor claims system a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the multi-agent motor claims system before it connects to third-party APIs.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "GC-4.1",
+   "contextual_text": "Register every material change to the multi-agent motor claims system and re-approve before it moves money again.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the multi-agent motor claims system misbehaves on third-party APIs, and who files.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "GC-6.1",
+   "contextual_text": "Include the multi-agent motor claims system in internal audit's plan at a depth set by its tier.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the multi-agent motor claims system: owner, purpose, tools, tier and approvals.",
+   "why_here": "It moves money for customers and members of the public.",
+   "evidence": "A general insurer in India built a multi-agent"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the multi-agent motor claims system's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the multi-agent motor claims system takes against policy at the gateway before it moves money.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the multi-agent motor claims system's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the multi-agent motor claims system's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the multi-agent motor claims system's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the multi-agent motor claims system with realistic attacks on how it moves money before each release.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the multi-agent motor claims system with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the multi-agent motor claims system its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the multi-agent motor claims system may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the multi-agent motor claims system can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": [
+   {
+    "id": "GC-8.1",
+    "reason": "May duplicate an existing process."
+   }
+  ]
+ },
+ "owner_role": "Head of Claims",
+ "kpis": [
+  "Share of multi-agent motor claims system actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The multi-agent motor claims system acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = customers and members of the public: assumed as described."
+ ],
+ "summary": "The multi-agent motor claims system moves money for customers and members of the public and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

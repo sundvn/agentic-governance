@@ -11,7 +11,7 @@
   "read_only",
   "write_internal",
   "external_messages",
-  "payments"
+  "moves_money"
  ],
  "data_sensitivity": "confidential",
  "sector": "general",
@@ -21,5 +21,12 @@
   "third_party_apis"
  ],
  "reversibility": "irreversible",
- "description": "Always-on personal executive agent based on OpenClaw. An open-source autonomous ambient agent runs for our senior leadership team, reads their email and calendars, browses the web, replies to external emails on their behalf, books travel and makes payments with a corporate card up to 50,000 rupees on its own. It can install new skills from a community marketplace. Used internally by 15 executives; handles confidential board and deal information."
+ "description": "Always-on personal executive agent based on OpenClaw. An open-source autonomous ambient agent runs for our senior leadership team, reads their email and calendars, browses the web, replies to external emails on their behalf, books travel and makes payments with a corporate card up to 50,000 rupees on its own. It can install new skills from a community marketplace. Used internally by 15 executives; handles confidential board and deal information.",
+ "money_limits": {
+  "moves_money": {
+   "limit": 50000,
+   "currency": "INR",
+   "per": "payment"
+  }
+ }
 }

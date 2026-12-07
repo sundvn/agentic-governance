@@ -55,8 +55,11 @@ def test_site_routes_cover_badges():
     r = D.site_routes()
     for kind, route in r["badges"].items():
         assert route in r["routes"], kind
-    assert D.badge_link("GC-2.1").endswith("#/governance-controls")
-    assert D.badge_link("CF-9.2").endswith("#/technical-controls")
+    assert D.badge_link("GC-2.1").endswith("#/governance-controls-visual")      # 8.3: visual-framework routes
+    assert D.badge_link("CF-9.2").endswith("#/control-families-visual")
+    assert D.badge_link("S4").endswith("#/scales-pillars")
+    assert D.badge_link("Tp").endswith("#/wheel") and D.badge_link("x", kind="TRUSTABLE").endswith("#/wheel")
+    assert D.site_link("agent-types").endswith("#/overview")
     assert D.badge_link("F13").endswith("#/taxonomy")
     assert D.badge_link("D3").endswith("#/dimensions")
     assert D.badge_link("IN") == ""
@@ -116,8 +119,11 @@ def test_levers_are_deterministic_and_move_the_tier():
     assert down and down[0]["dimension"] == "D7" and down[0]["new_tier"] == 2
     assert all(l["new_tier"] != a.tier for l in a.levers)
     assert assess(case(3)).levers == a.levers
-    b = assess(case(6))   # the open-agent floor rests on D1: lowering autonomy lifts it, D3 override keeps T3
-    assert any(l["dimension"] == "D1" and l["new_tier"] == 3 for l in b.levers)
+    b = assess(case(6))   # R2-3: the open-agent floor here rests on moving money, not on autonomy, so lowering D1
+    assert not any(l["dimension"] == "D1" and l["direction"] == "down" for l in b.levers)   # does not lift it
+    c = assess({**case(6).to_dict(), "actions": ["read_only", "write_internal", "external_messages"],
+                "autonomy": "fully_autonomous", "money_limits": {}})
+    assert any(l["dimension"] == "D1" and l["new_tier"] == 3 for l in c.levers)   # discretion-only floor rests on D1
 
 
 def test_interaction_setting_derivation_and_scene():
@@ -227,8 +233,9 @@ def test_validator_budgets_and_sentence_truncation():
     assert len(c["contextual_text"]) <= BUDGET["contextual_text"] and c["contextual_text"].endswith(".")
     assert len(c["why_here"]) <= BUDGET["why_here"]
     assert len(clean["kpis"]) == 4 and len(clean["red_flags"]) == 5
-    assert any("truncated" in x for x in acts)
-    assert truncate("One two three four five six", 12).endswith("…")
+    assert any("shortened at a sentence boundary" in x for x in acts)
+    t = truncate("One two three four five six", 12)
+    assert "…" not in t and t.endswith(".") and "One two three four five six".startswith(t[:-1])   # R2-5
 
 
 def test_validator_guard_removes_wrong_tier_and_unselected_ids():
@@ -282,7 +289,7 @@ def test_contextual_rendering_and_labels():
     rec = js["audit_record"]
     for k in ("provider", "model", "prompt_version", "data_sha256", "validated", "validator_actions", "timestamp"):
         assert k in rec
-    assert rec["provider"] == "fixture" and rec["prompt_version"] == "contextualise-1"
+    assert rec["provider"] == "fixture" and rec["prompt_version"] == "contextualise-2" and "reprompt" in rec
     assert js["assessment"]["steps"][0]["statement"]
 
 
@@ -313,10 +320,10 @@ def test_deep_links_html_and_pdf():
     from agentic_governance.pdf import to_pdf
     a = assess(case(1))
     html = to_html(a)
-    for route in ("governance-controls", "technical-controls", "taxonomy"):
+    for route in ("governance-controls-visual", "control-families-visual", "taxonomy", "wheel"):
         assert f"https://governing-agentic-ai.ai.studio/#/{route}" in html
     pdf = to_pdf(a)
-    assert b"governing-agentic-ai.ai.studio/#/technical-controls" in pdf and b"/URI" in pdf
+    assert b"governing-agentic-ai.ai.studio/#/control-families-visual" in pdf and b"/URI" in pdf
 
 
 def _max_length_assessment():

@@ -10,11 +10,12 @@ Thresholds come from data/tier_formula.json (synced from the TSX). Everything he
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 from . import context as C
 from . import data as D
-from .intake import DIMENSION_CODES, Intake
+from .intake import DIMENSION_CODES, MONEY_ACTIONS, Intake
 
 ACTING = {"act_within_limits", "fully_autonomous"}
 PEOPLE = {"decisions_about_people", "public_service_delivery"}
@@ -22,31 +23,103 @@ PEOPLE = {"decisions_about_people", "public_service_delivery"}
 T4_TRIAD = ("D2", "D3", "D10")
 
 _TOOLS = {"read_only": 0, "write_internal": 1, "external_messages": 1, "code_execution": 2, "production_change": 3,
-          "payments": 3, "decisions_about_people": 1, "public_service_delivery": 2}
+          "commits_spend": 2, "issues_credit_refund": 1, "moves_money": 3, "decisions_about_people": 1,
+          "public_service_delivery": 2}
 _IMPACT = {"read_only": 0, "write_internal": 1, "external_messages": 1, "code_execution": 1, "production_change": 2,
-           "payments": 2, "decisions_about_people": 2, "public_service_delivery": 2}
+           "commits_spend": 2, "issues_credit_refund": 1, "moves_money": 2, "decisions_about_people": 2,
+           "public_service_delivery": 2}
 _SCALE = {"internal_small": 0, "internal_large": 1, "external_small": 1, "external_large": 2, "citizens_at_scale": 3}
 _EXPOSURE = {"internal_small": 0, "internal_large": 0, "external_small": 1, "external_large": 2, "citizens_at_scale": 3}
 _DATA = {"public": 0, "internal": 1, "confidential": 2, "personal": 2, "sensitive_personal": 3}
-_SECTOR = {"general": 0, "technology": 0, "hr": 2, "bfsi": 3, "insurance": 3, "health": 3, "public_sector": 3,
-           "critical_infrastructure": 3}
+# D9 sector weights. R2-2 additions (telecom .. education) are owner checks.
+_SECTOR = {"general": 0, "technology": 0, "manufacturing": 1, "retail": 1, "hr": 2, "education": 2, "bfsi": 3,
+           "insurance": 3, "health": 3, "public_sector": 3, "telecom": 3, "energy_utilities": 3,
+           "pharma_life_sciences": 3, "critical_infrastructure": 3}
+
+# R2-3 money bands (owner check; configurable with AG_MONEY_BANDS="1000,25000" in USD). Band 0 below the first
+# bound, band 1 below the second, band 2 at or above it. A money action with no stated limit is treated as band 1.
+MONEY_BANDS_USD = (1000.0, 25000.0)
+# Approximate conversion to USD for banding only (owner check; not a rate service).
+FX_TO_USD = {"USD": 1.0, "INR": 1 / 85, "EUR": 1.1, "GBP": 1.3, "SGD": 0.75, "HKD": 0.13, "AED": 0.27, "JPY": 0.0067}
+
+
+def money_bands() -> tuple:
+    env = os.environ.get("AG_MONEY_BANDS", "").strip()
+    if env:
+        try:
+            lo, hi = (float(x) for x in env.split(","))
+            if 0 < lo < hi:
+                return (lo, hi)
+        except ValueError:
+            pass
+    return MONEY_BANDS_USD
+
+
+def to_usd(limit: float, currency: str) -> float | None:
+    r = FX_TO_USD.get((currency or "USD").upper())
+    return None if r is None else float(limit) * r
+
+
+def money_band(i: Intake) -> int | None:
+    """Highest band across the money actions (None when the agent has no money action)."""
+    acts = [x for x in i.actions if x in MONEY_ACTIONS]
+    if not acts:
+        return None
+    lo, hi = money_bands()
+    best = 0
+    for x in acts:
+        lim = (i.money_limits or {}).get(x)
+        usd = to_usd(lim["limit"], lim.get("currency", "USD")) if lim else None
+        b = 1 if usd is None else (0 if usd < lo else 1 if usd < hi else 2)
+        best = max(best, b)
+    return best
+
+
+def _fmt_amount(n: float) -> str:
+    n = float(n)
+    if n >= 1000 and n % 1000 == 0:
+        return f"{int(n // 1000)}k"
+    return f"{n:,.0f}" if n == int(n) else f"{n:,.2f}"
+
+
+MONEY_VERB = {"commits_spend": "commits spend", "issues_credit_refund": "issues credits or refunds",
+              "moves_money": "moves money"}
+
+
+def money_summary(i: Intake) -> list[str]:
+    """e.g. ['commits spend up to USD 25k per PO']; 'no limit stated' when none was given."""
+    out = []
+    for x in MONEY_ACTIONS:
+        if x not in i.actions:
+            continue
+        lim = (i.money_limits or {}).get(x)
+        if lim:
+            per = f" per {lim['per']}" if lim.get("per") else ""
+            out.append(f"{MONEY_VERB[x]} up to {lim.get('currency', 'USD')} {_fmt_amount(lim['limit'])}{per}")
+        else:
+            out.append(f"{MONEY_VERB[x]} (no limit stated)")
+    return out
 _AUTONOMY = {"suggest": 0, "approve_each": 1, "act_within_limits": 2, "fully_autonomous": 3}
 
 # How the derived score is reached, per dimension (rendered in SCORING.md and the scoring note).
 DERIVATION = {
     "D1": "suggests 0, approve each 1, within limits 2, broad discretion 3",
-    "D2": "highest action impact (read 0; write, message, code 1; production, money, people, public services 2), +1 when "
-          "irreversible decisions about people are taken without per-action approval, citizens at scale are affected, "
-          "or it acts in critical infrastructure",
-    "D3": "reversible 0, partly 1, irreversible 2 (3 without per-action approval)",
+    "D2": "highest action impact (read 0; write, message, code, credits/refunds 1; production, spend, moving money, people, "
+          "public services 2), +1 when irreversible decisions about people are taken without per-action approval, citizens "
+          "at scale are affected, or it operates a critical function without per-action approval",
+    "D3": "reversible 0, partly 1, irreversible 2 (3 without per-action approval); 3 when it commits spend in negotiation "
+          "with other agents without per-action approval",
     "D4": "small team 0, many internal or few external 1, public / customers 2, citizens 3",
-    "D5": "internal 0, few external 1, public / customers 2, citizens 3",
+    "D5": "internal 0, few external 1, public / customers 2, citizens 3; money actions at least the money band "
+          "(under USD 1k 0, under 25k 1, 25k or more 2; no limit stated 1)",
     "D6": "public 0, internal 1, confidential or personal 2, sensitive personal 3",
-    "D7": "highest tool (read 0; write, message, decisions 1; code, public services 2; production, payments 3)",
+    "D7": "highest tool (read 0; write, message, decisions, credits/refunds 1; code, public services, spend 2; production, "
+          "moving money 3)",
     "D8": "production 1, +1 for web, APIs, external agents or DPI, +1 for external agents or DPI without per-action approval",
-    "D9": "general, technology 0; HR 2; BFSI, insurance, health, public sector, critical infrastructure 3",
+    "D9": "general, technology 0; manufacturing, retail 1; HR, education 2; BFSI, insurance, health, public sector, telecom, "
+          "energy and utilities, pharma and life sciences, other critical infrastructure 3",
     "D10": "as D2's action level, +1 for irreversible decisions about people without per-action approval or decisions "
-           "about citizens at scale",
+           "about citizens at scale; money actions at least the money band + 1",
 }
 
 # Lever hints: what lowering a dimension by one level means in practice.
@@ -71,17 +144,24 @@ def derive_dimensions(i: Intake) -> dict:
     people = bool(a & PEOPLE)
     severe_people = people and ((i.reversibility == "irreversible" and acting) or i.users_affected == "citizens_at_scale")
     base = max(_IMPACT[x] for x in a)
+    band = money_band(i)
+    d3 = {"reversible": 0, "partly_reversible": 1, "irreversible": 3 if acting else 2}[i.reversibility]
+    if "commits_spend" in a and "external_agents" in c and acting:
+        d3 = 3   # agent-to-agent negotiation that commits spend counts toward the D3 override
+    d5, d10 = _EXPOSURE[i.users_affected], min(3, base + (1 if severe_people else 0))
+    if band is not None:
+        d5, d10 = max(d5, band), max(d10, min(3, band + 1))
     return {
         "D1": _AUTONOMY[i.autonomy],
-        "D2": min(3, base + (1 if severe_people or (i.sector == "critical_infrastructure" and acting) else 0)),
-        "D3": {"reversible": 0, "partly_reversible": 1, "irreversible": 3 if acting else 2}[i.reversibility],
+        "D2": min(3, base + (1 if severe_people or (i.operates_critical_function and acting) else 0)),
+        "D3": d3,
         "D4": _SCALE[i.users_affected],
-        "D5": _EXPOSURE[i.users_affected],
+        "D5": d5,
         "D6": _DATA[i.data_sensitivity],
         "D7": max(_TOOLS[x] for x in a),
         "D8": min(3, 1 + (1 if c else 0) + (1 if (c & {"dpi", "external_agents"}) and acting else 0)),
         "D9": _SECTOR[i.sector],
-        "D10": min(3, base + (1 if severe_people else 0)),
+        "D10": d10,
     }
 
 
@@ -127,15 +207,16 @@ def floors(i: Intake) -> list[Floor]:
         out.append(Floor(3, "it connects to digital public infrastructure", "D8", 2))
     if i.reversibility == "irreversible" and acting:
         out.append(Floor(3, "it can take irreversible actions without per-action approval", "D3", 3))
-    if i.sector == "critical_infrastructure" and acting:
-        out.append(Floor(4, "it acts autonomously in critical infrastructure", "D1", 2))
-    if "payments" in a and i.autonomy == "fully_autonomous":
-        out.append(Floor(4, "it moves money with broad discretion", "D1", 3))
+    if i.operates_critical_function and acting:
+        out.append(Floor(4, "it operates a critical function (an essential service) without per-action approval", "D1", 2))
+    if a & {"moves_money", "commits_spend"} and i.autonomy == "fully_autonomous":
+        out.append(Floor(4, "it moves money or commits spend with broad discretion", "D1", 3))
     if "dpi" in c and i.users_affected == "citizens_at_scale" and acting:
         out.append(Floor(4, "it acts for citizens at scale through DPI without per-action approval", "D5", 3))
     for t, why in C.type_floor(i.agent_type, i.autonomy, a, i.role, i.users_affected):
-        dim = "D1" if any(w in why for w in ("discretion", "autonomous", "own")) else None
-        out.append(Floor(t, why, dim, 2 if dim else 0))
+        dim = "D1" if any(w in why for w in ("discretion", "autonomous", "own")) and "money" not in why and "spend" not in why \
+            and "production" not in why else None
+        out.append(Floor(t, why, dim, (3 if "broad discretion" in why else 2) if dim else 0))
     return out
 
 
@@ -159,9 +240,14 @@ def evaluate(scores: dict, fl: list[Floor]) -> tuple[int, list[dict], list[str]]
                       "rule": f"minimum Tier {x.tier}: {x.why}"})
     tier = max(r["tier"] for r in rules)
     binding = [{k: r[k] for k in ("dimension", "score", "rule")} for r in rules if r["tier"] == tier]
-    # the sum binds only when nothing more specific does
-    if len(binding) > 1:
-        binding = [b for b in binding if b["dimension"] != "sum"]
+    # The more specific rules come first. When the sum reaches the same tier on its own it is listed last, naming the
+    # highest-scoring dimensions, so the report shows what else holds the tier there (e.g. scale and sector).
+    if len(binding) > 1 and any(b["dimension"] == "sum" for b in binding):
+        top = sorted(scores.items(), key=lambda kv: (-kv[1], int(kv[0][1:])))[:2]
+        binding = [b for b in binding if b["dimension"] != "sum"] + [{
+            "dimension": "sum", "score": total,
+            "rule": f"the sum of D1-D10 = {total}/{f['max']} also gives Tier {st} (highest: " +
+                    ", ".join(f"{k} {names[k]} {v}" for k, v in top) + ")"}]
     reasons = [f"Score {total}/{f['max']} across D1-D10 gives Tier {st}."]
     for r in rules[1:]:
         if r["tier"] > st:

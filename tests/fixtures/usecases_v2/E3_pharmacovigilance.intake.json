@@ -1,0 +1,32 @@
+{
+ "name": "Multi-agent pharmacovigilance pipeline",
+ "agent_type": "engineered",
+ "role": "deployer",
+ "autonomy": "act_within_limits",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "external_messages"
+ ],
+ "data_sensitivity": "sensitive_personal",
+ "sector": "pharma_life_sciences",
+ "users_affected": "external_small",
+ "external_connections": [
+  "internet",
+  "third_party_apis"
+ ],
+ "reversibility": "partly_reversible",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN",
+  "EU"
+ ],
+ "domain": "drug_safety",
+ "agent_type_reason": "A multi-agent pipeline built by the company.",
+ "assumptions": [
+  "autonomy = act_within_limits: non-serious cases are submitted in batches after a sample check only.",
+  "external_messages = yes: case safety reports are submitted to CDSCO and the EMA.",
+  "reversibility = partly_reversible: a submitted report can be followed up, but a late report stays late."
+ ],
+ "description": "A pharmaceutical company built a multi-agent pipeline for drug safety. One agent reads incoming adverse event reports from call centres, emails and medical literature; a second codes them to MedDRA terms and assesses seriousness; a third checks for duplicates; a fourth drafts individual case safety reports for submission to CDSCO and the EMA. A qualified safety physician reviews and signs every serious case before submission; non-serious cases are submitted in batches after a sample check. Missed or late reports can breach regulatory timelines of 15 days."
+}

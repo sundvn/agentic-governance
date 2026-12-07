@@ -99,7 +99,7 @@
   "Overrides rise week on week"
  ],
  "assumptions": [
-  "Assumed staff across the organisation are affected as described."
+  "users_affected = staff across the organisation: assumed as described."
  ],
  "summary": "The coding agent runs code and commands for staff across the organisation and is assessed at Tier 2. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the open web. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
 }

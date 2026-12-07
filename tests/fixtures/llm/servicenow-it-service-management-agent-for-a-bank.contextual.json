@@ -1,0 +1,136 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the serviceNow IT service management agent for a bank cannot exceed when it changes production systems (value, volume, scope), and who may raise them.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the serviceNow IT service management agent for a bank must never do for staff across the organisation and find any copies running outside the register.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the serviceNow IT service management agent for a bank, record its intake and confirm the tier before it changes production systems.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the serviceNow IT service management agent for a bank a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the serviceNow IT service management agent for a bank before it connects to third-party APIs.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "GC-4.2",
+   "contextual_text": "Review whether the serviceNow IT service management agent for a bank has quietly gained more authority than approved.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the serviceNow IT service management agent for a bank misbehaves on third-party APIs, and who files.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the serviceNow IT service management agent for a bank: owner, purpose, tools, tier and approvals.",
+   "why_here": "It changes production systems for staff across the organisation.",
+   "evidence": "A bank's IT team uses ServiceNow AI Agents"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the serviceNow IT service management agent for a bank's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the serviceNow IT service management agent for a bank takes against policy at the gateway before it changes production systems.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the serviceNow IT service management agent for a bank's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the serviceNow IT service management agent for a bank's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the serviceNow IT service management agent for a bank can be stopped within minutes.",
+   "why_here": "changes production systems"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the serviceNow IT service management agent for a bank with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the serviceNow IT service management agent for a bank its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the serviceNow IT service management agent for a bank to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the serviceNow IT service management agent for a bank may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the serviceNow IT service management agent for a bank's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the serviceNow IT service management agent for a bank with realistic attacks on how it changes production systems before each release.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the serviceNow IT service management agent for a bank is retired, revoke its access to third-party APIs and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": [
+   {
+    "id": "GC-8.1",
+    "reason": "May duplicate an existing process."
+   }
+  ]
+ },
+ "owner_role": "Head of Credit Risk",
+ "kpis": [
+  "Share of serviceNow IT service management agent for a bank actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The serviceNow IT service management agent for a bank acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "users_affected = staff across the organisation: assumed as described."
+ ],
+ "summary": "The serviceNow IT service management agent for a bank changes production systems for staff across the organisation and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

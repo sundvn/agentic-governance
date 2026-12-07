@@ -11,4 +11,4 @@ from . import data
 from . import policy
 
 __all__ = ["Intake", "IntakeError", "Assessment", "assess", "to_markdown", "to_html", "data", "policy"]
-__version__ = "0.5.0"
+__version__ = "0.6.0"

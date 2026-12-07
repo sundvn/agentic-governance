@@ -8,7 +8,7 @@
 Visual two-page governance reports for agentic AI use cases, built on the NASSCOM framework's **two control sets, used
 together**: the **40 governance controls** (GC-1 to GC-10, aligned to TRUSTABLE) and the **66 granular technical
 controls** (CF-1.1 to CF-14.x, grouped under the 14 CF families), linked to the 18 failure categories and tiered with the
-10 contextual risk dimensions **D1-D10**. **The LLM proposes, the rules decide** (0.5.0).
+10 contextual risk dimensions **D1-D10**. **The LLM proposes, the rules decide** (0.6.0).
 
 Describe a use case, confirm a short intake form, and get a two-page A4 report (PDF, printable HTML, Markdown, JSON).
 
@@ -34,12 +34,13 @@ telling people they face an agent apply only when people outside the team are af
 decisions about people, public services, or outbound messages); an internal coding or SRE agent no longer gets them.
 "Also applies" shows the 8 controls that best match the top risks; the full list is in the JSON export. Technical
 control families are marked **elevated for this use case** (with the reason) or **baseline at this tier**, elevated
-first. When no curated guide is a close match (similarity below 0.5), the report says so instead of naming a misleading
-one. With the EU in scope, Annex III areas the intake establishes (employment 4(a)/(b), credit scoring 5(b), public
+first. When no curated guide is a close match (similarity below 0.65, or a guide from a different business domain), the
+report says so and links to the site's agent-type chapter instead of naming a misleading one. With the EU in scope, Annex III areas the intake establishes (employment 4(a)/(b), credit scoring 5(b), public
 benefits 5(a)) are stated as high-risk with the Art. 26 deployer duties; insurance (5(c), life and health pricing only)
-stays conditional. India sector regulators are added by sector (RBI and SEBI for BFSI, IRDAI, ICMR for health, NCIIPC).
+stays conditional. India sector regulators are added by sector (RBI and SEBI for BFSI, IRDAI, ICMR for health, NCIIPC); hooks are
+filtered by jurisdiction (no MAS or HKMA hook unless Singapore or Hong Kong is in scope).
 
-**How it is scored (0.5.0):** the site's tier calculator. Each of D1-D10 (autonomy, impact, reversibility, scale, users,
+**How it is scored (0.6.0):** the site's tier calculator. Each of D1-D10 (autonomy, impact, reversibility, scale, users,
 data, tools, environment, sector, consequences) scores 0-3, derived from the intake (or given explicitly in
 `intake.dimensions`); the sum (0-30) gives 0-7 Tier 1, 8-15 Tier 2, 16-23 Tier 3, 24-30 Tier 4. Any override dimension
 (D2, D3, D5, D6, D7, D9, D10) at exactly 3 sets at least Tier 3, and D2, D3 and D10 all at 3 set Tier 4 (the calculator's
@@ -47,6 +48,28 @@ data, tools, environment, sector, consequences) scores 0-3, derived from the int
 open / ambient agents: Tier 3+). The 10 curated guides and the 6 brief cases all reach their expected tiers (a test
 checks this). Full method: [SCORING.md](SCORING.md); a compact note is printed on page 2. Per-capability tiering
 (`intake.capabilities`, tier each capability and take the highest) is behind a flag: `--per-capability` or `AG_PER_CAPABILITY=1`.
+
+**Round 2 (0.6.0).**
+
+- **Money is split** into `commits_spend`, `issues_credit_refund` and `moves_money`, each with an optional
+  `money_limits` entry (`{limit, currency, per}`). D5 and D10 scale with the band: under USD 1k, under 25k, 25k or more
+  (no limit stated counts as the middle band). The bands can be set with `AG_MONEY_BANDS="1000,25000"`; the FX table
+  is approximate and for banding only. The legacy `payments` action is read as `moves_money`. Committing spend in
+  negotiation with other agents, without per-action approval, sets D3 = 3.
+- **Sectors.** The new sectors are telecom, energy and utilities, and pharma and life sciences (D9 3), education (2), and
+  manufacturing and retail (1). The T4 critical-infrastructure floor now needs the explicit flag
+  `operates_critical_function` (an essential service) plus acting autonomy. A telecom customer-care bot is no longer
+  treated as critical infrastructure.
+- **Agent type.** Open / ambient is tested first: a name such as OpenClaw or Hermes, or two or more ambient signals
+  including always-on or marketplace skills. The reason is recorded in `agent_type_reason`.
+- **Guides.** A business-domain field has weight 0.35. A guide from another domain scores 0, and the threshold is 0.65.
+  `--guide-pick` asks the LLM to choose among the rules' top 3 candidates or "none". The rules stay authoritative, and
+  the pick is recorded in the audit.
+- **Risks and incidents.** Case-specific triggers weigh at least as much as the agent-type prior. Incidents are
+  matched by agent type and sector (`data/incident_tags.json`, keyword-derived by `scripts/tag_incidents.py`). An
+  incident is omitted when its match is below 0.5, and uncertain tags are marked.
+- **Assumptions.** At most 5 assumptions of 200 characters each, written as "field = value: reason".
+- **Links.** Every F, D, GC, CF, SCALES and TRUSTABLE badge links to its site route, in the HTML and the Markdown.
 
 **Agent type and role change the result.** The four agent types (coding; engineered, built with code and agentic AI
 frameworks; platform, created via the UI of an AI platform; open / ambient autonomous agents such as Hermes or OpenClaw)
@@ -182,7 +205,7 @@ free text ──(optional LLM or offline keywords)──> draft Intake ──(yo
   each laid out as exactly two A4 pages.
 - `agentic_governance/scoring.py`: the "How this is scored" note, built from the engine's own weights and cut-offs (SCORING.md, page 2, playground).
 - `agentic_governance/policy.py`: the policy notice used in the README, playground, CLI and every report footer.
-- `agentic_governance/llm/contextualise.py`: the contextualisation prompt (`contextualise-1`), `validate_contextual`,
+- `agentic_governance/llm/contextualise.py`: the contextualisation prompt (`contextualise-2`; the model is told each budget minus 15%, one logged re-prompt shortens anything still over, then a sentence-boundary cut, never "…"), `validate_contextual`,
   the opt-in cache and the audit record. `llm/narrative.py`: `guard_narrative` removes any sentence that names a different
   tier or a GC / CF id that is not in the result (the separate `--narrative` call is kept for compatibility).
 - `agentic_governance/llm/fixture_provider.py` and `scripts/eval_cases.py`: a recorded-response provider and the eval
@@ -213,7 +236,10 @@ shared under the same Apache 2.0 licence as the code. A test checks that every r
 tier from the engine as the guide states.
 
 `tests/fixtures/cases/` holds the six end-to-end test cases from the hybrid-engine brief (free text plus a reviewed
-intake each); tests assert their expected tiers (T3, T4, T3, T4, T2, T4).
+intake each); tests assert their expected tiers (T3, T4, T3, T4, T2, T4). `tests/fixtures/usecases_v2/` holds the 13
+round-2 cases (A1-A3 open / ambient, C1-C3 coding, E1-E3 engineered, P1-P4 platform), each with a reviewed intake whose
+assumptions are flagged; `python scripts/compare.py --fixtures --md` prints the comparison table and the nine acceptance
+checks offline (exit 1 if any fails).
 
 ## Layout
 
@@ -223,7 +249,7 @@ agentic_governance/   core: data, intake, dimensions, rules, context, visual, re
 app.py                entry point for `streamlit run app.py`
 Dockerfile            optional local container for the playground
 .github/workflows/    ci.yml (tests + data check)
-scripts/              sync_from_tsx.py, eval_cases.py
+scripts/              sync_from_tsx.py, eval_cases.py, compare.py, tag_incidents.py
 data (in package)     agentic_governance/data/*.json, synced from the TSX
 playground/app.py     Streamlit playground
 examples/             sample text, intake JSON, custom provider, output/ sample reports

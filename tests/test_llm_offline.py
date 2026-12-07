@@ -35,7 +35,7 @@ def test_llm_draft_is_validated():
                                            "reversibility": "irreversible", "vendor_model": True, "jurisdictions": ["IN"]})
     p = Fake(reply)
     intake, info = draft_intake("pay suppliers, contact me at a@b.com", p, use_redaction=True)
-    assert info["method"] == "llm:ollama" and intake.actions == ["payments"]
+    assert info["method"] == "llm:ollama" and intake.actions == ["moves_money"]   # legacy "payments" is mapped (R2-3)
     assert "a@b.com" not in p.seen[0] and "[EMAIL]" in p.seen[0]
 
 
@@ -56,7 +56,7 @@ def test_narrative_cannot_change_tier_or_controls():
 
 def test_heuristic_examples():
     i = heuristic_intake((ROOT / "examples" / "procurement_usecase.txt").read_text(encoding="utf-8"))
-    assert "payments" in i.actions and assess(i).tier >= 3
+    assert set(i.actions) & {"moves_money", "commits_spend"} and assess(i).tier >= 3
     j = heuristic_intake("Citizens apply for welfare schemes; the agent fetches documents from DigiLocker")
     assert "dpi" in j.external_connections and assess(j).tier >= 3
 

@@ -35,8 +35,27 @@ def _version() -> str:
 
 
 def clip(s: str, n: int) -> str:
-    s = " ".join(str(s).split())
-    return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
+    """Shorten at a sentence, clause or word boundary; never mid-word and never with an ellipsis (R2-5)."""
+    from .text import fit_text
+    return fit_text(s, n)
+
+
+def short_title(s: str, n: int) -> str:
+    """A label short enough for the compact report: the title up to its first comma, colon or bracket when the whole
+    title is longer than n; whole words only, no ellipsis and no added full stop."""
+    t = " ".join(str(s).split())
+    if len(t) <= n:
+        return t
+    import re
+    head = re.split(r"\s*[,:;(\u2013\u2014]\s*|\s+-\s+", t)[0]
+    if len(head) <= n:
+        return head
+    words, out = head.split(" "), ""
+    for w in words:
+        if len((out + " " + w).strip()) > n:
+            break
+        out = (out + " " + w).strip()
+    return out or words[0]
 
 
 def also_shown(a: Assessment) -> list[dict]:
@@ -62,14 +81,44 @@ def cf_count(a: Assessment) -> str:
     return f"{len(a.cf)} of 14 apply" + (f", {n_el} elevated" if any("elevated" in c for c in a.cf) else "")
 
 
-def guide_line(a: Assessment) -> str:
+def guide_line(a: Assessment, md: bool = False) -> str:
+    """The closest-guide sentence. When no curated guide is close (or none exists for the domain), say so and point to
+    the site's agent-type chapter (R2-1, 8.3)."""
+    from . import data as D
     g = a.closest_guide
     if not g:
         return ""
-    if g.get("close", True):
-        return f"Closest reference guide: {g['name']} (`{g['id']}`)."
-    return "No close reference guide among the curated use-case guides; the controls come from the rules engine alone."
+    if g.get("close", True) and g.get("id"):
+        u = D.site_link("guides")
+        name = f"[{g['name']}]({u})" if (md and u) else g["name"]
+        return f"Closest reference guide: {name} (`{g['id']}`, similarity {g.get('similarity', 1.0):.2f}, same domain)."
+    dom = g.get("domain_label") or "this domain"
+    u = D.site_link(g.get("chapter") or "agent-types")
+    t = AGENT_TYPES.get(g.get("agent_type") or a.intake.get("agent_type"), "").split(" (")[0].lower() or "this type of"
+    where = (f"[the site's agent-type chapter]({u})" if md else f"the site's agent-type chapter ({u})") if u else "the site's agent-type chapter"
+    return (f"No close reference guide: none of the curated use-case guides covers {dom.lower()} closely enough, so the "
+            f"controls come from the rules engine alone. For {t} agents, see {where}.")
 
+
+def facts_view(a: Assessment) -> list[str]:
+    """Key facts that drive the tier and are easy to miss: money limits, critical function, why this agent type."""
+    from . import dimensions as DM
+    from .intake import Intake
+    i = Intake.from_dict(a.intake)
+    out = [x[0].upper() + x[1:] for x in DM.money_summary(i)]
+    if i.operates_critical_function:
+        out.append("Operates a critical function (essential service)")
+    if i.agent_type_reason:
+        out.append(f"Agent type: {AGENT_TYPES.get(i.agent_type, i.agent_type).split(' (')[0]}, because "
+                   f"{i.agent_type_reason[0].lower() + i.agent_type_reason[1:]}".rstrip("."))
+    return out
+
+
+
+def _mdb(badge: str, kind: str | None = None) -> str:
+    """Markdown badge linked to its site section (8.3)."""
+    from . import data as D
+    return D.md_badge(badge, kind)
 
 
 def link(badge: str) -> str:
@@ -133,13 +182,13 @@ def incident_line(c: dict) -> str:
     return f"Incident: {x['title']} ({x['date']}; {x['grade']})" if x else ""
 
 
-def granular_line(c: dict, compact: bool = False, clip_at: int | None = 34) -> str:
+def granular_line(c: dict, compact: bool = False, clip_at: int | None = 34, md: bool = False) -> str:
     """Granular controls of one CF family. Full: every id with its title. Compact (visual reports): elevated ones with a
     short title, the rest as ids."""
     g = c.get("controls", [])
     if not compact:
-        return "; ".join(("▲ " if x["elevated"] else "") + f"{x['id']} {x['title']}" for x in g)
-    el = [f"▲{x['id']} {clip(x['title'], clip_at) if clip_at else x['title']}" for x in g if x["elevated"]]
+        return "; ".join(("▲ " if x["elevated"] else "") + f"{_mdb(x['id']) if md else x['id']} {x['title']}" for x in g)
+    el = [f"▲{x['id']} {short_title(x['title'], clip_at) if clip_at else x['title']}" for x in g if x["elevated"]]
     rest = [x["id"] for x in g if not x["elevated"]]
     return "; ".join(el + ([", ".join(rest)] if rest else []))
 
@@ -179,6 +228,9 @@ def to_markdown(a: Assessment, narrative: str | None = None) -> str:
     asm = assumptions_view(a)
     if asm:
         L += ["", "**Assumptions to confirm** (inferred, not stated in the description you gave):", ""] + [f"- {x}" for x in asm]
+    fx = facts_view(a)
+    if fx:
+        L += ["", "**Key facts:** " + " · ".join(fx) + "."]
     L += ["", f"**Tier {a.tier}: {a.tier_name}** · {AGENT_TYPES.get(i['agent_type'], i['agent_type'])} · {ROLES[role].split(':')[0]}", ""]
     if a.tier_line:
         L += [f"> {a.tier_line}", ""]
@@ -197,13 +249,15 @@ def to_markdown(a: Assessment, narrative: str | None = None) -> str:
     L += [f"## {SECTIONS[12]}", ""]
     for x in a.interaction:
         L.append(f"- **{x['label']}** ({x['focus']}): {x['risk']}" + (f" Safeguards: {', '.join(x['safeguards'])}." if x["safeguards"] else ""))
-    L += ["", f"## {SECTIONS[2]}", ""] + [f"- **{t['letter']} {t['name']}** ({t['kind'].lower()}): {t['line']}" for t in a.trustable] + [""]
+    L += ["", f"## {SECTIONS[2]}", ""] + [f"- **{_mdb(t['letter'], 'TRUSTABLE')} {t['name']}** ({t['kind'].lower()}): {t['line']}" for t in a.trustable] + [""]
     L += [f"## {SECTIONS[3]}", ""]
     for c in a.categories:
         x = c.get("incident")
-        L.append(f"- **F{c['id']} {c['name']}**" + (f": {c['question']}" if c.get("question") else "")
+        L.append(f"- **{_mdb('F' + str(c['id']))} {c['name']}**" + (f": {c['question']}" if c.get("question") else "")
                  + (f" _e.g. {'; '.join(c['examples'])}_" if c.get("examples") else "")
-                 + (f"  \n  Incident: [{x['title']}]({x['url']}) ({x['date']}; evidence: {x['grade']})" if x else ""))
+                 + (f"  \n  Incident: [{x['title']}]({x['url']}) ({x['date']}; evidence: {x['grade']}"
+                    + ("; type or sector tag uncertain" if x.get("uncertain_tags") else "") + ")" if x else
+                    "  \n  _No recorded incident matches this agent type and sector._"))
     L += ["", f"## {SECTIONS[7]}", "", f"- **Approves (accepts residual risk):** {a.approver}", f"- **Owns:** {owner_view(a)}",
           f"- **Reporting:** {reporting_view(a)}", f"- **Audit:** {a.audit}"]
     if a.role_duties:
@@ -212,46 +266,47 @@ def to_markdown(a: Assessment, narrative: str | None = None) -> str:
     if has_context(a):
         L += [f"_{ctx_label(a)}. Canonical statements are in the appendix._", ""]
     for n, s in enumerate(a.steps, 1):
-        L.append(f"{n}. **{s['id']} {s['title']}**: {step_text(s)}" + (f" _Why here: {s['why_here']}_" if s.get("why_here") else "")
+        L.append(f"{n}. **{_mdb(s['id'])} {s['title']}**: {step_text(s)}" + (f" _Why here: {s['why_here']}_" if s.get("why_here") else "")
                  + (f" _Evidence: {s['evidence']}_" if s.get("evidence") else ""))
     if a.suggested:
         L += ["", f"**{SECTIONS[14]}** (proposed by the LLM, accepted by the validator; not must-haves): "
-              + "; ".join(f"{x['id']} {x['title']}" + (f" ({x['reason']})" if x.get("reason") else "") for x in a.suggested) + "."]
+              + "; ".join(f"{_mdb(x['id'])} {x['title']}" + (f" ({x['reason']})" if x.get("reason") else "") for x in a.suggested) + "."]
     if a.flagged:
         L += ["", "**Flagged for reviewer** (the LLM proposed dropping these; they stay listed): "
               + "; ".join(f"{x['id']}: {x['reason']}" for x in a.flagged) + "."]
     if a.also_applies:
         shown = also_shown(a)
         rest = len(a.also_applies) - len(shown)
-        L += ["", "Also applies (ranked by the top risks): " + ", ".join(f"{x['id']} {x['title']}" for x in shown) + "."
+        L += ["", "Also applies (ranked by the top risks): " + ", ".join(f"{_mdb(x['id'])} {x['title']}" for x in shown) + "."
               + (f" {rest} more in the JSON export." if rest > 0 else "")]
     L += ["", f"## {SECTIONS[5]} ({cf_count(a)})", ""]
     for n, c in enumerate(a.cf, 1):
-        L.append(f"{n}. **{c['code']} {c['name']}**" + (f" ({cf_sub(c)})" if cf_sub(c) else "") + f": {c.get('contextual') or c.get('purpose', '')}"
+        L.append(f"{n}. **{_mdb(c['code'])} {c['name']}**" + (f" ({cf_sub(c)})" if cf_sub(c) else "") + f": {c.get('contextual') or c.get('purpose', '')}"
                  + (f" _At Tier {a.tier}: {c['at_tier']}._" if c.get("at_tier") else "")
                  + (f" Owner: {c['owner']}." if c.get("owner") else ""))
         if c.get("controls"):
-            L.append(f"   - Granular controls ({len(c['controls'])}): " + granular_line(c))
+            L.append(f"   - Granular controls ({len(c['controls'])}): " + granular_line(c, md=True))
     L += ["", f"_▲ = granular control elevated for this use case (its family is elevated and it addresses a top risk). "
               f"{sum(len(c.get('controls', [])) for c in a.cf)} of 66 granular controls apply._", ""]
     L += [f"## {SECTIONS[6]}", "", a.role_framing, ""]
-    L += [f"- **{o['who']}:** {o['text']} ({', '.join(o['gc'])})" for o in a.role_obligations] + [""]
+    L += [f"- **{o['who']}:** {o['text']} ({', '.join(_mdb(x) for x in o['gc'])})" for o in a.role_obligations] + [""]
     if a.raci.get("rows"):
         L += [f"## {SECTIONS[13]}", "", "| Activity | " + " | ".join(a.raci["actors"]) + " |", "|---|" + "---|" * len(a.raci["actors"])]
         L += [f"| {r['activity']} | " + " | ".join(r["cells"]) + " |" for r in a.raci["rows"]]
         L += ["", "_R responsible · A accountable · C consulted · I informed. Actors relevant to this agent type; the full 9-actor RACI is on the site._", ""]
-    L += [f"## {SECTIONS[8]}", "", "**India**", ""] + [_hook_md(h) for h in a.hooks_india]
+    L += [f"## {SECTIONS[8]}", "", "**India**", ""] + ([_hook_md(h) for h in a.hooks_india] or
+                                                    ["- India is not among the jurisdictions in scope; India hooks are not shown."])
     L += ["", "**Global**", ""] + [_hook_md(h) for h in a.hooks_global] + [""]
     L += [f"## {SECTIONS[9]}", "", "**Red flags**", ""] + [f"- {r}" for r in red_flags_view(a)]
     L += ["", f"**Stop condition:** {a.stop}", ""]
     if guide_line(a):
-        L.append(f"_{guide_line(a)}_")
+        L.append(f"_{guide_line(a, md=True)}_")
     from . import scoring as SC
     L += ["", SC.as_markdown().replace("**Score** = sum", f"**This report:** sum {a.score}/{SC.max_score()}, Tier {a.tier}." + (f" Steps, owners and hooks from the reference use case '{a.guide_used}'; the tier is the engine's." if a.guide_used else "") + "\n\n**Score** = sum")]
     if has_context(a):
         from . import data as D
         L += ["", "## Appendix: canonical control statements", ""]
-        L += [f"- **{s['id']} {s['title']}**: {(D.control(s['id']) or {}).get('statement', s.get('step', ''))}" for s in a.steps]
+        L += [f"- **{_mdb(s['id'])} {s['title']}**: {(D.control(s['id']) or {}).get('statement', s.get('step', ''))}" for s in a.steps]
     L += ["", "---", f"**{policy.TITLE}.** {policy.SHORT}", "",
           f"_Generated by agentic_governance {_version()} (deterministic rules engine; data sha256 {a.data_sha256[:12]})._", ""]
     return "\n".join(L)
@@ -346,6 +401,8 @@ def scoring_html(a: Assessment | None = None) -> str:
     this = f" This report: sum {a.score}/{SC.max_score()}, Tier {a.tier}." if a else ""
     if a is not None and a.guide_used:
         this += f" Steps, owners and hooks from the reference use case '{a.guide_used}'; the tier is the engine's."
+    elif a is not None and guide_line(a):
+        this += " " + guide_line(a)
     out = [f"<div class='scn'><p><i>{e(SC.INTRO)}</i></p><table class='sc'>{rows}</table>",
            f"<p><b>Score</b> = sum of D1-D10, 0-{SC.max_score()}. <b>Cut-offs:</b> {e(SC.cutoffs())}. {e(SC.override_line())}{this}</p>",
            "<p><b>Minimum tiers</b> (after the score; the higher tier wins): " + e(" ".join(SC.FLOORS)) + "</p>"]
@@ -370,6 +427,9 @@ def to_html(a: Assessment, narrative: str | None = None, print_button: bool = Tr
     asm = assumptions_view(a)
     if asm:
         p.append("<div class='desc' style='margin-top:1mm'><b>Assumptions to confirm:</b> " + e(" · ".join(asm)) + "</div>")
+    fx = facts_view(a)
+    if fx:
+        p.append("<div class='desc' style='margin-top:.6mm'><b>Key facts:</b> " + e(" · ".join(fx)) + ".</div>")
     p.append(f"</div><div class='badges'><span class='badge' style='background:{tc};color:{V.text_on(tc)}'>Tier {a.tier} · {e(a.tier_name)}</span><br>"
              f"<span class='badge' style='background:{V.INK};color:#fff'>{e(V.AGENT_TYPES_SHORT[i['agent_type']])} agent</span><br>"
              f"<span class='badge' style='background:{V.VIOLET};color:#fff'>{e(V.ROLE_SHORT[role])}</span></div></div>")
