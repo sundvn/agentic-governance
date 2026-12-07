@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Export the data constants in GovernanceControlsPage.tsx to agentic_governance/data/*.json.
+"""Export the data constants in GovernanceControlsPage.tsx (and the CF details / 66 granular controls in
+AgenticControlsPage.tsx) to agentic_governance/data/*.json.
 
 The TSX page is the single source of truth. Its data constants are JSON literals:
     export const NAME: Type = <json>;
@@ -30,6 +31,12 @@ CONSTANTS = {
     "GOV_FAMILIES": "families.json",
     "USE_CASE_GUIDES": "use_cases.json",
     "GOV_NARRATIVE": "narrative.json",
+    "GOV_DIMENSIONS": "dimensions.json",
+    "GOV_TIER_FORMULA": "tier_formula.json",
+    "INCIDENT_REGISTER": "incidents.json",
+    "SITE_ROUTES": "site_routes.json",
+    "GOV_RACI": "raci.json",
+    "INTERACTION_SETTINGS": "interaction_settings.json",
 }
 _SENT = re.compile(r"(?<!e\.g)(?<!i\.e)\.\s+(?=[A-Z])")
 
@@ -52,6 +59,22 @@ def cf_details(tech_text: str) -> str:
              for c in cats]
     return json.dumps({"source": "AgenticControlsPage.tsx", "sha256": hashlib.sha256(tech_text.encode("utf-8")).hexdigest(),
                        "families": out, "categories": risks}, ensure_ascii=False, indent=1) + "\n"
+
+
+def cf_controls(tech_text: str) -> str:
+    """The 66 granular technical controls (CF-n.m) from AgenticControlsPage.tsx CONTROL_FAMILIES[].controls."""
+    m = re.search(r"export const CONTROL_FAMILIES\s*:[^=]*=\s*(?=\[)", tech_text)
+    fams, _ = json.JSONDecoder().raw_decode(tech_text, m.end())
+    out = []
+    for f in fams:
+        for c in f.get("controls", []):
+            desc = re.sub(r"[*_`]+", "", c.get("description", "")).strip()
+            first = _SENT.split(desc)[0].rstrip(".") + "." if desc else ""
+            out.append({"id": c["id"], "family": f["code"], "title": c["title"], "summary": first,
+                        "minTier": c.get("minTier", 1), "everyAgentMinimum": bool(c.get("everyAgentMinimum")),
+                        "riskRefs": c.get("riskRefs", []), "agentTypes": c.get("agentTypes", []),
+                        "owners": c.get("owners", []), "nature": c.get("nature", ""), "lifecycle": c.get("lifecycle", [])})
+    return json.dumps({"source": "AgenticControlsPage.tsx", "count": len(out), "controls": out}, ensure_ascii=False, indent=1) + "\n"
 
 
 _DECL = re.compile(r"export const (\w+)\s*:[^=]*=\s*(?=[\[{])")
@@ -92,7 +115,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     text = Path(a.tsx).read_text(encoding="utf-8")
     files = render(extract(text), text)
-    files["cf_details.json"] = cf_details(Path(a.tech_tsx).read_text(encoding="utf-8"))
+    tech = Path(a.tech_tsx).read_text(encoding="utf-8")
+    files["cf_details.json"] = cf_details(tech)
+    files["cf_controls.json"] = cf_controls(tech)
     out = Path(a.out)
     stale = [fn for fn, body in files.items() if not (out / fn).exists() or (out / fn).read_text(encoding="utf-8") != body]
     if a.check:

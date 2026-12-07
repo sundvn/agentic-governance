@@ -1,0 +1,105 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.4",
+   "contextual_text": "Review the HR recruitment screening agent's impact on customers and members of the public before launch, including who could be treated unfairly.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Screens applications, ranks candidates and drafts shortlists and"
+  },
+  {
+   "id": "GC-7.2",
+   "contextual_text": "Record an impact assessment for the HR recruitment screening agent covering customers and members of the public.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Screens applications, ranks candidates and drafts shortlists and"
+  },
+  {
+   "id": "GC-9.1",
+   "contextual_text": "Tell customers and members of the public when the HR recruitment screening agent is involved and on whose behalf it acts.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Screens applications, ranks candidates and drafts shortlists and"
+  },
+  {
+   "id": "GC-9.2",
+   "contextual_text": "Give customers and members of the public a fast route to a person and a way to contest what the HR recruitment screening agent decided.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Screens applications, ranks candidates and drafts shortlists and"
+  },
+  {
+   "id": "GC-1.5",
+   "contextual_text": "Train the people overseeing the HR recruitment screening agent to spot when it shapes decisions about people wrongly and to stop it.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Screens applications, ranks candidates and drafts shortlists and"
+  },
+  {
+   "id": "GC-4.1",
+   "contextual_text": "Register every material change to the HR recruitment screening agent and re-approve before it shapes decisions about people again.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Screens applications, ranks candidates and drafts shortlists and"
+  },
+  {
+   "id": "GC-6.2",
+   "contextual_text": "Test that the HR recruitment screening agent's limits, approvals and kill switch actually work.",
+   "why_here": "It shapes decisions about people for customers and members of the public.",
+   "evidence": "Screens applications, ranks candidates and drafts shortlists and"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the HR recruitment screening agent takes against policy at the gateway before it shapes decisions about people.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the HR recruitment screening agent's high-impact steps, sized to its tier.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the HR recruitment screening agent's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the HR recruitment screening agent with realistic attacks on how it shapes decisions about people before each release.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the HR recruitment screening agent its own credentialed identity so every call to third-party APIs is attributable.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the HR recruitment screening agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the HR recruitment screening agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-6.3",
+    "reason": "Worth a look given how the HR recruitment screening agent shapes decisions about people."
+   }
+  ],
+  "drop": []
+ },
+ "owner_role": "Head of Talent Acquisition",
+ "kpis": [
+  "Share of HR recruitment screening agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The HR recruitment screening agent acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed customers and members of the public are affected as described."
+ ],
+ "summary": "The HR recruitment screening agent shapes decisions about people for customers and members of the public and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

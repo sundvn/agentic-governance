@@ -1,29 +1,19 @@
 """Deterministic rules engine: Intake -> Assessment. No LLM involved.
 
-Scoring follows the D1-D10 spirit of the NASSCOM tiering (autonomy, impact, reversibility,
-scale, users, data, tools, environment, sector, consequences), simplified to seven factors
-plus floors for situations that always need more scrutiny. Thresholds are in one place
-(THRESHOLDS, FLOORS) so that a fork can recalibrate them.
+The tier comes from the NASSCOM D1-D10 contextual risk dimensions (dimensions.py): the site's
+sum-of-dimensions formula, overrides at score 3, and floors for situations that always need more
+scrutiny. Thresholds live in data/tier_formula.json (synced from the TSX).
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import asdict, dataclass, field
 
 from . import data as D
 from . import context as C
+from . import dimensions as DM
 from .intake import AGENT_TYPES, ROLES, Intake
-
-W_AUTONOMY = {"suggest": 0, "approve_each": 1, "act_within_limits": 2, "fully_autonomous": 3}
-W_ACTION = {"read_only": 0, "write_internal": 1, "external_messages": 1, "code_execution": 2,
-            "production_change": 2, "payments": 3, "decisions_about_people": 3, "public_service_delivery": 3}
-W_DATA = {"public": 0, "internal": 0, "confidential": 1, "personal": 1, "sensitive_personal": 2}
-W_SECTOR = {"general": 0, "technology": 0, "hr": 1, "bfsi": 2, "insurance": 2, "health": 2,
-            "public_sector": 2, "critical_infrastructure": 3}
-W_USERS = {"internal_small": 0, "internal_large": 1, "external_small": 1, "external_large": 2, "citizens_at_scale": 3}
-W_CONN = {"internet": 1, "third_party_apis": 1, "external_agents": 2, "dpi": 2}
-W_REV = {"reversible": 0, "partly_reversible": 1, "irreversible": 2}
-THRESHOLDS = [(4, 1), (8, 2), (12, 3)]  # score <= limit -> tier; above the last -> 4
 
 DISTINCTIVE = {"payments", "decisions_about_people", "public_service_delivery", "production_change", "code_execution"}
 REGULATED = {"hr", "bfsi", "insurance", "health", "public_sector", "critical_infrastructure"}
@@ -61,6 +51,19 @@ class Assessment:
     guide_used: str = ""           # name of the curated guide that supplied steps, owners and hooks
     also_applies_shown: list = field(default_factory=list)  # top ALSO_CAP of also_applies, ranked by top-risk overlap (rendered)
     annex_iii: list = field(default_factory=list)          # [{point, area, definitive}] EU AI Act Annex III areas (EU in scope)
+    # D1-D10 profile (dimensions.py)
+    dimensions: list = field(default_factory=list)         # [{code, name, score, source, override, override_hit, anchor, ...}]
+    binding: list = field(default_factory=list)            # [{dimension, score, rule}] rules that set the tier
+    levers: list = field(default_factory=list)             # [{change, new_tier, dimension, direction}]
+    tier_line: str = ""                                    # one-line reason from the binding dimension
+    interaction: list = field(default_factory=list)        # [{id, label, focus, risk, safeguards, govern, controls}]
+    raci: dict = field(default_factory=dict)               # {actors: [...], rows: [{activity, cells}]}
+    capability_tiers: list = field(default_factory=list)   # per-capability tiering (behind a flag)
+    # LLM contextualisation (llm/contextualise.py, validated); empty without an LLM
+    suggested: list = field(default_factory=list)          # accepted LLM additions [{id, title, reason}] ("suggested by analysis")
+    flagged: list = field(default_factory=list)            # LLM drop proposals kept but flagged [{id, reason}]
+    contextual: dict = field(default_factory=dict)         # {owner_role, kpis, red_flags, assumptions, summary, label}
+    llm_audit: dict = field(default_factory=dict)          # WS6 audit record (JSON export)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -69,42 +72,26 @@ class Assessment:
 # ---------------------------------------------------------------- tier
 
 def score_tier(i: Intake) -> tuple[int, int, dict, list]:
-    b = {
-        "Autonomy": W_AUTONOMY[i.autonomy],
-        "Actions / tools": max(W_ACTION[a] for a in i.actions),
-        "Data sensitivity": W_DATA[i.data_sensitivity],
-        "Sector": W_SECTOR[i.sector],
-        "Users affected / scale": W_USERS[i.users_affected],
-        "External connections": max([W_CONN[c] for c in i.external_connections] or [0]),
-        "Reversibility": W_REV[i.reversibility],
-    }
-    score = sum(b.values())
-    tier = next((t for lim, t in THRESHOLDS if score <= lim), 4)
-    reasons = [f"Score {score}/18 across seven factors gives Tier {tier}."]
+    """Tier from the D1-D10 profile (site formula + overrides + engine floors). Returns (tier, sum, scores, reasons)."""
+    p = DM.profile(i)
+    return p["tier"], p["sum"], p["scores"], p["reasons"]
 
-    def floor(min_tier: int, why: str) -> None:
-        nonlocal tier
-        if tier < min_tier:
-            tier = min_tier
-            reasons.append(f"Raised to Tier {min_tier}: {why}.")
 
-    acts = set(i.actions)
-    conns = set(i.external_connections)
-    if "decisions_about_people" in acts:
-        floor(3, "it makes or shapes decisions about people")
-    if "dpi" in conns:
-        floor(3, "it connects to digital public infrastructure")
-    if i.reversibility == "irreversible" and i.autonomy in ACTING:
-        floor(3, "it can take irreversible actions without per-action approval")
-    if i.sector == "critical_infrastructure" and i.autonomy in ACTING:
-        floor(4, "it acts autonomously in critical infrastructure")
-    if "payments" in acts and i.autonomy == "fully_autonomous":
-        floor(4, "it moves money with broad discretion")
-    if "dpi" in conns and i.users_affected == "citizens_at_scale" and i.autonomy in ACTING:
-        floor(4, "it acts for citizens at scale through DPI without per-action approval")
-    for min_tier, why in C.type_floor(i.agent_type, i.autonomy, acts, i.role, i.users_affected):
-        floor(min_tier, why)
-    return tier, score, b, reasons
+def per_capability_enabled() -> bool:
+    return os.environ.get("AG_PER_CAPABILITY", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def capability_tiers(i: Intake) -> list[dict]:
+    """Tier each capability on its own (fields it gives replace the agent-level ones)."""
+    out = []
+    for c in i.capabilities:
+        d = i.to_dict()
+        d.update({k: v for k, v in c.items() if k != "name"})
+        d["dimensions"], d["capabilities"] = {}, []
+        sub = Intake.from_dict(d)
+        p = DM.profile(sub)
+        out.append({"name": c["name"], "tier": p["tier"], "sum": p["sum"], "binding": p["binding"][:2]})
+    return out
 
 
 # ---------------------------------------------------------------- categories
@@ -375,6 +362,91 @@ def select_cf(i: Intake, tier: int, steps: list, cats: list | None = None) -> li
     return sorted(out, key=lambda e: (not e["elevated"], order.index(e["code"])))
 
 
+GRANULAR_SHOWN = 4   # granular controls named per baseline family on the visual reports (all in MD / JSON)
+
+
+def select_granular(i: Intake, tier: int, cf: list, cats: list) -> list:
+    """Attach the granular technical controls (CF-n.m) to each selected family: those for this agent type that every
+    agent needs or whose minimum tier this tier reaches. A granular control is elevated when its family is elevated
+    and it addresses one of the top risks. Families are never added here."""
+    top = {c["id"] for c in cats}
+    for e in cf:
+        rows = []
+        for c in D.cf_controls():
+            if c["family"] != e["code"] or (c["agentTypes"] and i.agent_type not in c["agentTypes"]):
+                continue
+            if not (c["everyAgentMinimum"] or c["minTier"] <= tier):
+                continue
+            hit = bool(top & set(c["riskRefs"]))
+            rows.append({"id": c["id"], "title": c["title"], "minTier": c["minTier"], "minimum": c["everyAgentMinimum"],
+                         "elevated": bool(e.get("elevated")) and hit, "summary": c["summary"]})
+        rows.sort(key=lambda r: (not r["elevated"], not r["minimum"], _cf_key(r["id"])))
+        e["controls"] = rows
+    return cf
+
+
+def _cf_key(cid: str) -> tuple:
+    a, b = cid.replace("CF-", "").split(".")
+    return int(a), int(b)
+
+
+def granular_count(a: "Assessment") -> int:
+    return sum(len(c.get("controls", [])) for c in a.cf)
+
+
+def attach_incidents(cats: list) -> list:
+    """One matching incident per top risk (strongest evidence grade first; each incident used once if possible)."""
+    used: set = set()
+    for c in cats:
+        xs = D.incidents_for(c["id"])
+        pick = next((x for x in xs if x["id"] not in used), xs[0] if xs else None)
+        if pick:
+            used.add(pick["id"])
+            c["incident"] = {"id": pick["id"], "title": pick["title"], "date": pick["date"], "grade": pick["grade"], "url": pick["url"]}
+        else:
+            c["incident"] = None
+    return cats
+
+
+# Lifecycle actors that matter for each agent type (others are in the full RACI on the site).
+RACI_ACTORS = {
+    "coding": ["Foundation Model Provider", "Agent Platform", "Tool / Skill Publisher", "Deployer", "Enterprise User", "Auditor"],
+    "engineered": ["Foundation Model Provider", "Tool / Skill Publisher", "Integrator", "Deployer", "Auditor"],
+    "platform": ["Foundation Model Provider", "Agent Platform", "Integrator", "Deployer", "Enterprise User", "Auditor"],
+    "open": ["Foundation Model Provider", "Agent Platform", "Tool / Skill Publisher", "Deployer", "Enterprise User", "Auditor"],
+}
+
+
+RACI_SHORT = {"Foundation Model Provider": "Model provider", "Agent Platform": "Platform", "Tool / Skill Publisher": "Tool publisher",
+              "Integrator": "Integrator", "Deployer": "Deployer", "Enterprise User": "User (enterprise)", "Auditor": "Auditor",
+              "Regulator": "Regulator", "Affected Person": "Affected person"}
+
+
+def raci_excerpt(i: Intake, tier: int) -> dict:
+    """A RACI excerpt: the actors relevant to the agent type (plus Regulator / Affected Person when they apply) and
+    the lifecycle activities this use case leans on."""
+    r = D.raci()
+    actors = list(RACI_ACTORS[i.agent_type])
+    if i.sector in REGULATED or annex_iii(i):
+        actors.append("Regulator")
+    if C.people_facing(i):
+        actors.append("Affected Person")
+    acts = ["Authority & Entitlement Granting", "Runtime Trajectory Monitoring", "Incident Notification & Disclosure"]
+    if i.autonomy in ACTING:
+        acts.insert(1, "Gateway & Policy Configuration")
+    if C.people_facing(i):
+        acts.append("User Disclosure & Notice")
+    if i.vendor_model or i.role in ("provider", "both"):
+        acts.append("System Change & Model Updates")
+    if tier >= 3:
+        acts.append("Independent Audit Access & Verification")
+    acts = acts[:6]
+    idx = [r["actors"].index(x) for x in actors]
+    rows = [{"activity": row["activity"], "cells": [row["raci"][k] for k in idx]} for row in r["rows"] if row["activity"] in acts]
+    rows.sort(key=lambda x: acts.index(x["activity"]))
+    return {"actors": actors, "short": [RACI_SHORT[x] for x in actors], "rows": rows, "legend": r["legend"]}
+
+
 # ---------------------------------------------------------------- hooks, flags, stop
 
 # Sources used by hooks that are not in the site's GOV_SOURCES list (kept here so the TSX stays the
@@ -556,7 +628,7 @@ ACTION_SIM_WEIGHT = {"payments": 3, "decisions_about_people": 3, "public_service
                      "code_execution": 2, "external_messages": 1}
 GUIDE_MIN = 0.5
 _TYPE_SIM = {frozenset({"coding", "engineered"}): 0.5, frozenset({"engineered", "platform"}): 0.25}
-_ORDINAL = {"autonomy": list(W_AUTONOMY), "data_sensitivity": ["public", "internal", "confidential", "personal", "sensitive_personal"]}
+_ORDINAL = {"autonomy": ["suggest", "approve_each", "act_within_limits", "fully_autonomous"], "data_sensitivity": ["public", "internal", "confidential", "personal", "sensitive_personal"]}
 GUIDE_WEIGHTS = {"dominant_action": 0.15, "actions": 0.25, "agent_type": 0.15, "sector": 0.10, "users": 0.10,
                  "connections": 0.10, "autonomy": 0.075, "data": 0.075}
 OPEN_MISMATCH = 0.6   # an open / ambient agent is not comparable with a bounded-workflow guide (and vice versa)
@@ -625,17 +697,24 @@ def closest_guide(i: Intake) -> dict | None:
 
 # ---------------------------------------------------------------- main entry
 
-def assess(intake: Intake | dict, guide_id: str | None = None) -> Assessment:
+def assess(intake: Intake | dict, guide_id: str | None = None, per_capability: bool = False) -> Assessment:
     """Run the rules engine. With guide_id, the curated use-case guide supplies the steps,
     owners, cadence, hooks and red flags; tier and categories still come from the engine."""
     i = intake if isinstance(intake, Intake) else Intake.from_dict(intake)
     i.validate()
     if guide_id:
-        return _assess_with_guide(i, guide_id)
-    tier, score, breakdown, reasons = score_tier(i)
-    cats = rank_categories(i)
+        return _assess_with_guide(i, guide_id, per_capability)
+    prof = DM.profile(i)
+    tier, score, breakdown, reasons = prof["tier"], prof["sum"], prof["scores"], prof["reasons"]
+    caps = capability_tiers(i) if (per_capability or per_capability_enabled()) and i.capabilities else []
+    if caps and max(c["tier"] for c in caps) != tier:
+        top = max(caps, key=lambda c: c["tier"])
+        reasons = reasons + [f"Per-capability tiering: the highest capability ('{top['name']}') is Tier {top['tier']}; "
+                             f"the agent takes that tier."]
+        tier = top["tier"]
+    cats = attach_incidents(rank_categories(i))
     steps, also = select_controls(i, tier, cats)
-    cf = select_cf(i, tier, steps, cats)
+    cf = select_granular(i, tier, select_cf(i, tier, steps, cats), cats)
     t = D.tier(tier)
     duties: dict = {}
     for s in steps:
@@ -653,6 +732,9 @@ def assess(intake: Intake | dict, guide_id: str | None = None) -> Assessment:
         role_obligations=C.role_obligations(i.role, "EU" in i.jurisdictions, _high_risk_like(i), C.people_facing(i)),
         trustable=C.trustable_highlights(i, tier, steps, {f["code"]: f["letters"] for f in D.families()}),
         also_applies_shown=rank_also(also, cats), annex_iii=annex_iii(i),
+        dimensions=prof["dimensions"], binding=prof["binding"], levers=prof["levers"] if not caps else [],
+        tier_line=DM.binding_line(prof, tier) if not caps or tier == prof["tier"] else reasons[-1],
+        interaction=DM.interaction_view(i), raci=raci_excerpt(i, tier), capability_tiers=caps,
     )
 
 
@@ -664,11 +746,11 @@ def agent_label(a: str) -> str:
     return AGENT_TYPES.get(a, a)
 
 
-def _assess_with_guide(i: Intake, guide_id: str) -> Assessment:
+def _assess_with_guide(i: Intake, guide_id: str, per_capability: bool = False) -> Assessment:
     g = D.use_case(guide_id)
     if g is None:
         raise ValueError(f"Unknown use case {guide_id!r}; choose from {[u['id'] for u in D.use_cases()]}")
-    a = assess(i)
+    a = assess(i, per_capability=per_capability)
     warnings = []
     if a.tier != g["tier"]:
         warnings.append(f"Your intake scores Tier {a.tier}; the reference guide assumes Tier {g['tier']}. The engine tier is used.")
@@ -700,6 +782,7 @@ def _assess_with_guide(i: Intake, guide_id: str) -> Assessment:
             e["elevated"], e["why"] = code in trig, trig.get(code, "baseline at this tier")
             a.cf.append(e)
     a.cf.sort(key=lambda e: (not e["elevated"], order.index(e["code"])))
+    a.cf = select_granular(i, a.tier, a.cf, a.categories)
     a.approver, a.owner = g["approver"], g["owner"]
     a.reporting, a.audit = g["reporting"], g["audit"]
     a.hooks_india, a.hooks_global = hooks(g["hooksIndia"]), hooks(g["hooksGlobal"])

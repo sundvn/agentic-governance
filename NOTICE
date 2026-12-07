@@ -5,3 +5,9 @@ use, adapt and build upon. It is not a product, a service, a certification
 scheme, legal advice or compliance evidence. It implies no endorsement,
 warranty or obligation. See sections 7 and 8 of the Apache License,
 Version 2.0, and the policy notice in POLICY_NOTICE.md.
+
+The framework data in agentic_governance/data/ (synced from web/*.tsx) is shared under the same
+Apache License 2.0. It includes the D1-D10 dimension anchors (the score-1 and score-2 anchors are
+interpolated and marked for confirmation), the 66 granular technical controls, and an incident
+register that summarises publicly reported incidents and links to their sources (for example the
+AI Incident Database); the linked reports remain the property of their publishers.

@@ -5,26 +5,31 @@
 > stored or retained by this utility; users remain responsible for their own compliance decisions.
 > Full text: [POLICY_NOTICE.md](POLICY_NOTICE.md).
 
-Visual two-page governance reports for agentic AI use cases, built on the governance controls in
-`GovernanceControlsPage.tsx` (10 governance control families GC-1 to GC-10 aligned to NASSCOM TRUSTABLE,
-linked to the 18 failure categories and the CF-1 to CF-14 technical controls).
+Visual two-page governance reports for agentic AI use cases, built on the NASSCOM framework's **two control sets, used
+together**: the **40 governance controls** (GC-1 to GC-10, aligned to TRUSTABLE) and the **66 granular technical
+controls** (CF-1.1 to CF-14.x, grouped under the 14 CF families), linked to the 18 failure categories and tiered with the
+10 contextual risk dimensions **D1-D10**. **The LLM proposes, the rules decide** (0.5.0).
 
 Describe a use case, confirm a short intake form, and get a two-page A4 report (PDF, printable HTML, Markdown, JSON).
 
-**Page 1 (context and risk):**
+**Page 1 (tier, context and risk):**
 
-- a **context profile** under a quarter page: what drives the tier (segmented bar), level meters for autonomy, reversibility,
-  tools and actions, data sensitivity, users affected, sector and external/DPI connections, and chips for agent type,
-  role, third-party model, tools, connections and jurisdictions;
-- the **tier** and why; **TRUSTABLE highlights** with a one-line reflection each (neutral panel); **top failures and risks**
-  with the category question and example failure types (shaded orange-red panel); who approves, owns, reports and audits;
-  regulatory hooks (India first); **role obligations**; red flags and the stop condition.
+- the **tier badge** and a one-line reason from the **binding** dimension or rule (e.g. "Tier 4 because D2 impact, D3
+  reversibility and D10 consequences all = 3");
+- the **D1-D10 profile**: the 0-30 sum on the tier bands and ten 0-3 meters, with the override dimensions marked;
+- **tier levers**: which one-level change to one dimension would move the tier (computed by re-running the rules);
+- the **interaction setting** (agent-to-agent / -business / -consumer) with the exposure and safeguards for that setting;
+- **TRUSTABLE highlights**; **top failures and risks**, each with one matching incident from the 78-incident register and
+  its evidence grade; who **approves, owns and reports** (with the LLM's suggested owner role and KPIs when an LLM is used);
+  regulatory hooks (India first); red flags and the stop condition.
 
-**Page 2 (controls and method):** **governance controls (GC)** (violet panel) and **technical controls (CF)** (magenta
-panel) in the same format (ID badge, bold name, description, evidence or what is expected at your tier); the
-**How this is scored** note; the full policy notice. Pages are numbered "Page 1 of 2" / "Page 2 of 2".
+**Page 2 (controls and method):** **governance controls (GC)** (violet; contextual text when an LLM is used, otherwise the
+canonical step) and "suggested by analysis" additions; **technical controls (CF)** (magenta; elevated families first, with
+what is expected at your tier and the **granular controls** under each family); **role obligations**; a **RACI excerpt**
+with the lifecycle actors relevant to the agent type; the **How this is scored** note; the full policy notice. F / D / GC /
+CF badges link to the matching section of https://governing-agentic-ai.ai.studio/ in the HTML and the PDF.
 
-**Fit to the use case (0.4.0).** People-facing controls (GC-9.1 to GC-9.4) and the TRUSTABLE "Transparent" line about
+**Fit to the use case.** People-facing controls (GC-9.1 to GC-9.4) and the TRUSTABLE "Transparent" line about
 telling people they face an agent apply only when people outside the team are affected (external users or citizens,
 decisions about people, public services, or outbound messages); an internal coding or SRE agent no longer gets them.
 "Also applies" shows the 8 controls that best match the top risks; the full list is in the JSON export. Technical
@@ -34,9 +39,14 @@ one. With the EU in scope, Annex III areas the intake establishes (employment 4(
 benefits 5(a)) are stated as high-risk with the Art. 26 deployer duties; insurance (5(c), life and health pricing only)
 stays conditional. India sector regulators are added by sector (RBI and SEBI for BFSI, IRDAI, ICMR for health, NCIIPC).
 
-**How it is scored:** seven factors (autonomy, tools and actions, data sensitivity, sector, users affected, external/DPI,
-reversibility) score 0-18; 0-4 is Tier 1, 5-8 Tier 2, 9-12 Tier 3 and 13-18 Tier 4. Minimum tiers then apply (e.g. decisions
-about people or DPI: Tier 3+; open / ambient agents: Tier 3+). Full method: [SCORING.md](SCORING.md), also printed on page 2.
+**How it is scored (0.5.0):** the site's tier calculator. Each of D1-D10 (autonomy, impact, reversibility, scale, users,
+data, tools, environment, sector, consequences) scores 0-3, derived from the intake (or given explicitly in
+`intake.dimensions`); the sum (0-30) gives 0-7 Tier 1, 8-15 Tier 2, 16-23 Tier 3, 24-30 Tier 4. Any override dimension
+(D2, D3, D5, D6, D7, D9, D10) at exactly 3 sets at least Tier 3, and D2, D3 and D10 all at 3 set Tier 4 (the calculator's
+"multiple critical overrides" clause). The engine's minimum tiers then apply (e.g. decisions about people or DPI: Tier 3+;
+open / ambient agents: Tier 3+). The 10 curated guides and the 6 brief cases all reach their expected tiers (a test
+checks this). Full method: [SCORING.md](SCORING.md); a compact note is printed on page 2. Per-capability tiering
+(`intake.capabilities`, tier each capability and take the highest) is behind a flag: `--per-capability` or `AG_PER_CAPABILITY=1`.
 
 **Agent type and role change the result.** The four agent types (coding; engineered, built with code and agentic AI
 frameworks; platform, created via the UI of an AI platform; open / ambient autonomous agents such as Hermes or OpenClaw)
@@ -44,9 +54,18 @@ shift the risk emphasis, the technical and governance controls and, for open / a
 The role (provider, deployer or both, following the EU AI Act Art. 3(3)/3(4) split) sets the obligations, extra controls
 and the EU hooks (Art. 26 deployer duties vs Art. 16/43 provider duties).
 
-**The result is deterministic.** A rules engine sets the tier, controls, owners, cadence and hooks.
-An LLM is optional and does only two things: (1) drafts the intake from your free text, which you
-confirm or edit, and (2) writes a short summary around the result. It cannot change the tier or the controls.
+**The LLM proposes, the rules decide.** A rules engine sets the tier, controls, owners, cadence and hooks.
+An LLM is optional and does only two things: (1) drafts the intake from your free text (it may propose D1-D10 scores, but a
+score of 2 or 3 needs a verbatim quote from your text or it is discarded), which you confirm or edit, and (2) in one
+**contextualisation** call, writes text for the selected controls for your use case, a suggested owner role, KPIs,
+red flags, assumptions and the summary. A validator (`validate_contextual`) then drops unknown or unselected ids, puts
+accepted additions under "suggested by analysis" (never must-haves), refuses drops of mandatory controls (GC-2.1, GC-2.3,
+GC-5.2, GC-6.3 at Tier 4, the conditional controls, CF-1, CF-10 and the every-agent-minimum granular controls), keeps any
+other proposed drop listed as "flagged for reviewer", runs `guard_narrative` over every free-text field, enforces length
+budgets (contextual text 220, why-here 120, 4 KPIs, 5 red flags; cut at a sentence boundary) and falls back to the canonical
+statement on any failure. Reports label it "Contextual text written by an LLM within fixed controls"; HTML keeps the
+canonical statement in a collapsed line, Markdown in an appendix, the PDF in the JSON only. It is on by default when a
+provider is available (`--no-contextualise` to turn it off; a toggle in the playground).
 The drafting prompt scores from the evidence in your text; anything the LLM infers goes into **Assumptions to confirm**
 (shown on the report), never into the description. Your original text is kept verbatim in `intake.source_text`, which
 appears only in the JSON export (`--format json`), not in the Markdown, HTML or PDF.
@@ -90,7 +109,12 @@ the result shows the visual two-page report with PDF / HTML / Markdown / JSON do
   PAN, IP addresses and URLs, plus any names you list (`--redact-terms "Acme,Project Falcon"`), before text is sent.
   Regex redaction is best effort: the playground shows the exact text that would be sent.
 - **No storage, logging or telemetry.** The library and playground keep inputs in memory for the session only; they do not
-  log prompts, responses or reports, use no caches or databases, and write files only where you ask (`--out`, downloads).
+  log prompts, responses or reports, use no databases, and write files only where you ask (`--out`, downloads). The only
+  cache is **opt-in and off by default**: `--cache DIR` (or `AG_LLM_CACHE=DIR`) stores the LLM's contextual-text response on
+  your disk under `sha256(intake + catalogue hash + model + prompt version)`, so a re-run gives the same text. Without it the
+  report says "LLM text may vary between runs; tier and controls do not."
+- **Audit record.** When an LLM is used, the JSON export carries `audit_record`: provider, model, prompt version, data
+  sha256, the validated LLM JSON, every validator action and a UTC timestamp.
   Streamlit usage statistics are disabled in `.streamlit/config.toml`. Tests check that generating a report writes nothing.
 - **Hosted deployments** set `AG_HOSTED=1`, which limits the provider to `none` (offline) unless the
   operator sets `AG_ALLOW_LLM=1`. Nothing entered is persisted.
@@ -112,7 +136,7 @@ Configuration is through environment variables (see `.env.example`); no keys liv
 ```bash
 # local, confidential
 ollama pull llama3.1
-agentic-gov assess --file my_usecase.txt --provider ollama --narrative
+agentic-gov assess --file my_usecase.txt --provider ollama          # contextual text on by default with a provider
 
 # a local OpenAI-compatible server (vLLM / LM Studio) stays confidential
 OPENAI_BASE_URL=http://localhost:8000/v1 AG_MODEL=my-model agentic-gov assess --file my_usecase.txt --provider openai
@@ -122,7 +146,7 @@ agentic-gov assess --file my_usecase.txt --provider anthropic --allow-remote --r
 
 # Claude on your Claude Pro / Max / Team subscription, no API key (remote, so --allow-remote is required)
 claude auth login                   # once
-agentic-gov assess --file my_usecase.txt --provider claude-code --allow-remote --narrative --yes --format all --out report
+agentic-gov assess --file my_usecase.txt --provider claude-code --allow-remote --yes --format all --out report --cache .agcache
 ```
 
 **claude-code provider.** It runs `claude -p --output-format json --tools "" --strict-mcp-config --setting-sources ""
@@ -139,17 +163,18 @@ To add another provider, subclass `agentic_governance.llm.providers.Provider` an
 ## How it works
 
 ```
-free text ──(optional LLM or offline keywords)──> draft Intake ──(you confirm/edit)──> rules engine ──> Assessment ──> Markdown / HTML
-                                                                                                   └──(optional LLM)──> summary (guarded)
+free text ──(optional LLM or offline keywords)──> draft Intake ──(you confirm/edit)──> rules engine (D1-D10, floors, GC + CF selection)
+   ──> Assessment ──(optional LLM: contextualise, one call)──> validate_contextual ──> Markdown / HTML / PDF / JSON (+ audit record)
 ```
 
 - `agentic_governance/intake.py`: the intake schema (agent type, role, autonomy, tools/actions, data sensitivity, sector,
   users affected, external/DPI connections, reversibility, vendor model, jurisdictions).
-- `agentic_governance/rules.py`: scoring over seven factors (0–18) gives Tier 1–4, with floors, e.g. decisions about
-  people or DPI connections are at least Tier 3; autonomous action in critical infrastructure is Tier 4. Then it ranks
-  failure categories, selects governance controls (tier plus conditions such as vendors, personal data, DPI, EU high-risk),
-  picks the must-have steps, maps CF controls, owners, cadence, regulatory hooks, red flags and the stop condition.
-  Weights and thresholds sit at the top of the file so a fork can recalibrate them.
+- `agentic_governance/dimensions.py`: D1-D10 derivation from the intake, the site's tier formula (thresholds in
+  `data/tier_formula.json`), overrides, the engine floors (each tied to the dimension it rests on), the binding rule,
+  the levers and the interaction setting.
+- `agentic_governance/rules.py`: ranks failure categories (each with one incident), selects governance controls (tier
+  plus conditions such as vendors, personal data, DPI, EU high-risk), picks the must-have steps, maps CF families and the
+  granular controls under them, owners, cadence, the RACI excerpt, regulatory hooks, red flags and the stop condition.
 - `agentic_governance/context.py`: agent-type profiles (risk emphasis, CF and GC pins, tier floors, red flags), provider /
   deployer obligations and framing, and the TRUSTABLE highlights with one-line reflections.
 - `agentic_governance/visual.py`, `report.py`, `pdf.py`: the visual language (palette violet #7B61FF, orange-red #E34A2C,
@@ -157,8 +182,14 @@ free text ──(optional LLM or offline keywords)──> draft Intake ──(yo
   each laid out as exactly two A4 pages.
 - `agentic_governance/scoring.py`: the "How this is scored" note, built from the engine's own weights and cut-offs (SCORING.md, page 2, playground).
 - `agentic_governance/policy.py`: the policy notice used in the README, playground, CLI and every report footer.
-- `agentic_governance/llm/narrative.py`: the summary gets only the result's facts, and `guard_narrative` removes any
-  sentence that names a different tier or a control that is not in the result.
+- `agentic_governance/llm/contextualise.py`: the contextualisation prompt (`contextualise-1`), `validate_contextual`,
+  the opt-in cache and the audit record. `llm/narrative.py`: `guard_narrative` removes any sentence that names a different
+  tier or a GC / CF id that is not in the result (the separate `--narrative` call is kept for compatibility).
+- `agentic_governance/llm/fixture_provider.py` and `scripts/eval_cases.py`: a recorded-response provider and the eval
+  scorecard (tier vs expected, share of controls with non-generic contextual text, validator interventions, page count,
+  optional LLM-as-judge rubric). `python scripts/eval_cases.py --fixtures --guides --judge` runs offline on the recorded
+  responses in `tests/fixtures/llm/` (synthetic, written by `make_fixtures.py`, not live LLM output);
+  `python scripts/eval_cases.py --provider claude-code --allow-remote --judge` runs it live.
 - `--use-case ID` / the playground's reference guide uses the curated steps from that guide; the tier still comes from the engine
   and the report warns if your intake scores differently.
 
@@ -172,27 +203,32 @@ python scripts/sync_from_tsx.py --check  # CI: fails if the JSON is out of date
 ```
 
 Files: `failure_categories.json` (18), `families.json` (10 families, 40 controls), `cf_families.json` (CF-1..14),
-`tiers.json`, `trustable.json`, `use_cases.json` (10 guides, each with an `intake` preset), `sources.json`, `reg_meta.json`,
-`owners.json`, `narrative.json`, `manifest.json` (TSX hash). A test checks that every reference guide's intake gets
-the same tier from the engine as the guide states.
+`cf_details.json` and `cf_controls.json` (the 66 granular technical controls, from `web/AgenticControlsPage.tsx`),
+`dimensions.json` (D1-D10: the site's score-0 and score-3 anchors verbatim; the score-1 and score-2 anchors are marked
+"interpolated (owner to confirm)"), `tier_formula.json`, `incidents.json` (the 78-incident register with failure
+categories and evidence grades), `site_routes.json` (hash routes for deep links), `raci.json` (9 actors x 12 activities),
+`interaction_settings.json`, `tiers.json`, `trustable.json`, `use_cases.json` (10 guides, each with an `intake` preset),
+`sources.json`, `reg_meta.json`, `owners.json`, `narrative.json`, `manifest.json` (TSX hash). The framework data is
+shared under the same Apache 2.0 licence as the code. A test checks that every reference guide's intake gets the same
+tier from the engine as the guide states.
 
 `tests/fixtures/cases/` holds the six end-to-end test cases from the hybrid-engine brief (free text plus a reviewed
-intake each). Tests check closest-guide matching, people-facing control fit and EU Annex III hooks on them; their tiers
-are not asserted until the D1–D10 rescoring lands.
+intake each); tests assert their expected tiers (T3, T4, T3, T4, T2, T4).
 
 ## Layout
 
 ```
-agentic_governance/   core: data, intake, rules, context, visual, report, pdf, policy, redact, cli; llm/ providers, extract, narrative
+agentic_governance/   core: data, intake, dimensions, rules, context, visual, report, pdf, scoring, evaluation, policy, redact, cli;
+                      llm/ providers, extract, contextualise, narrative, fixture_provider
 app.py                entry point for `streamlit run app.py`
 Dockerfile            optional local container for the playground
 .github/workflows/    ci.yml (tests + data check)
-scripts/              sync_from_tsx.py
+scripts/              sync_from_tsx.py, eval_cases.py
 data (in package)     agentic_governance/data/*.json, synced from the TSX
 playground/app.py     Streamlit playground
 examples/             sample text, intake JSON, custom provider, output/ sample reports
 tests/                offline pytest suite
-web/                  GovernanceControlsPage.tsx (source of truth)
+web/                  GovernanceControlsPage.tsx and AgenticControlsPage.tsx (source of truth)
 ```
 
 ## Status and licence

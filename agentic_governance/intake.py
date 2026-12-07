@@ -67,6 +67,13 @@ REVERSIBILITY = {
     "partly_reversible": "Partly reversible or can be stopped",
     "irreversible": "Hard or impossible to reverse",
 }
+INTERACTION = {
+    "agent_to_agent": "Agent-to-agent: works with other agents or automated counterparties",
+    "agent_to_business": "Agent-to-business: works inside or between organisations' processes",
+    "agent_to_consumer": "Agent-to-consumer: deals with or decides about individual people",
+}
+DIMENSION_CODES = [f"D{n}" for n in range(1, 11)]
+CAPABILITY_KEYS = ("autonomy", "actions", "reversibility", "data_sensitivity", "users_affected", "external_connections")
 JURISDICTIONS = {"IN": "India", "EU": "European Union", "SG": "Singapore", "HK": "Hong Kong SAR", "US": "United States", "UK": "United Kingdom"}
 
 CHOICES = {
@@ -78,7 +85,7 @@ CHOICES = {
     "users_affected": USERS,
     "reversibility": REVERSIBILITY,
 }
-MULTI = {"actions": ACTIONS, "external_connections": CONNECTIONS, "jurisdictions": JURISDICTIONS}
+MULTI = {"actions": ACTIONS, "external_connections": CONNECTIONS, "jurisdictions": JURISDICTIONS, "interaction_setting": INTERACTION}
 
 
 class IntakeError(ValueError):
@@ -106,6 +113,14 @@ class Intake:
     # The user's original free text, verbatim. Kept for the JSON export / audit only; it is not
     # rendered in the Markdown, HTML or PDF reports and is not sent to an LLM by the narrative step.
     source_text: str = ""
+    # D1-D10 scores (0-3) given explicitly (e.g. proposed by the LLM with an evidence quote and confirmed by the
+    # user). Missing dimensions are derived from the fields above; see agentic_governance.dimensions.
+    dimensions: dict = field(default_factory=dict)
+    dimension_rationale: dict = field(default_factory=dict)   # {Dn: short reason}
+    dimension_evidence: dict = field(default_factory=dict)    # {Dn: verbatim quote from the source text}
+    interaction_setting: list[str] = field(default_factory=list)  # derived when empty
+    # Per-capability tiering (behind a flag): [{name, autonomy?, actions?, reversibility?, ...}]
+    capabilities: list = field(default_factory=list)
 
     def validate(self) -> "Intake":
         errs = []
@@ -120,6 +135,27 @@ class Intake:
             errs.append("actions must not be empty")
         if not isinstance(self.assumptions, list) or not all(isinstance(x, str) for x in self.assumptions):
             errs.append("assumptions must be a list of strings")
+        if not isinstance(self.dimensions, dict):
+            errs.append("dimensions must be an object {D1..D10: 0-3}")
+        else:
+            for k, v in self.dimensions.items():
+                if k not in DIMENSION_CODES or not isinstance(v, int) or isinstance(v, bool) or not 0 <= v <= 3:
+                    errs.append(f"dimensions[{k!r}]={v!r}: use D1..D10 with an integer 0-3")
+        for name in ("dimension_rationale", "dimension_evidence"):
+            if not isinstance(getattr(self, name), dict):
+                errs.append(f"{name} must be an object {{Dn: text}}")
+        if not isinstance(self.capabilities, list) or not all(isinstance(c, dict) and c.get("name") for c in self.capabilities):
+            errs.append("capabilities must be a list of objects with a name")
+        else:
+            for c in self.capabilities:
+                for k in CAPABILITY_KEYS:
+                    if k not in c:
+                        continue
+                    allowed = CHOICES.get(k) or MULTI.get(k)
+                    vals = c[k] if isinstance(c[k], list) else [c[k]]
+                    bad = [v for v in vals if v not in allowed]
+                    if bad:
+                        errs.append(f"capability {c['name']!r}: {k} has unknown values {bad}")
         if errs:
             raise IntakeError("; ".join(errs))
         return self
@@ -153,6 +189,36 @@ class Intake:
                 obj.jurisdictions = ["IN"]
             obj.assumptions = [" ".join(str(x).split())[:240] for x in (obj.assumptions or []) if str(x).strip()][:8]
             obj.source_text = obj.source_text if isinstance(obj.source_text, str) else ""
+            dims = obj.dimensions if isinstance(obj.dimensions, dict) else {}
+            clean = {}
+            for k, v in dims.items():
+                try:
+                    n = int(v)
+                except (TypeError, ValueError):
+                    continue
+                if k in DIMENSION_CODES and 0 <= n <= 3:
+                    clean[k] = n
+            obj.dimensions = clean
+            for name in ("dimension_rationale", "dimension_evidence"):
+                val = getattr(obj, name)
+                setattr(obj, name, {k: " ".join(str(t).split())[:240] for k, t in (val.items() if isinstance(val, dict) else [])
+                                    if k in DIMENSION_CODES and str(t).strip()})
+            caps = []
+            for c in obj.capabilities if isinstance(obj.capabilities, list) else []:
+                if not isinstance(c, dict) or not c.get("name"):
+                    continue
+                cc = {"name": str(c["name"])[:80]}
+                for k in CAPABILITY_KEYS:
+                    if k in c:
+                        allowed = CHOICES.get(k) or MULTI.get(k)
+                        if isinstance(c[k], list):
+                            vals = [v for v in c[k] if v in allowed]
+                            if vals:
+                                cc[k] = vals
+                        elif c[k] in allowed:
+                            cc[k] = c[k]
+                caps.append(cc)
+            obj.capabilities = caps[:8]
         return obj.validate()
 
 
@@ -167,6 +233,13 @@ def schema_for_prompt() -> str:
     lines.append('  agent_type: coding = coding agents; engineered = built with code and agentic AI frameworks; '
                  'platform = created via the UI of an AI platform; open = open / ambient autonomous agents such as Hermes or OpenClaw')
     lines.append('  role: provider = builds or offers the agent or platform to others; deployer = uses it in its own organisation; both')
+    lines.append('  dimensions: optional object {D1..D10: 0-3} for the NASSCOM contextual risk dimensions (D1 autonomy, D2 impact, '
+                 'D3 reversibility, D4 scale, D5 user exposure, D6 data, D7 tools, D8 environment, D9 sector, D10 consequences); '
+                 'include only dimensions the text gives evidence for')
+    lines.append('  dimension_evidence: object {Dn: a short verbatim quote from the text}; REQUIRED for every dimension you score 2 or 3 '
+                 '(a score of 2 or 3 without a quote from the text is discarded)')
+    lines.append('  dimension_rationale: object {Dn: one short reason}')
+    lines.append('  interaction_setting: list of agent_to_agent, agent_to_business, agent_to_consumer (who the agent deals with)')
     lines.append('  assumptions: list of short strings, one per value you chose without direct evidence in the text '
                  '(say what you assumed and why); empty list if every value is supported by the text')
     return "\n".join(lines)

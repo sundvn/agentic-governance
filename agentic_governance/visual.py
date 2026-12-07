@@ -9,7 +9,7 @@ from __future__ import annotations
 from html import escape as e
 
 from .intake import ACTIONS, AGENT_TYPES_SHORT, CONNECTIONS, JURISDICTIONS, SECTORS
-from .rules import Assessment, W_ACTION, W_CONN, W_SECTOR
+from .rules import Assessment
 
 VIOLET, RED, MAGENTA, INK, GREY, PANEL = "#7B61FF", "#E34A2C", "#C04BD6", "#121214", "#D0CCDA", "#E8E6F0"
 SERIES = [VIOLET, RED, MAGENTA, INK, GREY]
@@ -39,30 +39,16 @@ CONN_SHORT = {"internet": "Web", "third_party_apis": "3rd-party APIs", "external
 ROLE_SHORT = {"deployer": "Deployer", "provider": "Provider", "both": "Provider + Deployer"}
 
 
-def factors(i: dict) -> list[dict]:
-    """Ordinal factors as level meters: {label, levels, sel}. sel is the 0-based selected level."""
-    tool_lv = max(W_ACTION[a] for a in i["actions"])
-    conn_lv = max([W_CONN[c] for c in i["external_connections"]] or [0])
-    sec = SECTORS[i["sector"]].split(" (")[0].split(" / ")[0]
-    rows = [
-        ("Autonomy", ["Suggests", "Approve each", "Within limits", "Broad"],
-         ["suggest", "approve_each", "act_within_limits", "fully_autonomous"].index(i["autonomy"])),
-        ("Reversibility", ["Reversible", "Partly", "Irreversible"],
-         ["reversible", "partly_reversible", "irreversible"].index(i["reversibility"])),
-        ("Tools & actions", ["Read", "Write / message", "Code / prod", "Money / people"], tool_lv),
-        ("Data sensitivity", ["Public", "Internal", "Confidential", "Personal", "Sensitive"],
-         ["public", "internal", "confidential", "personal", "sensitive_personal"].index(i["data_sensitivity"])),
-        ("Users affected", ["Small team", "Internal", "Few external", "Public", "Citizens"],
-         ["internal_small", "internal_large", "external_small", "external_large", "citizens_at_scale"].index(i["users_affected"])),
-        ("Sector", ["Low", "Moderate", "High", "Critical"], W_SECTOR[i["sector"]]),
-        ("External / DPI", ["None", "Web / APIs", "Agents / DPI"], conn_lv),
-    ]
+SCORE_WORDS = ["None / low", "Limited", "Substantial", "High"]
+
+
+def factors(a: Assessment) -> list[dict]:
+    """D1-D10 as level meters: {code, label, levels, sel, color, override, hit}. sel is the score (0-3)."""
     out = []
-    for label, levels, sel in rows:
-        lv = list(levels)
-        if label == "Sector":
-            lv[sel] = sec
-        out.append({"label": label, "levels": lv, "sel": sel, "color": severity_color(sel / (len(levels) - 1) if len(levels) > 1 else 0)})
+    for d in a.dimensions:
+        out.append({"code": d["code"], "label": f"{d['code']} {d['name']}", "levels": SCORE_WORDS, "sel": d["score"],
+                    "color": severity_color(d["score"] / 3), "override": d["override"], "hit": d.get("override_hit", False),
+                    "source": d.get("source", "derived")})
     return out
 
 
@@ -85,9 +71,13 @@ def score_segments(a: Assessment) -> list[dict]:
 
 
 def coverage(a: Assessment) -> list[dict]:
-    parts = [("TRUSTABLE", len(a.trustable)), ("Risks", len(a.categories)), ("Governance (GC)", len(a.steps)), ("Technical (CF)", len(a.cf))]
+    n_gc = len(a.steps) + len(a.also_applies) + len(a.suggested)
+    n_g = sum(len(c.get("controls", [])) for c in a.cf)
+    parts = [("TRUSTABLE", len(a.trustable)), ("Risks", len(a.categories)), ("Governance GC", n_gc),
+             ("CF families", len(a.cf)), ("Granular CF", n_g)]
     tot = sum(n for _, n in parts) or 1
-    return [{"label": l, "n": n, "pct": round(100 * n / tot), "color": SERIES[k]} for k, (l, n) in enumerate(parts)]
+    cols = [VIOLET, RED, MAGENTA, INK, "#8A829E"]
+    return [{"label": l, "n": n, "pct": round(100 * n / tot), "color": cols[k]} for k, (l, n) in enumerate(parts)]
 
 
 # ------------------------------------------------------------------ SVG
@@ -119,7 +109,8 @@ def meter_svg(f: dict, x: float, y: float, w: float, h: float = 13) -> str:
     """One factor as a segmented meter: segments up to the selected level filled, the selected one labelled."""
     n = len(f["levels"])
     sw = w / n
-    out = [_t(x, y - 3, f["label"].upper(), 8, "#4A4560", weight=700)]
+    lab = f["label"].upper() + ("  ◆ OVERRIDE AT 3" if f.get("hit") else ("  ◇" if f.get("override") else ""))
+    out = [_t(x, y - 3, lab, 8, RED if f.get("hit") else "#4A4560", weight=700)]
     for k in range(n):
         filled = k <= f["sel"]
         fill = f["color"] if filled else GREY
@@ -132,35 +123,32 @@ def meter_svg(f: dict, x: float, y: float, w: float, h: float = 13) -> str:
 
 
 def profile_svg(a: Assessment, width: int = 760) -> str:
-    """Context profile under a quarter page: score composition bar + seven level meters + coverage bar."""
-    i = a.intake
+    """D1-D10 profile: sum composition bar + ten 0-3 meters (override dimensions marked) + coverage bar."""
     segs = score_segments(a)
-    fs = factors(i)
-    H = 190
+    fs = factors(a)
+    H = 226
     p = [f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {H}' width='100%' role='img' "
-         f"aria-label='Context profile' font-family=\"{FONT}\">",
+         f"aria-label='D1-D10 profile' font-family=\"{FONT}\">",
          f"<rect x='0' y='0' width='{width}' height='{H}' rx='10' fill='{PANEL}'/>"]
-    p.append(_t(14, 13, f"WHAT DRIVES THE TIER · score {a.score}/18 · Tier {a.tier} {a.tier_name}", 8.5, "#4A4560", weight=700))
+    p.append(_t(14, 13, f"D1-D10 CONTEXTUAL RISK PROFILE · sum {a.score}/30 · Tier {a.tier} {a.tier_name} · ◇ override dimension (◆ = at 3)", 8.5, "#4A4560", weight=700))
     if segs:
         p.append(segbar_svg(segs, 14, 52, width - 28, 18))
-    else:
-        p.append(f"<rect x='14' y='52' width='{width - 28}' height='18' fill='{GREY}'/>" + _t(width / 2, 65, "No scoring factors", 9, INK, "middle"))
     colw = (width - 28 - 24) / 2
     for k, f in enumerate(fs):
-        col, row = (0, k) if k < 4 else (1, k - 4)
-        p.append(meter_svg(f, 14 + col * (colw + 24), 90 + row * 25, colw))
+        col, row = (0, k) if k < 5 else (1, k - 5)
+        p.append(meter_svg(f, 14 + col * (colw + 24), 92 + row * 25, colw))
     cov = coverage(a)
-    cx, cw = 14 + colw + 24, colw
-    p.append(_t(cx, 90 + 3 * 25 - 3, "REPORT COVERAGE", 8, "#4A4560", weight=700))
+    cx, cw, cy = 14, width - 28, 92 + 5 * 25 + 4
+    p.append(_t(cx, cy - 3, "REPORT COVERAGE", 8, "#4A4560", weight=700))
     tot = sum(c["n"] for c in cov) or 1
     xx = cx
     for c in cov:
         sw = cw * c["n"] / tot
-        p.append(f"<rect x='{xx:.1f}' y='{90 + 3 * 25:.1f}' width='{max(sw - 1.5, .5):.1f}' height='13' fill='{c['color']}'/>")
-        lab = f"{c['label'].split(' (')[0]} {c['n']}"
+        p.append(f"<rect x='{xx:.1f}' y='{cy:.1f}' width='{max(sw - 1.5, .5):.1f}' height='13' fill='{c['color']}'/>")
+        lab = f"{c['label']} {c['n']}"
         lab = lab if len(lab) * 5.0 < sw - 4 else (c["label"][0] + str(c["n"]) if sw > 16 else "")
         if lab:
-            p.append(_t(xx + sw / 2, 90 + 3 * 25 + 9.7, lab, 8, text_on(c["color"]), "middle", 700))
+            p.append(_t(xx + sw / 2, cy + 9.7, lab, 8, text_on(c["color"]), "middle", 700))
         xx += sw
     p.append("</svg>")
     return "".join(p)
@@ -199,14 +187,16 @@ def chips_md(i: dict) -> str:
     return " ".join(f"`{g}: {t}`" for g, t, _c in chips(i))
 
 
-def meters_md(i: dict) -> list[str]:
-    """Text level meters for Markdown, e.g. Autonomy ■■■□ Within limits."""
+def meters_md(a: Assessment) -> list[str]:
+    """D1-D10 as text meters for Markdown, e.g. D3 Reversibility ■■■■ 3 (override)."""
     rows = []
-    for f in factors(i):
-        n = len(f["levels"])
-        bar = "■" * (f["sel"] + 1) + "□" * (n - f["sel"] - 1)
-        rows.append(f"| {f['label']} | {bar} | {f['levels'][f['sel']]} |")
-    return ["| Factor | Level | Selected |", "|---|---|---|"] + rows
+    for d in a.dimensions:
+        bar = "■" * (d["score"] + 1) + "□" * (3 - d["score"])
+        ov = "**override at 3**" if d.get("override_hit") else ("override dimension" if d["override"] else "")
+        src = "" if d["source"] == "derived" else " (from intake)"
+        rows.append(f"| {d['code']} {d['name']} | {bar} {d['score']}{src} | {ov} | {d['anchor']}" +
+                    (" _(interpolated anchor; owner to confirm)_" if d["anchor_source"] != "site" else "") + " |")
+    return ["| Dimension | Score (0-3) | Override | Anchor for this score |", "|---|---|---|---|"] + rows
 
 
 def jurisdiction_names(i: dict) -> str:

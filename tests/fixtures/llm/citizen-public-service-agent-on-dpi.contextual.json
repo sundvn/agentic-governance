@@ -1,0 +1,136 @@
+{
+ "controls": [
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the citizen / public-service agent on DPI a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "GC-6.4",
+   "contextual_text": "Verify independently that the citizen / public-service agent on DPI cannot exceed its limits on the DPI rails.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "GC-6.3",
+   "contextual_text": "Have an independent party verify the citizen / public-service agent on DPI's controls before go-live.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "GC-9.1",
+   "contextual_text": "Tell citizens at population scale when the citizen / public-service agent on DPI is involved and on whose behalf it acts.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "GC-9.2",
+   "contextual_text": "Give citizens at population scale a fast route to a person and a way to contest what the citizen / public-service agent on DPI decided.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "GC-5.3",
+   "contextual_text": "Report any action the citizen / public-service agent on DPI takes outside its approved scope, even if harmless.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "GC-8.3",
+   "contextual_text": "Preserve logs from every provider the citizen / public-service agent on DPI touches on the DPI rails, linked by one trace.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "GC-10.4",
+   "contextual_text": "Take part in sector-level discovery of vulnerabilities affecting agents like the citizen / public-service agent on DPI.",
+   "why_here": "It delivers public services for citizens at population scale.",
+   "evidence": "Helps citizens apply for and track public services,"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the citizen / public-service agent on DPI its own credentialed identity so every call to the DPI rails is attributable.",
+   "why_here": "interacts with external agents or DPI"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the citizen / public-service agent on DPI to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "reaches the internet or DPI"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the citizen / public-service agent on DPI takes against policy at the gateway before it delivers public services.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the citizen / public-service agent on DPI's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the citizen / public-service agent on DPI's inputs, tool calls and outputs with one trace id across the DPI rails.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the citizen / public-service agent on DPI's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the citizen / public-service agent on DPI with its owner, purpose, tools and tier; nothing unregistered reaches the DPI rails.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the citizen / public-service agent on DPI's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the citizen / public-service agent on DPI may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the citizen / public-service agent on DPI can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the citizen / public-service agent on DPI is retired, revoke its access to the DPI rails and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [
+   {
+    "id": "GC-7.4",
+    "reason": "Worth a look given how the citizen / public-service agent on DPI delivers public services."
+   }
+  ],
+  "drop": [
+   {
+    "id": "GC-2.1",
+    "reason": "Ownership seems covered elsewhere."
+   }
+  ]
+ },
+ "owner_role": "Programme head (named official)",
+ "kpis": [
+  "Share of citizen / public-service agent on DPI actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The citizen / public-service agent on DPI acts on the DPI rails without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed citizens at population scale are affected as described."
+ ],
+ "summary": "The citizen / public-service agent on DPI delivers public services for citizens at population scale and is assessed at Tier 4. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the DPI rails. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

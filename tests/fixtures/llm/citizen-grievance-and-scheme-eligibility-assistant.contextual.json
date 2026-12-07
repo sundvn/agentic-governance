@@ -1,0 +1,147 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the citizen grievance and scheme eligibility assistant must never do for citizens at population scale and find any copies running outside the register.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-1.4",
+   "contextual_text": "Review the citizen grievance and scheme eligibility assistant's impact on citizens at population scale before launch, including who could be treated unfairly.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the citizen grievance and scheme eligibility assistant, record its intake and confirm the tier before it shapes decisions about people.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the citizen grievance and scheme eligibility assistant a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-3.1",
+   "contextual_text": "Check the vendors and components behind the citizen grievance and scheme eligibility assistant before it connects to the DPI rails.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-5.2",
+   "contextual_text": "Map which regulator clocks start if the citizen grievance and scheme eligibility assistant misbehaves on the DPI rails, and who files.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-6.3",
+   "contextual_text": "Have an independent party verify the citizen grievance and scheme eligibility assistant's controls before go-live.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-6.4",
+   "contextual_text": "Verify independently that the citizen grievance and scheme eligibility assistant cannot exceed its limits on the DPI rails.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "GC-8.1",
+   "contextual_text": "Keep an inventory record for the citizen grievance and scheme eligibility assistant: owner, purpose, tools, tier and approvals.",
+   "why_here": "It shapes decisions about people for citizens at population scale.",
+   "evidence": "Citizen grievance and scheme eligibility assistant for a"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the citizen grievance and scheme eligibility assistant its own credentialed identity so every call to the DPI rails is attributable.",
+   "why_here": "interacts with external agents or DPI"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the citizen grievance and scheme eligibility assistant to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "reaches the internet or DPI"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the citizen grievance and scheme eligibility assistant takes against policy at the gateway before it shapes decisions about people.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the citizen grievance and scheme eligibility assistant's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the citizen grievance and scheme eligibility assistant's inputs, tool calls and outputs with one trace id across the DPI rails.",
+   "why_here": "handles sensitive personal data"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the citizen grievance and scheme eligibility assistant's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the citizen grievance and scheme eligibility assistant with realistic attacks on how it shapes decisions about people before each release.",
+   "why_here": "decides about people or delivers public services"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the citizen grievance and scheme eligibility assistant with its owner, purpose, tools and tier; nothing unregistered reaches the DPI rails.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the citizen grievance and scheme eligibility assistant's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-5",
+   "contextual_text": "Run the citizen grievance and scheme eligibility assistant's code in a sandbox with no route to production data unless approved.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the citizen grievance and scheme eligibility assistant may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the citizen grievance and scheme eligibility assistant can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the citizen grievance and scheme eligibility assistant is retired, revoke its access to the DPI rails and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": [
+   {
+    "id": "GC-2.1",
+    "reason": "Ownership seems covered elsewhere."
+   }
+  ]
+ },
+ "owner_role": "Programme head (named official)",
+ "kpis": [
+  "Share of citizen grievance and scheme eligibility assistant actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The citizen grievance and scheme eligibility assistant acts on the DPI rails without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed citizens at population scale are affected as described."
+ ],
+ "summary": "The citizen grievance and scheme eligibility assistant shapes decisions about people for citizens at population scale and is assessed at Tier 4. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around the DPI rails. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

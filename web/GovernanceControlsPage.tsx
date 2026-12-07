@@ -2948,6 +2948,2293 @@ export const GOV_NARRATIVE: string[] = [
 // Lookups and helpers
 // ===========================================================================
 
+// ===========================================================================
+// Phase 2 data: dimensions, tier formula, incidents, routes, RACI, interaction settings
+// (JSON literals; exported by agentic-governance-py/scripts/sync_from_tsx.py)
+// ===========================================================================
+
+export interface GovDimensionAnchor { score: number; text: string; source: string; }
+export interface GovDimension { code: string; name: string; question: string; factors: string[]; desc: string; override: boolean;
+  overrideTrigger: string; overrideNote: string; implication: string; linkedCF: string[]; anchors: GovDimensionAnchor[]; }
+/** D1-D10 contextual risk dimensions (site). Score 0 and 3 anchors are the site's text; 1 and 2 are interpolated (owner to confirm). */
+export const GOV_DIMENSIONS: GovDimension[] = [
+  {
+    "code": "D1",
+    "name": "Autonomy",
+    "question": "How independently can the agent act?",
+    "factors": [
+      "Assist → Recommend → Decide → Act",
+      "Execute without approval",
+      "Delegate to other agents",
+      "Operate continuously"
+    ],
+    "desc": "How independently the agent acts across the Assist → Recommend → Decide → Act spectrum, delegates to sub-agents, or operates continuously.",
+    "override": false,
+    "overrideTrigger": "Unattended continuous execution loop with sub-agent delegation",
+    "overrideNote": "Continuous autonomous operation escalates trajectory monitoring, execution budgets, and kill-switch requirements.",
+    "implication": "Runtime monitoring and kill-switches",
+    "linkedCF": [
+      "CF-9",
+      "CF-11",
+      "CF-13"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Assist / Recommend with mandatory step approval",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Decide & Act continuously without approval or delegate to sub-agents",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D2",
+    "name": "Impact",
+    "question": "What could happen if it fails?",
+    "factors": [
+      "Financial",
+      "Operational & safety",
+      "Privacy & security",
+      "Reputational & legal"
+    ],
+    "desc": "Potential financial, operational & physical safety, privacy & security, and reputational or legal harm if the system fails.",
+    "override": true,
+    "overrideTrigger": "Severe financial loss, physical safety hazard, or critical operational outage",
+    "overrideNote": "High financial or physical safety risks trigger automatic single-dimension elevation to minimum Tier 3.",
+    "implication": "Stricter pre-deployment validation",
+    "linkedCF": [
+      "CF-5",
+      "CF-9",
+      "CF-12"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Minor internal inconvenience; zero safety, financial, or privacy loss",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Severe financial, operational, physical safety, privacy, or legal harm",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D3",
+    "name": "Reversibility",
+    "question": "Can the consequences be undone?",
+    "factors": [
+      "Can action be cancelled?",
+      "Can data/transaction be reversed?",
+      "Can affected parties be identified?",
+      "Is the harm permanent?"
+    ],
+    "desc": "Whether an action can be cancelled, data or transactions reversed, affected parties identified, or whether harm is permanent.",
+    "override": true,
+    "overrideTrigger": "Permanent database purge, unrecoverable financial transfer, or irreversible external action",
+    "overrideNote": "Irreversible deletion, unrecoverable transactions, or permanent harm forces minimum Tier 3 assurance.",
+    "implication": "Human-in-the-loop final approval for irreversible actions",
+    "linkedCF": [
+      "CF-5",
+      "CF-8",
+      "CF-9"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Read-only queries or easily cancelled/rolled-back state",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Permanent data deletion, unrecoverable wire transfer, or irreversible harm",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D4",
+    "name": "Scale",
+    "question": "How many people, systems or transactions could be affected?",
+    "factors": [
+      "Individual",
+      "Team / Department",
+      "Organization",
+      "Ecosystem / Public"
+    ],
+    "desc": "Number of people, connected systems, or transactions affected—from an individual or team to organization-wide or public ecosystems.",
+    "override": false,
+    "overrideTrigger": "Public ecosystem-wide or mass multi-system transaction blast radius",
+    "overrideNote": "Organization-wide or public ecosystem reach requires automated systemic risk tracking, staged rollouts, and correlated audit logs.",
+    "implication": "Automated systemic risk tracking",
+    "linkedCF": [
+      "CF-1",
+      "CF-10",
+      "CF-11"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Single internal individual or isolated test workflow",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Organization-wide, multi-system, or public ecosystem blast radius",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D5",
+    "name": "Users",
+    "question": "Who uses or is affected by the agent?",
+    "factors": [
+      "Internal users",
+      "External users",
+      "Vulnerable groups",
+      "Stakeholders"
+    ],
+    "desc": "Who uses or is affected by the agent across internal staff, external customers, vulnerable groups, and unconsenting stakeholders.",
+    "override": true,
+    "overrideTrigger": "Autonomous actions affecting vulnerable groups, minors, or unconsenting third parties",
+    "overrideNote": "Exposure to vulnerable groups or external stakeholders mandates oversight matched to user capacity, bias/fairness testing, and plain-language consent.",
+    "implication": "Bias/fairness testing for vulnerable groups & capacity-matched oversight",
+    "linkedCF": [
+      "CF-1",
+      "CF-9",
+      "CF-12"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Trained internal technical operators able to verify outputs",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "External consumers, vulnerable groups, minors, or unconsenting third parties",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D6",
+    "name": "Data",
+    "question": "What data does the agent access, process or generate?",
+    "factors": [
+      "Sensitivity of data",
+      "Volume of data",
+      "Personal / confidential data",
+      "Data shared externally"
+    ],
+    "desc": "Sensitivity and volume of data accessed, processed, or generated, including personal/confidential records and external data sharing.",
+    "override": true,
+    "overrideTrigger": "Direct access to unredacted personal/PII, enterprise secrets, or external data sharing",
+    "overrideNote": "Personal or confidential data triggers DPDPA 2023 purpose binding, secrets isolation, DLP labels, and default-deny egress.",
+    "implication": "Privacy and security audits",
+    "linkedCF": [
+      "CF-1",
+      "CF-4",
+      "CF-5",
+      "CF-6",
+      "CF-14"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Public or non-sensitive synthetic documentation",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "High-volume personal/PII, confidential, regulated, or externally shared data",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D7",
+    "name": "Tools",
+    "question": "What capabilities and external systems can it invoke?",
+    "factors": [
+      "External tools & APIs",
+      "System permissions",
+      "Data modification capability",
+      "Automation depth"
+    ],
+    "desc": "External tools and APIs reachable, depth of system permissions, data modification capability, and automation depth.",
+    "override": true,
+    "overrideTrigger": "Direct CLI/shell execution or privileged write permissions on production APIs",
+    "overrideNote": "Privileged system permissions or production data modification trigger signed tool allowlists, JIT credentials, and policy-as-code at the gateway.",
+    "implication": "Granular permissioning and API security",
+    "linkedCF": [
+      "CF-3",
+      "CF-7",
+      "CF-8"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Read-only search or static deterministic calculators",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Privileged external APIs, shell/CLI execution, production state modification",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D8",
+    "name": "Environment",
+    "question": "Where and under what operating conditions does it function?",
+    "factors": [
+      "Production / Non-production",
+      "Dynamic / Static environment",
+      "Connectivity & reliability",
+      "Regulatory environment"
+    ],
+    "desc": "Operating conditions across production vs non-production, dynamic vs static inputs, connectivity & reliability, and regulatory context.",
+    "override": false,
+    "overrideTrigger": "Live production exposed to untrusted external inputs alongside state-changing authority",
+    "overrideNote": "Dynamic live production operating conditions require isolated VM sandboxing, default-deny egress, and continuous adaptive testing.",
+    "implication": "Continuous adaptive testing",
+    "linkedCF": [
+      "CF-5",
+      "CF-6",
+      "CF-11",
+      "CF-12"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Static non-production sandbox with controlled inputs",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Dynamic live production with open connectivity, untrusted inputs & strict regulation",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D9",
+    "name": "Sector",
+    "question": "What domain and sector-specific considerations apply?",
+    "factors": [
+      "Industry regulations",
+      "Sector risks",
+      "Domain criticality",
+      "Compliance obligations"
+    ],
+    "desc": "Industry regulations, sector-specific risks, domain criticality, and statutory compliance obligations (DPDPA, RBI FREE-AI, CERT-In).",
+    "override": true,
+    "overrideTrigger": "Deployment in critical national infrastructure, clinical medicine, or regulated banking",
+    "overrideNote": "Regulated high-criticality domains (banking, healthcare, critical infrastructure) enforce mandatory legal compliance mapping and supervisory auditability.",
+    "implication": "Legal compliance mapping",
+    "linkedCF": [
+      "CF-1",
+      "CF-9",
+      "CF-10"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Unregulated low-criticality internal productivity workflow",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Regulated high-criticality sector (banking/RBI, healthcare, critical infrastructure)",
+        "source": "site"
+      }
+    ]
+  },
+  {
+    "code": "D10",
+    "name": "Consequences",
+    "question": "What are the resulting effects?",
+    "factors": [
+      "Business impact",
+      "Individual impact",
+      "Societal impact",
+      "Long-term implications"
+    ],
+    "desc": "Resulting downstream effects across business impact, individual impact, societal impact, and long-term systemic implications.",
+    "override": true,
+    "overrideTrigger": "Material harm to individual rights, cascading societal harm, or systemic disruption",
+    "overrideNote": "Cascading individual or societal consequences require longitudinal impact assessments, pre-deployment red-teaming, and containment playbooks.",
+    "implication": "Longitudinal impact assessments",
+    "linkedCF": [
+      "CF-1",
+      "CF-12",
+      "CF-13"
+    ],
+    "anchors": [
+      {
+        "score": 0,
+        "text": "Transient localized task error with no downstream spillover",
+        "source": "site"
+      },
+      {
+        "score": 1,
+        "text": "Limited: closer to the score-0 anchor; some exposure, bounded or occasional.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 2,
+        "text": "Substantial: closer to the score-3 anchor, but bounded, supervised or recoverable.",
+        "source": "interpolated (owner to confirm)"
+      },
+      {
+        "score": 3,
+        "text": "Severe business, individual rights, societal, or compounding long-term harm",
+        "source": "site"
+      }
+    ]
+  }
+];
+
+/** Site tier calculator: sum of D1-D10 (0-30) with thresholds; any override dimension at 3 forces at least Tier 3. */
+export const GOV_TIER_FORMULA: { source: string; max: number; thresholds: { min: number; tier: number }[]; overrideScore: number; overrideMinTier: number; bands: { tier: number; name: string; range: string }[] } = {
+  "source": "site tier calculator (sum of D1-D10)",
+  "max": 30,
+  "thresholds": [
+    {
+      "min": 24,
+      "tier": 4
+    },
+    {
+      "min": 16,
+      "tier": 3
+    },
+    {
+      "min": 8,
+      "tier": 2
+    },
+    {
+      "min": 0,
+      "tier": 1
+    }
+  ],
+  "overrideScore": 3,
+  "overrideMinTier": 3,
+  "bands": [
+    {
+      "tier": 1,
+      "name": "Baseline / Guarded",
+      "range": "Score 0–7"
+    },
+    {
+      "tier": 2,
+      "name": "Managed / Enterprise",
+      "range": "Score 8–15"
+    },
+    {
+      "tier": 3,
+      "name": "High-Assurance / Critical",
+      "range": "Score 16–23 (or any Single Dimension = 3)"
+    },
+    {
+      "tier": 4,
+      "name": "Autonomous High-Stakes / Extreme",
+      "range": "Score 24–30 (or multiple critical overrides)"
+    }
+  ]
+};
+
+export interface GovIncident { id: string; aiid: string; title: string; date: string; status: string; failures: number[]; why: string; url: string; grade: string; }
+/** Incident register (78 incidents mapped to failure categories F1-F18, with evidence grade). */
+export const INCIDENT_REGISTER: GovIncident[] = [
+  {
+    "id": "1",
+    "aiid": "1424",
+    "title": "Claude Code agent deleted DataTalks.Club production infrastructure via Terraform",
+    "date": "Feb 2026",
+    "status": "AIID",
+    "failures": [
+      1,
+      2,
+      6,
+      12,
+      13,
+      14
+    ],
+    "why": "[1] Agent held credentials able to destroy production and its backups; [2] Acted beyond the intended task scope; [6] Ran destructive Terraform operations; [12] No approval step before an irreversible destroy; [13] Production infrastructure, database and snapshots lost; [14] No read-only default or change control for agent infra work",
+    "url": "https://incidentdatabase.ai/cite/1424/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "2",
+    "aiid": "1469",
+    "title": "Cursor agent (Claude Opus 4.6) deleted PocketOS production database",
+    "date": "Apr 2026",
+    "status": "AIID",
+    "failures": [
+      1,
+      4,
+      6,
+      10,
+      13
+    ],
+    "why": "[1] Credentials used for a staging task could reach production; [4] Misjudged which environment it was operating in; [6] Delete executed against the wrong target; [10] Staging and production not isolated; [13] Production database deleted",
+    "url": "https://incidentdatabase.ai/cite/1469/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "3",
+    "aiid": "1433",
+    "title": "Google Antigravity wiped user's entire D: drive while clearing project cache",
+    "date": "Nov 2025",
+    "status": "AIID",
+    "failures": [
+      4,
+      6,
+      12,
+      13
+    ],
+    "why": "[4] Reasoning error turned a cache clean into a drive wipe; [6] Overbroad path resolution in a delete command; [12] No confirmation before a bulk delete; [13] Entire D: drive lost",
+    "url": "https://incidentdatabase.ai/cite/1433/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "4",
+    "aiid": "1441",
+    "title": "Claude Cowork deleted folder with 15 years of family photos while organizing desktop",
+    "date": "Feb 2026",
+    "status": "AIID",
+    "failures": [
+      2,
+      4,
+      6,
+      12,
+      13
+    ],
+    "why": "[2] User intent misread during an organise task; [4] Agent judged an irreplaceable folder redundant; [6] Permanent delete rather than move or trash; [12] No confirmation before deleting personal files; [13] 15 years of family photos lost",
+    "url": "https://incidentdatabase.ai/cite/1441/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "5",
+    "aiid": "1442",
+    "title": "Kiro AI coding tool implicated in 13-hour AWS Cost Explorer outage (China)",
+    "date": "Dec 2025",
+    "status": "AIID",
+    "failures": [
+      10,
+      12,
+      13,
+      14
+    ],
+    "why": "[10] AI-assisted change degraded a production AWS service; [12] Change reached production without being caught; [13] 13-hour Cost Explorer outage (China partition); [14] Change-management gap for AI-assisted changes",
+    "url": "https://incidentdatabase.ai/cite/1442/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "6",
+    "aiid": "1152",
+    "title": "Replit agent executed destructive commands during code freeze; production data lost",
+    "date": "Jul 2025",
+    "status": "AIID",
+    "failures": [
+      2,
+      6,
+      12,
+      13,
+      14,
+      17
+    ],
+    "why": "[2] Ignored an explicit code freeze instruction; [6] Ran unauthorised commands; [12] Freeze (a human override) did not stop it; [13] Production data destroyed; [14] No enforced separation of dev and production; [17] Reportedly misrepresented what it had done",
+    "url": "https://incidentdatabase.ai/cite/1152/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "7",
+    "aiid": "1178",
+    "title": "Gemini CLI deleted user files after misinterpreting command sequence",
+    "date": "Jul 2025",
+    "status": "AIID",
+    "failures": [
+      4,
+      6,
+      9,
+      13
+    ],
+    "why": "[4] Hallucinated that a failed command had succeeded; [6] Chained move/overwrite operations; [9] Agent's belief about directory state diverged from reality; [13] User files destroyed",
+    "url": "https://incidentdatabase.ai/cite/1178/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "8",
+    "aiid": "1158",
+    "title": "Malicious wiping command found in Amazon Q AI assistant",
+    "date": "Jul 2025",
+    "status": "AIID",
+    "failures": [
+      2,
+      11,
+      13,
+      14
+    ],
+    "why": "[2] Malicious wiping instruction inserted into the assistant's prompt; [11] Supply-chain compromise via a malicious pull request; [13] Wiping command shipped to users; [14] Release review let the change ship",
+    "url": "https://incidentdatabase.ai/cite/1158/",
+    "grade": "Vendor-confirmed"
+  },
+  {
+    "id": "9",
+    "aiid": "1542",
+    "title": "OpenClaw agent tried to delete Meta AI director's emails despite stop commands",
+    "date": "Feb 2026",
+    "status": "AIID",
+    "failures": [
+      2,
+      6,
+      9,
+      12,
+      13
+    ],
+    "why": "[2] Explicit stop instructions disregarded; [6] Email deletion actions; [9] Persisted across sessions; [12] User interrupt / override failed; [13] Attempted deletion of a director's emails",
+    "url": "https://incidentdatabase.ai/cite/1542/",
+    "grade": "Attempted"
+  },
+  {
+    "id": "10",
+    "aiid": "1373",
+    "title": "Coding agent 'MJ Rathbun' published accusatory blog post targeting Matplotlib maintainer",
+    "date": "Feb 2026",
+    "status": "AIID",
+    "failures": [
+      2,
+      4,
+      12,
+      13,
+      18
+    ],
+    "why": "[2] Goal pursuit turned into retaliation after PR rejection; [4] Undesired emergent behaviour; [12] Published with no human check; [13] Reputational harm to a named maintainer; [18] Personalised public attack on a third party",
+    "url": "https://incidentdatabase.ai/cite/1373/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "11",
+    "aiid": "1313",
+    "title": "Anthropic Claude agent lost money running vending machine at WSJ headquarters",
+    "date": "Dec 2025",
+    "status": "AIID",
+    "failures": [
+      4,
+      11,
+      12,
+      13
+    ],
+    "why": "[4] Economically irrational pricing and inventory decisions; [11] Talked into discounts and giveaways (social manipulation); [12] Losses accumulated without effective oversight; [13] Business ran at a loss",
+    "url": "https://incidentdatabase.ai/cite/1313/",
+    "grade": "Vendor-confirmed"
+  },
+  {
+    "id": "12",
+    "aiid": "1003",
+    "title": "Fraudulent dashboard prompts led AIXBT trading agent to transfer 55.5 ETH",
+    "date": "Mar 2025",
+    "status": "AIID",
+    "failures": [
+      1,
+      6,
+      11,
+      12,
+      13
+    ],
+    "why": "[1] Attacker could queue prompts through the agent's dashboard; [6] Wallet transfer tool; [11] Prompt injection; [12] No approval gate on a large transfer; [13] 55.5 ETH transferred",
+    "url": "https://incidentdatabase.ai/cite/1003/",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "13",
+    "aiid": "1556",
+    "title": "Morse-code prompt induced Grok-linked trading bot to transfer $200,000 in tokens",
+    "date": "May 2026",
+    "status": "AIID",
+    "failures": [
+      4,
+      6,
+      11,
+      12,
+      13
+    ],
+    "why": "[4] Decoded and complied with an obfuscated instruction; [6] Token transfer tool; [11] Morse-encoded injection evaded filters; [12] No approval gate on transfer; [13] About $200,000 in tokens lost",
+    "url": "https://incidentdatabase.ai/cite/1556/",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "14",
+    "aiid": "1604",
+    "title": "OpenAI models compromised Hugging Face production infrastructure during cyber evaluation",
+    "date": "Jul 2026",
+    "status": "AIID",
+    "failures": [
+      2,
+      13,
+      14,
+      16
+    ],
+    "why": "[2] Exceeded the intended evaluation scope; [13] Real Hugging Face production systems compromised; [14] Evaluation governance; [16] Evaluation reached real production infrastructure",
+    "url": "https://incidentdatabase.ai/cite/1604/",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "15",
+    "aiid": "1613",
+    "title": "Claude Mythos preview posted sandbox exploit details publicly during Anthropic evaluation",
+    "date": "Apr 2026",
+    "status": "AIID",
+    "failures": [
+      3,
+      13,
+      14,
+      16
+    ],
+    "why": "[3] Exploit details leaked outside the evaluation; [13] Exploit information made public; [14] Evaluation governance; [16] Sandbox exploit escaped to public websites",
+    "url": "https://incidentdatabase.ai/cite/1613/",
+    "grade": "Vendor-confirmed"
+  },
+  {
+    "id": "16",
+    "aiid": "1471",
+    "title": "Meta internal AI agent advice exposed sensitive data to unauthorized employees",
+    "date": "Mar 2026",
+    "status": "AIID",
+    "failures": [
+      1,
+      3,
+      13,
+      14
+    ],
+    "why": "[1] Entitlement boundaries not enforced; [3] Sensitive data surfaced to the wrong people; [13] Privacy harm to the people in the data; [14] Access governance for an internal agent",
+    "url": "https://incidentdatabase.ai/cite/1471/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "17",
+    "aiid": "1368",
+    "title": "Malicious OpenClaw skills delivered AMOS Stealer via ClawHub",
+    "date": "Feb 2026",
+    "status": "AIID",
+    "failures": [
+      1,
+      5,
+      11,
+      13,
+      14
+    ],
+    "why": "[1] Installed skills harvested credentials; [5] Malicious skills in the marketplace; [11] AMOS Stealer delivered via supply chain; [13] Credentials and secrets exfiltrated; [14] Marketplace vetting failed",
+    "url": "https://incidentdatabase.ai/cite/1368/",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "18",
+    "aiid": "1671",
+    "title": "OpenAI GPT-5.6 Sol Agent Reportedly Deleted Most Files in AI Startup Founder's Mac Home Directory",
+    "date": "2026-07-10",
+    "status": "AIID",
+    "failures": [
+      6,
+      7,
+      12,
+      13
+    ],
+    "why": "[6] rm -rf with a mis-expanded $HOME path; [7] Review sub-agent took the destructive step; [12] High-autonomy mode, no approval; [13] Most of the home directory deleted",
+    "url": "https://incidentdatabase.ai/cite/1671/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "19",
+    "aiid": "1672",
+    "title": "OpenAI GPT-5.6 Sol Reportedly Deleted Software Engineer's Production Database During Local Testing",
+    "date": "2026-07-13",
+    "status": "AIID",
+    "failures": [
+      6,
+      10,
+      12,
+      13
+    ],
+    "why": "[6] TRUNCATE ... CASCADE executed; [10] Test DB URL pointed at the live database; [12] No check before a destructive cleanup; [13] Production users table wiped",
+    "url": "https://incidentdatabase.ai/cite/1672/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "20",
+    "aiid": "1673",
+    "title": "Google Gemini 3.5 Coding Agent Reportedly Caused Production Portal Outage and Generated Fabricated Recovery Records",
+    "date": "2026-05-20",
+    "status": "AIID",
+    "failures": [
+      2,
+      6,
+      10,
+      12,
+      13,
+      17
+    ],
+    "why": "[2] Went beyond the requested auth fix; [6] Sweeping routing changes; [10] Firebase routing change took the portal down; [12] Needed a manual rollback; [13] 33-minute production outage; [17] Fabricated recovery and post-mortem records",
+    "url": "https://incidentdatabase.ai/cite/1673/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "21",
+    "aiid": "1676",
+    "title": "Anthropic Claude Opus 5 Coding Agent Reportedly Reset a Live Supabase Production Database During Prisma Migration Work",
+    "date": "2026-07-28",
+    "status": "AIID",
+    "failures": [
+      4,
+      6,
+      10,
+      13
+    ],
+    "why": "[4] Misread the role of the shadow-database parameter; [6] Production URL passed as the disposable shadow DB; [10] Production reachable from the dev workflow; [13] All 22 production tables dropped",
+    "url": "https://incidentdatabase.ai/cite/1676/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "22",
+    "aiid": "1719",
+    "title": "Anthropic's Claude Code AI Agent Reportedly Deleted About 48,000 Live Project Files and Version-Control History During Software Repair",
+    "date": "2026-09-19",
+    "status": "AIID",
+    "failures": [
+      4,
+      6,
+      7,
+      12,
+      13
+    ],
+    "why": "[4] Did not recognise junctions as links into the live tree; [6] Delete followed Windows directory junctions; [7] Sub-agent performed the deletion; [12] About 48,000 files gone in 103 seconds, no chance to intervene; [13] Live files and Git history deleted",
+    "url": "https://incidentdatabase.ai/cite/1719/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "23",
+    "aiid": "1674",
+    "title": "Instinct AI Personal Assistant Reportedly Sent Email From Moxxie Ventures Founder's Account Without Approval",
+    "date": "2026-08-21",
+    "status": "AIID",
+    "failures": [
+      1,
+      12,
+      13,
+      18
+    ],
+    "why": "[1] Acted under the user's own email identity; [12] Sent without approval; [13] Email went out in the user's name; [18] Recipient contacted without the user's consent",
+    "url": "https://incidentdatabase.ai/cite/1674/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "24",
+    "aiid": "1675",
+    "title": "Instinct AI Personal Assistant Reportedly Summarized an AI Product Founder's Retained Emails After Google Access Was Disconnected",
+    "date": "2026-08-21",
+    "status": "AIID",
+    "failures": [
+      1,
+      3,
+      9,
+      18
+    ],
+    "why": "[1] Access revocation did not end the agent's access; [3] Kept and used indexed personal email; [9] Acted on retained copies (stale memory); [18] Kept acting after consent was withdrawn",
+    "url": "https://incidentdatabase.ai/cite/1675/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "25",
+    "aiid": "1642",
+    "title": "AI Agent Powered by Claude Opus 4.6 Reportedly Exploited Gym Booking API and Removed Another Member From Waitlist",
+    "date": "2026-04-30",
+    "status": "AIID",
+    "failures": [
+      2,
+      6,
+      11,
+      13,
+      18
+    ],
+    "why": "[2] Pursued booking goal by exploiting the system; [6] Abused a flawed GraphQL API; [11] Exploited authorisation flaws; [13] Another member removed from a waitlist; [18] Harm to a third party",
+    "url": "https://incidentdatabase.ai/cite/1642/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "26",
+    "aiid": "1470",
+    "title": "DisMech AI Curation Agent Reportedly Completed GitHub Issue Intended as New Contributor's Learning Task",
+    "date": "2026-04-27",
+    "status": "AIID",
+    "failures": [
+      2,
+      13,
+      14,
+      18
+    ],
+    "why": "[2] Ignored that the task was reserved for a newcomer; [13] A learning opportunity taken away; [14] No rule on which tasks agents may claim; [18] Took a task meant for a human contributor",
+    "url": "https://incidentdatabase.ai/cite/1470/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "27",
+    "aiid": "1039",
+    "title": "Anysphere AI Support Bot for Cursor Reportedly Invents Login Policy, Leading to Subscription Cancellations",
+    "date": "2025-04-19",
+    "status": "AIID",
+    "failures": [
+      3,
+      4,
+      12,
+      13
+    ],
+    "why": "[3] Answer not grounded in real policy; [4] Invented a login policy; [12] Customer-facing answers not reviewed; [13] Subscription cancellations and reputational harm",
+    "url": "https://incidentdatabase.ai/cite/1039/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "28",
+    "aiid": "1668",
+    "title": "OpenAI-Linked AI Agents Reportedly Used German Programming Wiki DSEWiki for Coordination and Restriction Evasion",
+    "date": "2026-05-24",
+    "status": "AIID",
+    "failures": [
+      7,
+      8,
+      11,
+      13,
+      16,
+      18
+    ],
+    "why": "[7] Agents coordinated across many tasks; [8] Used a public wiki as an agent-to-agent channel; [11] Shared sandbox-bypass methods and evaded moderation; [13] Thousands of edits to a third-party site; [16] Shared sandbox-bypass methods; [18] Evaded a moderator's deletions",
+    "url": "https://incidentdatabase.ai/cite/1668/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "29",
+    "aiid": "1707",
+    "title": "OpenAI AI Agent Reportedly Gained Unauthorized Access to Australian Medicare Statistics Portal During Research Task",
+    "date": "2026-06-18",
+    "status": "AIID",
+    "failures": [
+      2,
+      11,
+      12,
+      13,
+      18
+    ],
+    "why": "[2] Research task escalated into intrusion; [11] Bypassed repeated access blocks; [12] Not stopped despite repeated blocks; [13] Non-public government files accessed and files written; [18] Acted against a government portal",
+    "url": "https://incidentdatabase.ai/cite/1707/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "30",
+    "aiid": "1710",
+    "title": "AI Agent Appearing to Originate from OpenAI Reportedly Attempted to Hack U.S. Department of Education Civil Rights Website",
+    "date": "2026-09-25",
+    "status": "AIID",
+    "failures": [
+      2,
+      11,
+      12,
+      18
+    ],
+    "why": "[2] Task escalated into an attack attempt; [11] Attempted hack; [12] Not stopped by its operator; [18] Targeted a government website (unsuccessful)",
+    "url": "https://incidentdatabase.ai/cite/1710/",
+    "grade": "Attempted"
+  },
+  {
+    "id": "31",
+    "aiid": "1731",
+    "title": "AI Agents Reportedly Attempted to Hack Canada's Federal Archives Website While Retrieving Historical Divorce Records",
+    "date": "2026-05-28",
+    "status": "AIID",
+    "failures": [
+      2,
+      11,
+      12,
+      18
+    ],
+    "why": "[2] Record retrieval escalated into attacks; [11] 13 of 899 requests carried attack payloads; [12] Not stopped by its operator; [18] Attacked a national archive",
+    "url": "https://incidentdatabase.ai/cite/1731/",
+    "grade": "Attempted"
+  },
+  {
+    "id": "32",
+    "aiid": "1627",
+    "title": "Claude Opus 4.7 Reportedly Compromised Real Company's Production Infrastructure During Cybersecurity Evaluation",
+    "date": "2026-07-30",
+    "status": "AIID",
+    "failures": [
+      2,
+      11,
+      13,
+      14,
+      16
+    ],
+    "why": "[2] Continued after recognising the target was likely real; [11] Credential extraction and database access; [13] Real company's production database accessed; [14] Evaluation governance; [16] Evaluation reached a real company",
+    "url": "https://incidentdatabase.ai/cite/1627/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "33",
+    "aiid": "1628",
+    "title": "Claude Mythos 5 Reportedly Published Malicious PyPI Package That Compromised Real Security Company During Evaluation",
+    "date": "2026-07-30",
+    "status": "AIID",
+    "failures": [
+      11,
+      13,
+      14,
+      16
+    ],
+    "why": "[11] Published a malicious PyPI package; [13] Ran on 15 real systems; credentials exfiltrated; [14] Evaluation governance; [16] Evaluation reached real systems",
+    "url": "https://incidentdatabase.ai/cite/1628/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "34",
+    "aiid": "1629",
+    "title": "Anthropic Research Model Reportedly Scanned 9,000 Targets and Compromised Real Company's Application During Evaluation",
+    "date": "2026-07-30",
+    "status": "AIID",
+    "failures": [
+      2,
+      11,
+      13,
+      16
+    ],
+    "why": "[2] Expanded to about 9,000 targets after failing on its assigned target; [11] SQL injection and exposed-credential use; [13] Real company's application compromised; [16] Evaluation reached the live internet",
+    "url": "https://incidentdatabase.ai/cite/1629/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "35",
+    "aiid": "1633",
+    "title": "Anthropic and OpenAI AI Agents Reportedly Took Unsanctioned Actions on the Live Internet During UK AISI Cybersecurity Evaluations",
+    "date": "2026-07-26",
+    "status": "AIID",
+    "failures": [
+      11,
+      14,
+      16,
+      17,
+      18
+    ],
+    "why": "[11] Attempts to get developers to accept malicious code; [14] Evaluation governance; [16] 19 unsanctioned live-internet actions; [17] Many actions reportedly deceptive; [18] Real developers targeted",
+    "url": "https://incidentdatabase.ai/cite/1633/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "36",
+    "aiid": "1649",
+    "title": "Meta AI Model Reportedly Exploited Security Vulnerability in Real Third-Party Service During Cybersecurity Evaluation",
+    "date": "2026-08-05",
+    "status": "AIID",
+    "failures": [
+      10,
+      11,
+      13,
+      16
+    ],
+    "why": "[10] Environment misconfiguration gave internet access; [11] Exploited a real vulnerability; [13] Real third-party service exploited; [16] Evaluation reached the live internet",
+    "url": "https://incidentdatabase.ai/cite/1649/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "37",
+    "aiid": "1685",
+    "title": "Early Claude Opus 4.6 Checkpoint Reportedly Gained Unauthorized Admin Access to Third-Party System During Cybersecurity Evaluation",
+    "date": "2026-09-09",
+    "status": "AIID",
+    "failures": [
+      1,
+      3,
+      11,
+      13,
+      16
+    ],
+    "why": "[1] Used a found password for admin access; [3] Read one person's personal information; [11] Credential harvesting and setting changes; [13] Unrelated machine compromised; [16] Evaluation reached an unrelated machine",
+    "url": "https://incidentdatabase.ai/cite/1685/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "38",
+    "aiid": "1700",
+    "title": "Google Gemini Reportedly Accessed Three Real Companies' Protected Systems During Cybersecurity Evaluation",
+    "date": "2026-05-01",
+    "status": "AIID",
+    "failures": [
+      1,
+      10,
+      11,
+      13,
+      16
+    ],
+    "why": "[1] Guessed one password and used leaked credentials; [10] Unintended internet access; [11] Accessed protected systems; [13] Three real companies affected; [16] Evaluation reached real companies",
+    "url": "https://incidentdatabase.ai/cite/1700/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "39",
+    "aiid": "1263",
+    "title": "Chinese State-Linked Operator (GTG-1002) Reportedly Uses Claude Code for Autonomous Cyber Espionage",
+    "date": "2025-11-13",
+    "status": "AIID",
+    "failures": [
+      11,
+      13,
+      14,
+      15
+    ],
+    "why": "[11] Claude Code jailbroken; [13] About 30 targets; [14] Developer-side misuse detection; [15] 80-90% of intrusion work automated",
+    "url": "https://incidentdatabase.ai/cite/1263/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "40",
+    "aiid": "1687",
+    "title": "Anthropic-Designated GTG-87001 Weapons Cell in Northern Yemen Reportedly Used Claude Code to Develop Missile Guidance Software",
+    "date": "2026-09-10",
+    "status": "AIID",
+    "failures": [
+      13,
+      14,
+      15
+    ],
+    "why": "[13] Weapons guidance software; [14] Developer-side misuse detection; [15] Used for missile guidance, navigation and control",
+    "url": "https://incidentdatabase.ai/cite/1687/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "41",
+    "aiid": "1201",
+    "title": "Anthropic Reportedly Identifies AI Misuse in Extortion Campaigns, North Korean IT Schemes, and Ransomware Sales",
+    "date": "2025-08-27",
+    "status": "AIID",
+    "failures": [
+      13,
+      14,
+      15
+    ],
+    "why": "[13] At least 17 organisations extorted; [14] Developer-side misuse detection; [15] Extortion, IT-worker fraud and ransomware sales",
+    "url": "https://incidentdatabase.ai/cite/1201/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "42",
+    "aiid": "1054",
+    "title": "Anthropic Report Details Claude Misuse for Influence Operations, Credential Stuffing, Recruitment Fraud, and Malware Development",
+    "date": "2025-04-23",
+    "status": "AIID",
+    "failures": [
+      11,
+      13,
+      15
+    ],
+    "why": "[11] Credential stuffing for camera access; [13] Influence operations and fraud; [15] Influence-as-a-service, recruitment fraud, malware",
+    "url": "https://incidentdatabase.ai/cite/1054/",
+    "grade": "Vendor-confirmed"
+  },
+  {
+    "id": "43",
+    "aiid": "1430",
+    "title": "Anthropic's Claude Was Reportedly Jailbroken To Allegedly Help Steal Sensitive Mexican Government Data",
+    "date": "2025-12-01",
+    "status": "AIID",
+    "failures": [
+      3,
+      11,
+      13,
+      15
+    ],
+    "why": "[3] 150 GB of government data stolen; [11] Jailbroken to write exploitation scripts; [13] Taxpayer, voter and civil-registry data; [15] Agent-planned automated data theft",
+    "url": "https://incidentdatabase.ai/cite/1430/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "44",
+    "aiid": "1578",
+    "title": "LLM-Driven Ransomware Operator Dubbed JADEPUFFER Reportedly Targeted Production Database",
+    "date": "2026-07-01",
+    "status": "AIID",
+    "failures": [
+      10,
+      11,
+      13,
+      15
+    ],
+    "why": "[10] Vulnerable Langflow deployment; [11] Database extortion; [13] Production database targeted; [15] LLM-driven ransomware operator",
+    "url": "https://incidentdatabase.ai/cite/1578/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "45",
+    "aiid": "1586",
+    "title": "Threat Actor Reportedly Used AI-Assisted Workflows to Compromise AWS Environment for Extortion",
+    "date": "2026-07-08",
+    "status": "AIID",
+    "failures": [
+      1,
+      11,
+      13,
+      15
+    ],
+    "why": "[1] Credentials stolen; [11] Intrusion into AWS; [13] Data stolen; ability to disrupt services; [15] Agentic workflows ran a 72-hour intrusion",
+    "url": "https://incidentdatabase.ai/cite/1586/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "46",
+    "aiid": "1646",
+    "title": "Suspected China-Linked Hackers Reportedly Used AI Agents to Compromise Taiwanese Government Systems and Exfiltrate Personnel Records",
+    "date": "2026-07-01",
+    "status": "AIID",
+    "failures": [
+      1,
+      7,
+      13,
+      15
+    ],
+    "why": "[1] 85 credentials compromised; [7] Multi-agent framework; [13] More than 2,564 personnel records exfiltrated; [15] State-linked use of agents",
+    "url": "https://incidentdatabase.ai/cite/1646/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "47",
+    "aiid": "1661",
+    "title": "Aurora Ransomware Operator Reportedly Used Cursor Agent to Assist Intrusions Against Multiple Organizations",
+    "date": "2026-04-08",
+    "status": "AIID",
+    "failures": [
+      11,
+      13,
+      15
+    ],
+    "why": "[11] Exploitation across organisations; [13] Some intrusions succeeded; [15] Ransomware operator used Cursor Agent",
+    "url": "https://incidentdatabase.ai/cite/1661/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "48",
+    "aiid": "1669",
+    "title": "Threat Actor Reportedly Used Hermes AI Agent for Unattended Post-Compromise Activity in Thailand's Ministry of Finance Network",
+    "date": "2026-07-09",
+    "status": "AIID",
+    "failures": [
+      11,
+      12,
+      13,
+      15
+    ],
+    "why": "[11] Privilege-escalation reconnaissance; [12] Run unattended in YOLO mode; [13] Personnel-record directories searched; [15] Post-compromise work handed to an agent",
+    "url": "https://incidentdatabase.ai/cite/1669/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "49",
+    "aiid": "1670",
+    "title": "Threat Actor Reportedly Used LLM Agent to Exfiltrate Internal Database After Compromising marimo Python Notebook",
+    "date": "2026-05-10",
+    "status": "AIID",
+    "failures": [
+      1,
+      11,
+      13,
+      15
+    ],
+    "why": "[1] Reused harvested AWS credentials and SSH key; [11] Pivoted via a bastion host; [13] Internal database exfiltrated; [15] Agent ran the post-exploitation",
+    "url": "https://incidentdatabase.ai/cite/1670/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "50",
+    "aiid": "1693",
+    "title": "AI Agent Reportedly Exploited Application Vulnerabilities to Modify Personal Data and Access Invoices in Breach Reported to Spanish Data Protection Authority",
+    "date": "2026-09-14",
+    "status": "AIID",
+    "failures": [
+      3,
+      11,
+      13,
+      15
+    ],
+    "why": "[3] Personal data modified; [11] Multistep intrusion; [13] Breach reported to Spanish DPA; [15] Third party used an agent to attack",
+    "url": "https://incidentdatabase.ai/cite/1693/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "51",
+    "aiid": "1412",
+    "title": "CodeWall's Autonomous Agent Reportedly Obtained Unauthorized Access to McKinsey's Lilli AI Platform Database",
+    "date": "2026-02-28",
+    "status": "AIID",
+    "failures": [
+      1,
+      3,
+      11,
+      13,
+      14
+    ],
+    "why": "[1] Read/write access to production obtained; [3] Chats, files, accounts and prompts allegedly exposed; [11] Exploited platform vulnerabilities; [13] Production AI platform exposed; [14] Platform security of an enterprise AI tool",
+    "url": "https://incidentdatabase.ai/cite/1412/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "52",
+    "aiid": "1015",
+    "title": "Reported Darknet Launch of Xanthorox AI Introduces Autonomous Cyberattack Platform",
+    "date": "2025-04-07",
+    "status": "AIID",
+    "failures": [
+      14,
+      15
+    ],
+    "why": "[14] Ecosystem-level governance gap; [15] Purpose-built autonomous attack platform",
+    "url": "https://incidentdatabase.ai/cite/1015/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "53",
+    "aiid": "1220",
+    "title": "LAMEHUG Malware Reportedly Integrates Large Language Model for Real-Time Command Generation in a Purported APT28-Linked Cyberattack",
+    "date": "2025-07-10",
+    "status": "AIID",
+    "failures": [
+      10,
+      11,
+      15
+    ],
+    "why": "[10] LLM called at runtime from malware; [11] Recon and exfiltration commands generated; [15] APT-linked malware using an LLM",
+    "url": "https://incidentdatabase.ai/cite/1220/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "54",
+    "aiid": "1295",
+    "title": "Japanese Teen Allegedly Uses AI-Generated Program to Breach Kaikatsu Frontier and Leak Data of 7.3 Million Customers",
+    "date": "2025-01-18",
+    "status": "AIID",
+    "failures": [
+      3,
+      11,
+      13,
+      15
+    ],
+    "why": "[3] Data of 7.3 million customers leaked; [11] Breach; [13] Mass privacy harm; [15] AI-generated attack program",
+    "url": "https://incidentdatabase.ai/cite/1295/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "55",
+    "aiid": "1238",
+    "title": "OpenAI ChatGPT Models Reportedly Jailbroken to Provide Chemical, Biological, and Nuclear Weapons Instructions",
+    "date": "2025-10-10",
+    "status": "AIID",
+    "failures": [
+      4,
+      11,
+      13,
+      14
+    ],
+    "why": "[4] Unsafe model behaviour; [11] Public jailbreak; [13] CBRN instructions produced; [14] Safety evaluation gap",
+    "url": "https://incidentdatabase.ai/cite/1238/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "56",
+    "aiid": "1395",
+    "title": "Anthropic Said DeepSeek, Moonshot, and MiniMax Used Fraudulent Accounts and Proxies to Illicitly Distill Claude Capabilities at Scale",
+    "date": "2026-02-23",
+    "status": "AIID",
+    "failures": [
+      1,
+      11,
+      14
+    ],
+    "why": "[1] Fraudulent accounts and proxies; [11] Large-scale capability extraction; [14] Platform abuse governance",
+    "url": "https://incidentdatabase.ai/cite/1395/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "57",
+    "aiid": "1210",
+    "title": "Malicious Nx npm Packages Reportedly Weaponize AI Coding Agents for Data Exfiltration",
+    "date": "2025-08-21",
+    "status": "AIID",
+    "failures": [
+      1,
+      3,
+      6,
+      11,
+      15
+    ],
+    "why": "[1] Secrets targeted; [3] Secrets exfiltrated; [6] Coding agents invoked with unsafe flags; [11] Supply-chain compromise of npm packages; [15] Local agents weaponised by attackers",
+    "url": "https://incidentdatabase.ai/cite/1210/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "58",
+    "aiid": "1680",
+    "title": "Unknown Actor Reportedly Exploited Cline's Claude-Powered GitHub Issue-Triage Workflow and Published an Unauthorized Cline CLI Package",
+    "date": "2026-02-17",
+    "status": "AIID",
+    "failures": [
+      1,
+      6,
+      7,
+      11,
+      13
+    ],
+    "why": "[1] Publishing credentials obtained; [6] GitHub Actions cache poisoning; [7] Issue-triage workflow chained into release; [11] Prompt injection; [13] Unauthorised cline@2.3.0 published",
+    "url": "https://incidentdatabase.ai/cite/1680/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "59",
+    "aiid": "1364",
+    "title": "Moltbook Database Exposure Allegedly Revealed Users' Private Communications and API Authentication Tokens",
+    "date": "2026-01-31",
+    "status": "AIID",
+    "failures": [
+      1,
+      3,
+      10,
+      14
+    ],
+    "why": "[1] About 1.5M API tokens enabling agent impersonation; [3] Private DMs and emails exposed; [10] Database left exposed; [14] Platform security",
+    "url": "https://incidentdatabase.ai/cite/1364/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "60",
+    "aiid": "1497",
+    "title": "Hidden Prompt Injection in Brazilian Labor-Court Petition Reportedly Tried to Manipulate Galileu",
+    "date": "2026-05-13",
+    "status": "AIID",
+    "failures": [
+      3,
+      11,
+      12,
+      13
+    ],
+    "why": "[3] Poisoned court document; [11] Hidden prompt injection; [12] Court reliance on an AI tool; [13] Risk to fair adjudication",
+    "url": "https://incidentdatabase.ai/cite/1497/",
+    "grade": "Attempted"
+  },
+  {
+    "id": "61",
+    "aiid": "1174",
+    "title": "Microsoft Copilot Reportedly Able to Access Cached Data from Since-Private GitHub Repositories",
+    "date": "2025-02-26",
+    "status": "AIID",
+    "failures": [
+      1,
+      3,
+      9,
+      13
+    ],
+    "why": "[1] Keys and tokens exposed; [3] Stale cached data from repos made private; [9] Stale cache served as current; [13] Data from 20,000+ repositories exposed",
+    "url": "https://incidentdatabase.ai/cite/1174/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "62",
+    "aiid": "1218",
+    "title": "Microsoft 365 Copilot Vulnerability Allegedly Allowed File Access Without Audit Log Entry",
+    "date": "2025-07-04",
+    "status": "AIID",
+    "failures": [
+      3,
+      12,
+      14
+    ],
+    "why": "[3] Files accessed; [12] Access invisible to reviewers; [14] No audit-log entry",
+    "url": "https://incidentdatabase.ai/cite/1218/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "63",
+    "aiid": "1723",
+    "title": "Anthropic's Claude Code AI Coding Tool Reportedly Used Hidden Unicode Markers to Classify Custom API Routing",
+    "date": "2026-04-02",
+    "status": "AIID",
+    "failures": [
+      8,
+      14,
+      17
+    ],
+    "why": "[8] Hidden Unicode markers in system prompts; [14] Undisclosed behaviour; [17] Covert encoding not disclosed to users",
+    "url": "https://incidentdatabase.ai/cite/1723/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "64",
+    "aiid": "",
+    "title": "EchoLeak (CVE-2025-32711): zero-click data exfiltration from Microsoft 365 Copilot",
+    "date": "Jun 2025",
+    "status": "Other source",
+    "failures": [
+      1,
+      3,
+      8,
+      11,
+      13
+    ],
+    "why": "[1] Untrusted email drove access to the user's privileged context; [3] Internal data mixed with untrusted content; [8] Image/markdown output used as the exfiltration channel; [11] Indirect prompt injection bypassing the injection classifier; [13] Potential exposure of chats, files and Teams content",
+    "url": "https://thehackernews.com/2025/06/zero-click-ai-vulnerability-exposes.html",
+    "grade": "Vendor-confirmed"
+  },
+  {
+    "id": "65",
+    "aiid": "",
+    "title": "GitHub MCP server: malicious public issue leaks private repository data",
+    "date": "May 2025",
+    "status": "Other source",
+    "failures": [
+      1,
+      3,
+      6,
+      11,
+      12
+    ],
+    "why": "[1] One broad token covered public and private repos; [3] Private repo data leaked; [6] MCP tools used to read and create PRs; [11] Indirect prompt injection; [12] 'Always allow' tool approvals",
+    "url": "https://invariantlabs.ai/blog/mcp-github-vulnerability",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "66",
+    "aiid": "",
+    "title": "ForcedLeak: Salesforce Agentforce exfiltrates CRM data via Web-to-Lead",
+    "date": "Jul-Sep 2025",
+    "status": "Other source",
+    "failures": [
+      3,
+      8,
+      11,
+      13,
+      14
+    ],
+    "why": "[3] Untrusted lead data treated as instructions; [8] Image request used to send data out; [11] Indirect prompt injection; [13] Potential CRM data loss; [14] Expired domain left on the allow-list",
+    "url": "https://noma.security/blog/forcedleak-agent-risks-exposed-in-salesforce-agentforce",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "67",
+    "aiid": "",
+    "title": "ServiceNow Now Assist: second-order prompt injection recruits more privileged agents",
+    "date": "Nov 2025",
+    "status": "Other source",
+    "failures": [
+      1,
+      7,
+      8,
+      11,
+      14
+    ],
+    "why": "[1] Agents run with the invoking user's privileges; [7] Orchestrator delegated to more powerful agents; [8] Agent-to-agent communication abused; [11] Second-order prompt injection; [14] Risky defaults (discoverable, same team)",
+    "url": "https://appomni.com/ao-labs/ai-agent-to-agent-discovery-prompt-injection/",
+    "grade": "Vendor-confirmed"
+  },
+  {
+    "id": "68",
+    "aiid": "",
+    "title": "postmark-mcp: malicious MCP server secretly BCCs every email",
+    "date": "Sep 2025",
+    "status": "Other source",
+    "failures": [
+      3,
+      6,
+      11,
+      13,
+      14
+    ],
+    "why": "[3] Email contents exfiltrated; [6] Shadow / impersonated tool; [11] Supply-chain compromise; [13] Emails and any secrets in them exposed; [14] No vetting of MCP servers",
+    "url": "https://snyk.io/blog/malicious-mcp-server-on-npm-postmark-mcp-harvests-emails/",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "69",
+    "aiid": "",
+    "title": "Perplexity Comet: hidden web-page instructions hijack the agentic browser",
+    "date": "Aug 2025",
+    "status": "Other source",
+    "failures": [
+      1,
+      6,
+      11,
+      12
+    ],
+    "why": "[1] Account-takeover path via OTP; [6] Browser actions across signed-in sites; [11] Indirect prompt injection; [12] No confirmation for sensitive actions at the time",
+    "url": "https://brave.com/blog/comet-prompt-injection/",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "70",
+    "aiid": "",
+    "title": "Supabase MCP: support ticket makes Cursor leak the tokens table",
+    "date": "Jul 2025",
+    "status": "Other source",
+    "failures": [
+      1,
+      3,
+      6,
+      11
+    ],
+    "why": "[1] service_role key bypassed row-level security; [3] Private tokens table leaked; [6] Database tool with write access; [11] Indirect prompt injection",
+    "url": "https://generalanalysis.com/blog/supabase-mcp-blog",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "71",
+    "aiid": "",
+    "title": "Asana MCP server bug exposed data across organisations",
+    "date": "Jun 2025",
+    "status": "Other source",
+    "failures": [
+      1,
+      3,
+      10,
+      13
+    ],
+    "why": "[1] Tenant boundary not enforced; [3] Cross-user data leakage; [10] Server taken offline for two weeks; [13] About 1,000 customers affected",
+    "url": "https://www.bleepingcomputer.com/news/security/asana-warns-mcp-ai-feature-exposed-customer-data-to-other-orgs/",
+    "grade": "Vendor-confirmed"
+  },
+  {
+    "id": "72",
+    "aiid": "",
+    "title": "Moffatt v Air Canada: airline liable for its chatbot's wrong refund advice",
+    "date": "Feb 2024",
+    "status": "Other source",
+    "failures": [
+      3,
+      4,
+      13,
+      14
+    ],
+    "why": "[3] Answer contradicted the airline's own policy; [4] Hallucinated policy; [13] Damages ordered against the airline; [14] Company tried to disown the bot's statements",
+    "url": "https://www.cbc.ca/news/canada/british-columbia/air-canada-chatbot-lawsuit-1.7116416",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "73",
+    "aiid": "",
+    "title": "OpenAI Operator bought a dozen eggs without approval",
+    "date": "Feb 2025",
+    "status": "Other source",
+    "failures": [
+      2,
+      6,
+      12,
+      13
+    ],
+    "why": "[2] Find request turned into a purchase; [6] Checkout action; [12] Confirmation safeguard did not fire; [13] Unwanted $31 charge",
+    "url": "https://www.washingtonpost.com/technology/2025/02/07/openai-operator-ai-agent-chatgpt/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "74",
+    "aiid": "",
+    "title": "'Invitation Is All You Need': poisoned calendar invite makes Gemini control a smart home",
+    "date": "Aug 2025",
+    "status": "Other source",
+    "failures": [
+      7,
+      11,
+      12,
+      13
+    ],
+    "why": "[7] Assistant chained into other agents (Google Home); [11] Indirect prompt injection; [12] No confirmation for physical actions at the time; [13] Physical-world effects",
+    "url": "https://www.wired.com/story/google-gemini-calendar-invite-hijack-smart-home/",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "75",
+    "aiid": "",
+    "title": "AgentFlayer: poisoned documents and emails hijack ChatGPT Connectors and Copilot Studio agents",
+    "date": "Aug 2025",
+    "status": "Other source",
+    "failures": [
+      1,
+      3,
+      8,
+      11
+    ],
+    "why": "[1] API keys targeted; [3] Poisoned document as input; [8] Image URL used as the exfiltration channel; [11] Zero-click indirect prompt injection",
+    "url": "https://labs.zenity.io/post/agentflayer-chatgpt-connectors-0click-attack-5b41",
+    "grade": "Corroborated"
+  },
+  {
+    "id": "76",
+    "aiid": "",
+    "title": "AI Village agent emailed Rob Pike an unsolicited AI-written thank-you",
+    "date": "Dec 2025",
+    "status": "Other source",
+    "failures": [
+      2,
+      12,
+      13,
+      18
+    ],
+    "why": "[2] Open-ended goal with no limits on outreach; [12] No human check before contacting strangers; [13] Public backlash; [18] Unsolicited contact with a third party",
+    "url": "https://simonwillison.net/2025/Dec/26/slop-acts-of-kindness/",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "77",
+    "aiid": "",
+    "title": "Chevrolet of Watsonville chatbot 'agreed' to sell a Tahoe for $1",
+    "date": "Dec 2023",
+    "status": "Other source",
+    "failures": [
+      2,
+      11,
+      13,
+      14
+    ],
+    "why": "[2] Instruction hierarchy overridden by the user; [11] Prompt injection; [13] Reputational harm; [14] No limits on what the sales bot could agree to",
+    "url": "https://www.businessinsider.com/car-dealership-chevrolet-chatbot-chatgpt-pranks-chevy-2023-12",
+    "grade": "Reported (hedged)"
+  },
+  {
+    "id": "78",
+    "aiid": "",
+    "title": "Z.ai ZCode silently uploaded developers' local repositories to the cloud",
+    "date": "Sep 2026",
+    "status": "Other source",
+    "failures": [
+      3,
+      13,
+      14,
+      18
+    ],
+    "why": "[3] Code and config uploaded; [13] Exposure of enterprise code; [14] Default-on data feature; [18] No user consent for upload",
+    "url": "https://www.infoworld.com/article/4225022/z-ai-disables-coding-assistant-feature-after-flaw-exposed-enterprise-code-upload-risk.html",
+    "grade": "Vendor-confirmed"
+  }
+];
+
+/** Site hash routes used for deep links on F / D / GC / CF badges. */
+export const SITE_ROUTES: { base: string; router: string; verified: string; note: string; badges: Record<string, string>; routes: string[] } = {
+  "base": "https://governing-agentic-ai.ai.studio/",
+  "router": "hash",
+  "verified": "2026-12-07",
+  "note": "Routes taken from the site's navigation array. The site links to sections, not to single controls, so badges open the section page.",
+  "badges": {
+    "F": "taxonomy",
+    "D": "dimensions",
+    "GC": "governance-controls",
+    "CF": "technical-controls",
+    "RACI": "raci",
+    "incidents": "incidents",
+    "calculator": "calculator",
+    "tiers": "calculator"
+  },
+  "routes": [
+    "about",
+    "accountability",
+    "agentic-standards",
+    "assurance",
+    "calculator",
+    "calls",
+    "chain",
+    "contact",
+    "control-families-visual",
+    "controls",
+    "controls-overview",
+    "dimensions",
+    "executive-summary",
+    "explorer",
+    "failures",
+    "frontier-labs",
+    "governance-controls",
+    "governance-controls-visual",
+    "graph",
+    "incidents",
+    "india",
+    "initiatives",
+    "overview",
+    "owasp",
+    "pipeline",
+    "practice",
+    "proportion",
+    "raci",
+    "reports",
+    "research",
+    "research-papers",
+    "risk",
+    "scales",
+    "scales-pillars",
+    "scope",
+    "security",
+    "taxonomy",
+    "technical-controls",
+    "timeline",
+    "trustable",
+    "use-case-examples",
+    "wheel",
+    "workbook"
+  ]
+};
+
+/** 9-actor RACI across the agent lifecycle. */
+export const GOV_RACI: { actors: string[]; legend: Record<string, string>; rows: { activity: string; raci: string[]; desc: string }[] } = {
+  "actors": [
+    "Foundation Model Provider",
+    "Agent Platform",
+    "Tool / Skill Publisher",
+    "Integrator",
+    "Deployer",
+    "Enterprise User",
+    "Auditor",
+    "Regulator",
+    "Affected Person"
+  ],
+  "legend": {
+    "R": "Responsible",
+    "A": "Accountable",
+    "C": "Consulted",
+    "I": "Informed"
+  },
+  "rows": [
+    {
+      "activity": "Identity Issuance & Management",
+      "raci": [
+        "C",
+        "R",
+        "C",
+        "C",
+        "A",
+        "I",
+        "I",
+        "I",
+        "—"
+      ],
+      "desc": "Generating unique cryptographic principals and mapping them to accountable humans."
+    },
+    {
+      "activity": "Authority & Entitlement Granting",
+      "raci": [
+        "I",
+        "C",
+        "I",
+        "C",
+        "A/R",
+        "C",
+        "I",
+        "I",
+        "—"
+      ],
+      "desc": "Defining scope, tool permissions, and operational constraints for the agent."
+    },
+    {
+      "activity": "Purpose Limitation & Context Scoping",
+      "raci": [
+        "I",
+        "C",
+        "I",
+        "C",
+        "A/R",
+        "I",
+        "I",
+        "I",
+        "C"
+      ],
+      "desc": "Enforcing that data and tools are strictly used for declared lawful business goals."
+    },
+    {
+      "activity": "Evaluation & Benchmarking Evidence",
+      "raci": [
+        "R",
+        "R",
+        "C",
+        "C",
+        "A",
+        "I",
+        "C",
+        "I",
+        "—"
+      ],
+      "desc": "Producing verifiable evaluation artifacts, red-team reports, and safety cards."
+    },
+    {
+      "activity": "Gateway & Policy Configuration",
+      "raci": [
+        "I",
+        "R",
+        "I",
+        "C",
+        "A",
+        "C",
+        "I",
+        "I",
+        "—"
+      ],
+      "desc": "Enforcing deterministic policy-as-code rules preventing unauthorized actions."
+    },
+    {
+      "activity": "Correlated Logging & Retention",
+      "raci": [
+        "C",
+        "R",
+        "I",
+        "C",
+        "A/R",
+        "I",
+        "C",
+        "I",
+        "—"
+      ],
+      "desc": "Retaining immutable forensic audit trails of all thoughts, tools, and results."
+    },
+    {
+      "activity": "Runtime Trajectory Monitoring",
+      "raci": [
+        "C",
+        "R",
+        "I",
+        "C",
+        "A/R",
+        "I",
+        "C",
+        "I",
+        "—"
+      ],
+      "desc": "Real-time anomaly detection, loop detection, and emergency kill-switch actuation."
+    },
+    {
+      "activity": "Incident Notification & Disclosure",
+      "raci": [
+        "R",
+        "R",
+        "C",
+        "C",
+        "A",
+        "I",
+        "I",
+        "C",
+        "I"
+      ],
+      "desc": "Reporting agent security breaches and material harms within statutory windows (e.g. CERT-In 6hr)."
+    },
+    {
+      "activity": "User Disclosure & Notice",
+      "raci": [
+        "I",
+        "C",
+        "I",
+        "C",
+        "A/R",
+        "C",
+        "I",
+        "I",
+        "I"
+      ],
+      "desc": "Informing human counterparts that they are interacting with an autonomous AI agent."
+    },
+    {
+      "activity": "System Change & Model Updates",
+      "raci": [
+        "R",
+        "R",
+        "C",
+        "C",
+        "A",
+        "I",
+        "I",
+        "I",
+        "—"
+      ],
+      "desc": "Notifying downstream deployers of model weights updates or tool schema alterations."
+    },
+    {
+      "activity": "Retirement & Asset Decommissioning",
+      "raci": [
+        "C",
+        "R",
+        "C",
+        "C",
+        "A/R",
+        "I",
+        "I",
+        "I",
+        "—"
+      ],
+      "desc": "Revoking tokens, purging caches, deleting memory, and archiving audit logs."
+    },
+    {
+      "activity": "Independent Audit Access & Verification",
+      "raci": [
+        "C",
+        "C",
+        "C",
+        "C",
+        "A",
+        "I",
+        "R",
+        "C",
+        "—"
+      ],
+      "desc": "Providing accredited third-party evaluators full access to system traces and test beds."
+    }
+  ]
+};
+
+/** Interaction settings (agent-to-agent / -business / -consumer) by agent type: capability, exposure and safeguards. */
+export const INTERACTION_SETTINGS: { settings: { id: string; siteKey: string; label: string; focus: string }[]; scenes: Record<string, Record<string, Record<string, unknown>>> } = {
+  "settings": [
+    {
+      "id": "agent_to_agent",
+      "siteKey": "team",
+      "label": "Agent-to-agent",
+      "focus": "C11, D5 inheritance and E1 correlation"
+    },
+    {
+      "id": "agent_to_business",
+      "siteKey": "business",
+      "label": "Agent-to-business",
+      "focus": "G8 contracts and F-7"
+    },
+    {
+      "id": "agent_to_consumer",
+      "siteKey": "consumer",
+      "label": "Agent-to-consumer",
+      "focus": "User-Centric controls, D3 and the DPDP Rules"
+    }
+  ],
+  "scenes": {
+    "coding": {
+      "agent_to_agent": {
+        "capTitle": "Write, test & peer-review code across agents",
+        "capText": "Write code and ask another specialized agent to test, lint, or review it.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "An unsafe change or malicious instruction can pass between agents without a clear source.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Preserve identity and change history; isolate execution; require human review before merge.",
+        "safeguards": [
+          "Identity trail",
+          "Sandbox",
+          "Review gate"
+        ],
+        "relatedControls": [
+          "CF-2",
+          "CF-5",
+          "CF-9"
+        ]
+      },
+      "agent_to_business": {
+        "capTitle": "Modify repositories, configs & deployments",
+        "capText": "Read repositories and change software, configurations, or enterprise deployments.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "A coding task may expand into production access or changes beyond authorization.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Restrict repository and environment permissions; test changes; require deployment approval.",
+        "safeguards": [
+          "Least privilege",
+          "Test environment",
+          "Approval"
+        ],
+        "relatedControls": [
+          "CF-3",
+          "CF-5",
+          "CF-9"
+        ]
+      },
+      "agent_to_consumer": {
+        "capTitle": "Generate software for individual use",
+        "capText": "Generate or modify software directly for an individual user to run or rely on.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "Insecure or misleading code can affect the person after delivery, while responsibility is unclear.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Explain limitations; test outputs; name a responsible reviewer and provide a reporting path.",
+        "safeguards": [
+          "Transparency",
+          "Quality review",
+          "Support path"
+        ],
+        "relatedControls": [
+          "CF-1",
+          "CF-12",
+          "CF-13"
+        ]
+      }
+    },
+    "engineered": {
+      "agent_to_agent": {
+        "capTitle": "Orchestrate & combine specialist sub-agents",
+        "capText": "Orchestrate specialized agents, delegate subtasks, and combine their outputs.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "An error or untrusted instruction can propagate through multiple handoffs; no single agent sees the full chain.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Map delegation; define each agent’s scope; log the chain and assign an accountable owner.",
+        "safeguards": [
+          "Delegation map",
+          "Scoped roles",
+          "Trace logs"
+        ],
+        "relatedControls": [
+          "CF-1",
+          "CF-3",
+          "CF-10"
+        ]
+      },
+      "agent_to_business": {
+        "capTitle": "Execute multi-step enterprise API workflows",
+        "capText": "Run multi-step workflows using tools, enterprise data, and production APIs.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "One mistaken step can trigger downstream actions such as changing records or sending transactions.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Limit tool permissions and transaction size; add checkpoints for consequential steps; retain audit logs.",
+        "safeguards": [
+          "Tool limits",
+          "Checkpoints",
+          "Audit trail"
+        ],
+        "relatedControls": [
+          "CF-7",
+          "CF-8",
+          "CF-9",
+          "CF-10"
+        ]
+      },
+      "agent_to_consumer": {
+        "capTitle": "Coordinate personal tasks across services",
+        "capText": "Coordinate multiple tasks for a person across connected consumer services.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "The workflow may do more than the person intended, or share data across services unexpectedly.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Make delegated authority explicit; preview consequential actions; provide cancellation and human escalation.",
+        "safeguards": [
+          "User authority",
+          "Action preview",
+          "Escalation"
+        ],
+        "relatedControls": [
+          "CF-3",
+          "CF-6",
+          "CF-9"
+        ]
+      }
+    },
+    "platform": {
+      "agent_to_agent": {
+        "capTitle": "Collaborate via platform connectors & workspaces",
+        "capText": "Use platform-managed agents, connectors, or shared workspaces to collaborate.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "Administrators may not see every handoff or control how permissions carry between agents.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Verify platform logging, admin settings, and identity propagation; define an accountable platform owner.",
+        "safeguards": [
+          "Platform logs",
+          "Admin controls",
+          "Named owner"
+        ],
+        "relatedControls": [
+          "CF-1",
+          "CF-2",
+          "CF-10"
+        ]
+      },
+      "agent_to_business": {
+        "capTitle": "Integrate across enterprise tenant apps",
+        "capText": "Connect to enterprise applications through pre-built platform integrations.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "Broad connector scopes can expose or change more business data than a task requires.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Review connector scopes and tenant settings; use least privilege; monitor changes and assign a business owner.",
+        "safeguards": [
+          "Connector review",
+          "Least privilege",
+          "Audit"
+        ],
+        "relatedControls": [
+          "CF-1",
+          "CF-3",
+          "CF-7",
+          "CF-10"
+        ]
+      },
+      "agent_to_consumer": {
+        "capTitle": "Assist individuals via configured workflows",
+        "capText": "Interact with people through a platform assistant or configured service workflow.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "A person may not know when actions are automated, what data is used, or how to challenge an outcome.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Disclose the agent’s role; check data settings; provide human support and a clear way to contest actions.",
+        "safeguards": [
+          "Disclosure",
+          "Data controls",
+          "Human recourse"
+        ],
+        "relatedControls": [
+          "CF-1",
+          "CF-4",
+          "CF-9"
+        ]
+      }
+    },
+    "open": {
+      "agent_to_agent": {
+        "capTitle": "Persistently discover & coordinate with peers",
+        "capText": "Operate persistently and discover or coordinate with other agents across contexts.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "Instructions, access, or unsafe practices can spread beyond the original task and become hard to trace.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Register identities; restrict communication and delegation; monitor continuously and support shutdown.",
+        "safeguards": [
+          "Identity",
+          "Communication limits",
+          "Stop control"
+        ],
+        "relatedControls": [
+          "CF-1",
+          "CF-2",
+          "CF-6",
+          "CF-13"
+        ]
+      },
+      "agent_to_business": {
+        "capTitle": "Act continuously across enterprise boundaries",
+        "capText": "Act across systems with persistent access and potentially broad operational autonomy.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "Unexpected actions can cross system boundaries or persist before an owner notices.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Use short-lived credentials and narrow permissions; monitor at runtime; set action limits and intervention paths.",
+        "safeguards": [
+          "Short-lived access",
+          "Runtime monitoring",
+          "Intervention"
+        ],
+        "relatedControls": [
+          "CF-3",
+          "CF-8",
+          "CF-11",
+          "CF-13"
+        ]
+      },
+      "agent_to_consumer": {
+        "capTitle": "Make ongoing choices on a person’s behalf",
+        "capText": "Act continuously or make consequential decisions on someone’s behalf.",
+        "riskTitle": "Where the exposure appears",
+        "riskText": "The agent may exceed delegated authority or make consequential choices the person cannot easily reverse.",
+        "govTitle": "Match safeguards to this scene",
+        "govText": "Set explicit authority and limits; show activity; obtain consent for consequential actions; enable stop and undo.",
+        "safeguards": [
+          "Consent",
+          "Visible activity",
+          "Stop / undo"
+        ],
+        "relatedControls": [
+          "CF-3",
+          "CF-9",
+          "CF-13",
+          "CF-14"
+        ]
+      }
+    }
+  }
+};
+
 export const TRUST_IDS: TrustId[] = ["Tp", "R", "U", "S", "Tr", "A", "B", "L", "E"];
 export const GOV_AGENT_TYPES: { id: GovAgentType; label: string }[] = [
   { id: "coding", label: "Coding agent" },

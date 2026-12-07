@@ -10,3 +10,4 @@ build/
 *.pdf
 !examples/output/*.pdf
 tests/_cli_out_*/
+.agcache/

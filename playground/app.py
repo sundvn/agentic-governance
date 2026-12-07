@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agentic_governance import data as D  # noqa: E402
 from agentic_governance import policy  # noqa: E402
 from agentic_governance.intake import (ACTIONS, AGENT_TYPES, AUTONOMY, CONNECTIONS, DATA_SENSITIVITY,  # noqa: E402
-                                       JURISDICTIONS, REVERSIBILITY, ROLES, SECTORS, USERS, Intake)
+                                       INTERACTION, JURISDICTIONS, REVERSIBILITY, ROLES, SECTORS, USERS, Intake)
 from agentic_governance.llm import PROVIDERS, ProviderError, draft_intake, get_provider, write_narrative  # noqa: E402
 from agentic_governance.llm.providers import ProviderConfig  # noqa: E402
 from agentic_governance.redact import redact  # noqa: E402
@@ -121,10 +121,18 @@ with c3:
     vendor = st.checkbox("Third-party model or agent platform", value=cur["vendor_model"])
     juris = st.multiselect("Jurisdictions", list(JURISDICTIONS), default=cur["jurisdictions"], format_func=JURISDICTIONS.get)
 description = st.text_input("One-line description", cur.get("description", "")[:300])
+inter = st.multiselect("Interaction setting (empty = derived)", list(INTERACTION), default=cur.get("interaction_setting") or [],
+                       format_func=INTERACTION.get)
+if cur.get("dimensions"):
+    st.caption("D1-D10 scores proposed in the draft (with evidence quotes; they replace the derived scores): "
+               + ", ".join(f"{k} {v}" for k, v in cur["dimensions"].items()))
 assump_txt = st.text_area("Assumptions to confirm (one per line; inferred by the LLM, not stated in your text)",
                           "\n".join(cur.get("assumptions") or []), height=70)
 use_guide = st.checkbox("Use the reference use case's curated steps", value=False, disabled=guide_pick == "(none)")
-want_narr = st.checkbox("Add an LLM-written summary", value=False, disabled=prov_name == "none")
+want_ctx = st.toggle("Contextual text by the LLM (within fixed controls; tier and controls do not change)",
+                     value=prov_name != "none", disabled=prov_name == "none")
+want_narr = st.checkbox("Add an LLM-written summary", value=False, disabled=prov_name == "none" or want_ctx,
+                        help="The contextual-text call already writes the summary.")
 
 st.subheader("3. Generate")
 ack = st.checkbox(policy.ACK, value=False, key="ack")
@@ -135,17 +143,29 @@ if st.button("Generate report", type="primary", disabled=not ack):
                         external_connections=conns, reversibility=reversibility, vendor_model=vendor,
                         jurisdictions=juris or ["IN"],
                         assumptions=[x.strip() for x in assump_txt.splitlines() if x.strip()],
-                        source_text=cur.get("source_text", "") or text).validate()
+                        source_text=cur.get("source_text", "") or text, interaction_setting=inter,
+                        dimensions=cur.get("dimensions") or {}, dimension_rationale=cur.get("dimension_rationale") or {},
+                        dimension_evidence=cur.get("dimension_evidence") or {}, capabilities=cur.get("capabilities") or []).validate()
         st.session_state.intake = intake.to_dict()
         result = assess(intake, guide_id=guide_pick if (use_guide and guide_pick != "(none)") else None)
         narrative = None
-        if want_narr:
+        if want_ctx and prov_name != "none":
+            from agentic_governance.llm.contextualise import contextualise
+            try:
+                result = contextualise(result, provider(), use_redact, term_list)
+                st.caption(result.contextual.get("label", "") + ". LLM text may vary between runs; tier and controls do not. "
+                           f"Validator interventions: {len(result.llm_audit.get('validator_actions', []))}.")
+            except ProviderError as e:
+                st.warning(f"Contextual text skipped: {e}")
+        if want_narr and not want_ctx:
             try:
                 narrative = write_narrative(result, provider(), use_redact, term_list)
             except ProviderError as e:
                 st.warning(f"Summary skipped: {e}")
         md, ht = to_markdown(result, narrative), to_html(result, narrative)
         st.markdown(f"**Tier {result.tier}: {result.tier_name}** · {AGENT_TYPES[intake.agent_type]} · {ROLES[intake.role].split(':')[0]}")
+        if result.tier_line:
+            st.markdown(f"> {result.tier_line}")
         st.markdown(profile_svg(result) + chips_html(result.intake), unsafe_allow_html=True)
         slug = "".join(ch if ch.isalnum() else "-" for ch in name.lower()).strip("-") or "use-case"
         d1, d2, d3, d4 = st.columns(4)

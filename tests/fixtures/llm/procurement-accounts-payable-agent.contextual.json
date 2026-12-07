@@ -1,0 +1,110 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.2",
+   "contextual_text": "Set limits the procurement / accounts-payable agent cannot exceed when it moves money (value, volume, scope), and who may raise them.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "Raises purchase orders, matches invoices and schedules supplier"
+  },
+  {
+   "id": "GC-2.3",
+   "contextual_text": "Make the go-live of the procurement / accounts-payable agent a signed decision by the risk-acceptance authority for its tier.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "Raises purchase orders, matches invoices and schedules supplier"
+  },
+  {
+   "id": "GC-10.1",
+   "contextual_text": "Verify the identity and limits of third-party APIs and other organisations' agents before the procurement / accounts-payable agent transacts with them.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "Raises purchase orders, matches invoices and schedules supplier"
+  },
+  {
+   "id": "GC-4.3",
+   "contextual_text": "Roll the procurement / accounts-payable agent out in stages, widening what it may do only as evidence builds.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "Raises purchase orders, matches invoices and schedules supplier"
+  },
+  {
+   "id": "GC-5.1",
+   "contextual_text": "Define what counts as an incident for the procurement / accounts-payable agent and who escalates it.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "Raises purchase orders, matches invoices and schedules supplier"
+  },
+  {
+   "id": "GC-6.2",
+   "contextual_text": "Test that the procurement / accounts-payable agent's limits, approvals and kill switch actually work.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "Raises purchase orders, matches invoices and schedules supplier"
+  },
+  {
+   "id": "GC-3.4",
+   "contextual_text": "Check whether insurance covers losses the procurement / accounts-payable agent could cause when it moves money.",
+   "why_here": "It moves money for the partners it deals with.",
+   "evidence": "Raises purchase orders, matches invoices and schedules supplier"
+  },
+  {
+   "id": "CF-2",
+   "contextual_text": "Give the procurement / accounts-payable agent its own credentialed identity so every call to third-party APIs and other organisations' agents is attributable.",
+   "why_here": "interacts with external agents or DPI"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the procurement / accounts-payable agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the procurement / accounts-payable agent takes against policy at the gateway before it moves money.",
+   "why_here": "moves money"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the procurement / accounts-payable agent's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the procurement / accounts-payable agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the procurement / accounts-payable agent's inputs, tool calls and outputs with one trace id across third-party APIs and other organisations' agents.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-12",
+   "contextual_text": "Red-team the procurement / accounts-payable agent with realistic attacks on how it moves money before each release.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-13",
+   "contextual_text": "Prepare a kill switch and playbook so the procurement / accounts-payable agent can be stopped within minutes.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": [
+   {
+    "id": "GC-3.4",
+    "reason": "May duplicate an existing process."
+   }
+  ]
+ },
+ "owner_role": "Business owner of the process",
+ "kpis": [
+  "Share of procurement / accounts-payable agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The procurement / accounts-payable agent acts on third-party APIs and other organisations' agents without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed the partners it deals with are affected as described."
+ ],
+ "summary": "The procurement / accounts-payable agent moves money for the partners it deals with and is assessed at Tier 3. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs and other organisations' agents. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

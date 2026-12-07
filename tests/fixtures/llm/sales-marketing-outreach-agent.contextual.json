@@ -1,0 +1,104 @@
+{
+ "controls": [
+  {
+   "id": "GC-1.3",
+   "contextual_text": "List what the sales & marketing outreach agent must never do for customers and members of the public and find any copies running outside the register.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Researches prospects, writes and sends personalised emails and"
+  },
+  {
+   "id": "GC-9.1",
+   "contextual_text": "Tell customers and members of the public when the sales & marketing outreach agent is involved and on whose behalf it acts.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Researches prospects, writes and sends personalised emails and"
+  },
+  {
+   "id": "GC-9.3",
+   "contextual_text": "Collect consent and honour data-principal rights for the data the sales & marketing outreach agent uses.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Researches prospects, writes and sends personalised emails and"
+  },
+  {
+   "id": "GC-2.1",
+   "contextual_text": "Name the owner of the sales & marketing outreach agent, record its intake and confirm the tier before it messages people outside the organisation.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Researches prospects, writes and sends personalised emails and"
+  },
+  {
+   "id": "GC-4.1",
+   "contextual_text": "Register every material change to the sales & marketing outreach agent and re-approve before it messages people outside the organisation again.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Researches prospects, writes and sends personalised emails and"
+  },
+  {
+   "id": "GC-9.2",
+   "contextual_text": "Give customers and members of the public a fast route to a person and a way to contest what the sales & marketing outreach agent decided.",
+   "why_here": "It messages people outside the organisation for customers and members of the public.",
+   "evidence": "Researches prospects, writes and sends personalised emails and"
+  },
+  {
+   "id": "CF-8",
+   "contextual_text": "Check each action the sales & marketing outreach agent takes against policy at the gateway before it messages people outside the organisation.",
+   "why_here": "sends messages outside the organisation"
+  },
+  {
+   "id": "CF-9",
+   "contextual_text": "Put a human approval in front of the sales & marketing outreach agent's high-impact steps, sized to its tier.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-11",
+   "contextual_text": "Watch the sales & marketing outreach agent's live behaviour for drift, loops or out-of-scope actions and alert the owner.",
+   "why_here": "acts without per-action approval"
+  },
+  {
+   "id": "CF-1",
+   "contextual_text": "Register the sales & marketing outreach agent with its owner, purpose, tools and tier; nothing unregistered reaches third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-3",
+   "contextual_text": "Scope the sales & marketing outreach agent's credentials to the task: short-lived tokens, no standing access beyond what it needs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-6",
+   "contextual_text": "Allow the sales & marketing outreach agent to reach only the endpoints it needs; block everything else by default.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-7",
+   "contextual_text": "Allow-list the tools and skills the sales & marketing outreach agent may load; review any new one before use.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-10",
+   "contextual_text": "Log the sales & marketing outreach agent's inputs, tool calls and outputs with one trace id across third-party APIs.",
+   "why_here": "baseline at this tier"
+  },
+  {
+   "id": "CF-14",
+   "contextual_text": "When the sales & marketing outreach agent is retired, revoke its access to third-party APIs and keep its records as required.",
+   "why_here": "baseline at this tier"
+  }
+ ],
+ "proposals": {
+  "add": [],
+  "drop": []
+ },
+ "owner_role": "Business owner of the process",
+ "kpis": [
+  "Share of sales & marketing outreach agent actions approved without rework",
+  "Out-of-scope actions caught per 1,000 runs",
+  "Median time to stop the agent in a drill",
+  "Complaints or contests resolved within SLA"
+ ],
+ "red_flags": [
+  "The sales & marketing outreach agent acts on third-party APIs without a trace id",
+  "Overrides rise week on week"
+ ],
+ "assumptions": [
+  "Assumed customers and members of the public are affected as described."
+ ],
+ "summary": "The sales & marketing outreach agent messages people outside the organisation for customers and members of the public and is assessed at Tier 2. The controls focus on a named owner, a go-live gate, the regulator clock and the technical guardrails around third-party APIs. The owner should confirm the assumptions, run the control tests before go-live and review the levers that would change the tier."
+}

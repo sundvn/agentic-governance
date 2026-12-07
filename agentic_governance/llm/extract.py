@@ -8,14 +8,40 @@ from ..intake import Intake, schema_for_prompt
 from ..redact import redact
 from .providers import Provider
 
-PROMPT_VERSION = "extract-2"
+PROMPT_VERSION = "extract-3"
 SYSTEM = ("You convert a description of an AI agent use case into a JSON intake record for a governance rules engine. "
           "Use only the allowed values. Choose each value from the evidence in the text. "
           "When the text gives no evidence for a value, say so in `assumptions` and choose the cautious value. "
           "Do not add read_only or write_internal to actions unless the text supports them (e.g. it reads records, "
           "or it updates internal systems); list only actions the text describes. "
           "The description must restate only facts in the text: put anything you infer (consequences, timing, gaps) in "
-          "`assumptions`, never in the description. Output JSON only, no prose.")
+          "`assumptions`, never in the description. If you score D1-D10 dimensions, give a short verbatim quote from the text "
+          "in dimension_evidence for every score of 2 or 3. Output JSON only, no prose.")
+
+
+def _norm(t: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", t.lower()).split())
+
+
+def enforce_evidence(d: Intake, text: str) -> list[str]:
+    """Drop proposed D-scores of 2 or 3 that lack a verbatim quote from the text (the derived value is used instead).
+    Returns the dimensions dropped."""
+    src = _norm(text)
+    dropped = []
+    for k, v in list(d.dimensions.items()):
+        if v < 2:
+            continue
+        q = _norm(d.dimension_evidence.get(k, ""))
+        if not q or q not in src:
+            dropped.append(k)
+            d.dimensions.pop(k)
+            d.dimension_evidence.pop(k, None)
+    for k in list(d.dimension_evidence):
+        if k not in d.dimensions:
+            d.dimension_evidence.pop(k)
+    if dropped:
+        d.assumptions = (d.assumptions + [f"{', '.join(dropped)}: proposed without a quote from the text; the derived score is used"])[:8]
+    return dropped
 
 
 def draft_intake(text: str, provider: Provider | None = None, redact_terms: list[str] | None = None,
@@ -37,6 +63,7 @@ def draft_intake(text: str, provider: Provider | None = None, redact_terms: list
                 if not d.description:
                     d.description = text.strip()[:300]
                 d.source_text = text
+                info["evidence_dropped"] = enforce_evidence(d, text)
                 return d, info
             except Exception:  # noqa: BLE001 - fall back to heuristics
                 pass

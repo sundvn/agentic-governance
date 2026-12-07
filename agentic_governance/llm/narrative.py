@@ -31,14 +31,16 @@ def write_narrative(a: Assessment, provider: Provider, use_redaction: bool = Fal
     return guard_narrative(text, a)
 
 
-def guard_narrative(text: str, a: Assessment) -> str:
-    """Drop sentences that name a different tier or control ids not in the assessment."""
-    allowed = {s["id"] for s in a.steps} | {x["id"] for x in a.also_applies}
+def guard_narrative(text: str, a: Assessment, extra_allowed: set | None = None) -> str:
+    """Drop sentences that name a different tier or control ids (GC or CF) not in the assessment."""
+    allowed = {s["id"] for s in a.steps} | {x["id"] for x in a.also_applies} | {x["id"] for x in a.suggested}
+    allowed |= {c["code"] for c in a.cf} | {g["id"] for c in a.cf for g in c.get("controls", [])}
+    allowed |= set(extra_allowed or ())
     keep = []
     for sent in re.split(r"(?<=[.!?])\s+", (text or "").strip()):
-        tiers = {int(n) for n in re.findall(r"\bTier\s*([1-4])\b", sent, re.I)}
-        gcs = set(re.findall(r"\bGC-\d+\.\d+\b", sent))
-        if tiers - {a.tier} or (gcs - allowed):
+        tiers = {int(n) for n in re.findall(r"\b(?:Tier|T)\s*-?\s*([1-4])\b", sent, re.I)}
+        ids = set(re.findall(r"\b(?:GC|CF)-\d+(?:\.\d+)?\b", sent))
+        if tiers - {a.tier} or (ids - allowed):
             continue
         keep.append(sent)
     return " ".join(keep).strip()
