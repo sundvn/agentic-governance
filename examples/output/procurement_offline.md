@@ -44,26 +44,29 @@ _Custom orchestration, memory and tool wiring are yours to test, log and change-
 
 ## Governance controls (GC)
 
-1. **GC-1.2 Risk appetite in operational terms**: Set spend and payment limits per transaction, supplier and day in the risk appetite; encode in policy-as-code. _Evidence: Appetite limits traceable to gateway policy; breaches reported to the committee._
-2. **GC-2.3 Risk-acceptance authority and go-live gate**: Committee accepts residual risk; finance controller is the named owner. _Evidence: Signed acceptance at the right level for each live agent._
-3. **GC-10.1 Know Your Agent**: Verify supplier agents and bank-detail changes before acting (Know Your Agent). _Evidence: Unverified inbound requests blocked in gateway logs._
-4. **GC-4.3 Staged rollout and earned autonomy**: Start with human approval for every payment; raise autonomy only on evidence. _Evidence: Stage-gate records with metrics and approver._
-5. **GC-5.1 Agent incident taxonomy and escalation**: Classify payment errors, duplicate payments and fraud attempts as incidents with kill rights. _Evidence: Incidents coded to F1–F18; escalation times met._
-6. **GC-6.2 Agent control testing**: Test approval bypass, limit evasion and invoice-injection quarterly. _Evidence: Test results with remediation tracked._
-7. **GC-3.4 Insurance cover review**: Check crime and cyber cover responds to agent-initiated payment loss. _Evidence: Annual cover review; gaps accepted or treated._
+1. **GC-1.2 Risk appetite in operational terms**: State the appetite per tier: maximum autonomy, spend and transaction limits, data classes, irreversible actions, acceptance of external agents, and tolerance for containment failures. _Evidence: Appetite limits traceable to gateway policy; breaches reported to the committee._
+2. **GC-2.1 Named owner, intake and tiering**: Register every agent with a named accountable owner, its purpose and principal, and a tier from the D1–D10 assessment before build or procurement. _Evidence: Every registry entry has an owner, tier and intake record._
+3. **GC-2.3 Risk-acceptance authority and go-live gate**: Residual risk is accepted at the level set by tier: Tier 1 agent owner; Tier 2 AI Governance Committee delegate; Tier 3 AI Governance Committee; Tier 4 board risk committee, after independent verification (GC-6.3). _Evidence: Signed acceptance at the right level for each live agent._
+4. **GC-3.1 Vendor and component due diligence**: Assess vendors, models, agent platforms, MCP servers and skills for security, evaluation evidence, data use, sub-processors and incident history before use. _Evidence: Due-diligence record per component; critical gaps resolved before go-live._
+5. **GC-4.1 Material-change register and re-approval**: Define material changes (model, tools, permissions, autonomy, data, memory, workflow); log them; re-assess the tier and re-approve at the original acceptance level. _Evidence: Changes logged; re-approvals match the tier._
+6. **GC-5.2 Regulatory clock matrix**: Maintain the reporting clocks that apply: CERT-In within 6 hours of noticing a reportable cyber incident; DPDP personal-data breach intimation to the Data Protection Board and affected persons; sector regulators; EU AI Act Art. 73 (15 days; 2 days for widespread or critical-infrastructure incidents; 10 days for a death) with deployers informing providers under Art. 26. _Evidence: Matrix current; drills show clocks can be met._
+7. **GC-6.1 Risk-based internal audit**: Include agentic AI in the internal audit universe and plan by tier; test governance (GC) and technical (CF) controls. _Evidence: Audit plan covers all Tier 2+ agents on cycle._
+8. **GC-8.1 Agent inventory and governance record**: Keep an inventory of agents with owner, tier, purpose, principal, tools, data, vendors, approvals, exceptions and changes. _Evidence: Inventory reconciles with runtime discovery._
 
-Also applies: GC-2.1 Named owner, intake and tiering, GC-3.1 Vendor and component due diligence, GC-4.1 Material-change register and re-approval, GC-5.2 Regulatory clock matrix, GC-6.1 Risk-based internal audit, GC-9.2 Human access, contest and grievance redress, GC-1.1 Agentic AI policy and board mandate, GC-1.3 Acceptable use, prohibited use and shadow agents, GC-1.4 Ethics and impact review, GC-1.5 AI literacy and overseer competence, GC-2.2 Three lines aligned to risk management, GC-2.4 Exceptions with expiry, GC-2.5 Board reporting and KRIs, GC-3.2 Contract clauses and liability allocation, GC-3.3 Ongoing monitoring; limit, suspend or replace, GC-4.2 Authority-creep review, GC-5.3 Out-of-scope action reporting, GC-5.4 Post-incident review and disclosure, GC-7.1 AI management system (ISO/IEC 42001), GC-7.2 AI impact assessment (ISO/IEC 42005), GC-7.3 Security and privacy management alignment, GC-8.1 Agent inventory and governance record, GC-8.2 Retention schedule, GC-8.3 Cross-provider log preservation, GC-9.1 AI and principal disclosure, GC-9.4 Remediation and compensation, GC-10.2 Information sharing, GC-10.3 Coordinated vulnerability disclosure.
+Also applies (ranked by the top risks): GC-6.2 Agent control testing, GC-4.2 Authority-creep review, GC-2.2 Three lines aligned to risk management, GC-1.4 Ethics and impact review, GC-1.5 AI literacy and overseer competence, GC-2.5 Board reporting and KRIs, GC-4.3 Staged rollout and earned autonomy, GC-7.2 AI impact assessment (ISO/IEC 42005). 19 more in the JSON export.
 
-## Technical controls (CF) (8 of 14 apply)
+## Technical controls (CF) (10 of 14 apply, 5 elevated)
 
-1. **CF-2 Cryptographic Agent Identity**: Each agent is a first-class, cryptographically verifiable principal, distinct from its human user, with a lifecycle. _At Tier 3: Delegation binding on every action; signed A2A cards where agents interact._ Owner: Platform & Deployer.
-2. **CF-3 Least Privilege & JIT Credentials**: Agents get the narrowest authority, data and memory scope needed for the task, for the shortest time, through delegated (not shared) credentials. _At Tier 3: Rule of Two; label-aware retrieval; JIT elevation with approval._ Owner: Platform & Deployer.
-3. **CF-8 Policy-as-Code at Gateway**: Every tool call passes through a gateway that evaluates machine-readable policy outside the model (allow, deny or escalate), enforces budgets, and inspects untrusted inputs and tool returns. _At Tier 3: Tool-return inspection; injection detection on all untrusted content._ Owner: Platform & Deployer.
-4. **CF-9 Approval Gates & Human Oversight**: Human approval is required for actions in defined scopes (irreversible, external, financial, sensitive data), autonomy expands only on evidence, and oversight quality is measured. _At Tier 3: Risk-targeted HITL with measured oversight indicators; watch mode._ Owner: Deployer.
-5. **CF-10 Correlated Logging & Traceability**: Every agent run produces a correlated, tamper-evident trail across model, tools, skills, policy decisions, approvals and egress, exportable by the deployer and retained to legal requirements. _At Tier 3: SOC/SIEM integration; tool-I/O and policy-decision logs._ Owner: Platform & Deployer.
-6. **CF-11 Runtime Trajectory Monitoring**: Monitors read reasoning (where available), actions and outputs across the whole trajectory, raise severity-graded alerts, and can pause sessions. _At Tier 3: Near-real-time trajectory monitoring; memory-poisoning defences; online evaluation._ Owner: Lab & Platform.
-7. **CF-12 Evaluation & Adversarial Red-Teaming**: The deployed scaffold, tools and permissions are tested before release and on every material change. _At Tier 3: Adaptive, multi-attempt (k-attempt) testing; red teaming; quarterly audits._ Owner: Deployer & Auditor.
-8. **CF-13 Agent Incident Response & Containment**: Agents can be stopped, together with their sub-agents, in a way they cannot block. _At Tier 3: Scripted containment actions; incident coding to the 18 categories._ Owner: Deployer.
+1. **CF-2 Cryptographic Agent Identity** (Elevated for this use case: interacts with external agents or DPI): Each agent is a first-class, cryptographically verifiable principal, distinct from its human user, with a lifecycle. _At Tier 3: Delegation binding on every action; signed A2A cards where agents interact._ Owner: Platform & Deployer.
+2. **CF-3 Least Privilege & JIT Credentials** (Elevated for this use case: moves money): Agents get the narrowest authority, data and memory scope needed for the task, for the shortest time, through delegated (not shared) credentials. _At Tier 3: Rule of Two; label-aware retrieval; JIT elevation with approval._ Owner: Platform & Deployer.
+3. **CF-8 Policy-as-Code at Gateway** (Elevated for this use case: moves money): Every tool call passes through a gateway that evaluates machine-readable policy outside the model (allow, deny or escalate), enforces budgets, and inspects untrusted inputs and tool returns. _At Tier 3: Tool-return inspection; injection detection on all untrusted content._ Owner: Platform & Deployer.
+4. **CF-9 Approval Gates & Human Oversight** (Elevated for this use case: acts without per-action approval): Human approval is required for actions in defined scopes (irreversible, external, financial, sensitive data), autonomy expands only on evidence, and oversight quality is measured. _At Tier 3: Risk-targeted HITL with measured oversight indicators; watch mode._ Owner: Deployer.
+5. **CF-11 Runtime Trajectory Monitoring** (Elevated for this use case: acts without per-action approval): Monitors read reasoning (where available), actions and outputs across the whole trajectory, raise severity-graded alerts, and can pause sessions. _At Tier 3: Near-real-time trajectory monitoring; memory-poisoning defences; online evaluation._ Owner: Lab & Platform.
+6. **CF-1 Registry & Named Ownership** (Baseline at this tier): Every agent in production is known, has a named accountable owner, a declared purpose and legal basis, a risk tier, and a record of approved changes. _At Tier 3: Quarterly review of registry, tier and vendor evidence._ Owner: Deployer.
+7. **CF-7 Tool & Skill Allowlists** (Baseline at this tier): Each agent runs only declared, approved tools, connectors, MCP servers and skills, pinned to versions and verified for provenance, as recorded in a manifest. _At Tier 3: Supply-chain signing/ML-BOM; re-verification of remote tools._ Owner: Deployer.
+8. **CF-10 Correlated Logging & Traceability** (Baseline at this tier): Every agent run produces a correlated, tamper-evident trail across model, tools, skills, policy decisions, approvals and egress, exportable by the deployer and retained to legal requirements. _At Tier 3: SOC/SIEM integration; tool-I/O and policy-decision logs._ Owner: Platform & Deployer.
+9. **CF-12 Evaluation & Adversarial Red-Teaming** (Baseline at this tier): The deployed scaffold, tools and permissions are tested before release and on every material change. _At Tier 3: Adaptive, multi-attempt (k-attempt) testing; red teaming; quarterly audits._ Owner: Deployer & Auditor.
+10. **CF-13 Agent Incident Response & Containment** (Baseline at this tier): Agents can be stopped, together with their sub-agents, in a way they cannot block. _At Tier 3: Scripted containment actions; incident coding to the 18 categories._ Owner: Deployer.
 
 ## Role obligations
 
@@ -80,35 +83,37 @@ As deployer you answer for how the agent is used, overseen and explained to the 
 ## Who approves, owns and audits
 
 - **Approves (accepts residual risk):** AI Governance Committee
-- **Owns:** Financial controller
-- **Reporting:** Quarterly to the committee: payments by agent, limit breaches, overrides, supplier changes, fraud attempts.
-- **Audit:** Annual internal audit plus quarterly control testing.
-- **Who does what:** Board: GC-1.2, GC-2.3; Executive (CRO/CISO/DPO): GC-1.2, GC-3.1; Agent Owner: GC-2.1, GC-3.1, GC-4.1, GC-9.2; AI Governance Committee: GC-2.1, GC-2.3, GC-4.1; Regulator-facing: GC-5.2, GC-9.2; Internal Audit: GC-6.1
+- **Owns:** A named accountable agent owner in the business function (first line)
+- **Reporting:** Quarterly KRI and incident report to the committee; quarterly control testing
+- **Audit:** Annual internal audit plus quarterly control testing
+- **Who does what:** Board: GC-1.2, GC-2.3; Executive (CRO/CISO/DPO): GC-1.2, GC-3.1, GC-8.1; Agent Owner: GC-2.1, GC-3.1, GC-4.1, GC-8.1; AI Governance Committee: GC-2.1, GC-2.3, GC-4.1; Regulator-facing: GC-5.2; Internal Audit: GC-6.1
 
 ## Regulatory hooks
 
 **India**
 
-- CERT-In Directions: report incidents within 6 hours; keep logs 180 days. ([source](https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf))
-- DPDP Rules: supplier personal data (sole proprietors, contacts). ([source](https://egazette.gov.in/WriteReadData/2025/267647.pdf))
-- India AI Governance Guidelines: accountability and audit trails. ([source](https://psa.gov.in/CMS/web/sites/default/files/publication/India%20Al%20Governance%20Guidelines%205%C2%A0Nov%C2%A02025.pdf))
+- CERT-In Directions: report cyber incidents within 6 hours of noticing; keep logs for a rolling 180 days. ([source](https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf))
+- CERT-In AI security auditing guidelines: test permission overreach, approval bypass and emergency stop. ([source](https://www.thehindu.com/business/Industry/cert-in-calls-for-testing-ai-agents-for-unauthorised-tool-use-privilege-abuse/article71668646.ece))
+- India AI Governance Guidelines (MeitY): accountability, audit trails and grievance redress. ([source](https://psa.gov.in/CMS/web/sites/default/files/publication/India%20Al%20Governance%20Guidelines%205%C2%A0Nov%C2%A02025.pdf))
 
 **Global**
 
-- MAS AI risk guidelines (for financial institutions): inventory, materiality, controls. ([source](https://www.mas.gov.sg/news/media-releases/2026/mas-sets-out-supervisory-expectations-on-responsible-ai-adoption-by-financial-institutions))
-- HKMA agentic AI paper: velocity limits, kill switch, Know Your Agent. ([source](https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261102e3a1.pdf))
-- NIST AI RMF GOVERN. ([source](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf))
+- IMDA Model AI Governance Framework for Agentic AI: bound risks, human accountability, technical controls. ([source](https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf))
+- NIST AI RMF GOVERN: policies, accountability, workforce and third parties. ([source](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf))
+- ISO/IEC 42001: run the agent inside a certified AI management system; record your role (provider, user or both) in its scope. ([source](https://www.iso.org/standard/42001))
 
 ## Red flags and stop condition
 
 **Red flags**
 
-- Payment split to stay under approval limits
-- Bank details changed by email or by an unverified agent
-- Agent self-reports success but ledger disagrees
-- Rising override or exception rate
+- Plans loop, fork or call tools outside the designed workflow
+- Transactions split to stay under approval limits
+- Bank or payee details changed without verification
+- Instructions accepted from unverified external agents
+- Permissions or tools grow without a change review
+- The agent's self-reported results disagree with system records
 
-**Stop condition:** Freeze agent-initiated payments on any unauthorised payment, bank-detail change without verification, or ledger mismatch; resume after reconciliation.
+**Stop condition:** Pause the agent on any action outside its authorised scope, any unreported incident, or if it cannot be stopped within the drill time; freeze agent-initiated payments on any unauthorised or unreconciled payment. Resume only after root cause, fix and re-approval by: AI Governance Committee.
 
 _Closest reference guide: Procurement / accounts-payable agent (`procurement-ap`)._
 
@@ -126,7 +131,7 @@ A simplified seven-factor version of the 10 contextual risk dimensions in the NA
 | External / DPI (highest selected) | none 0; web / third-party APIs 1; external agents / DPI 2 | 2 |
 | Reversibility | reversible 0; partly 1; irreversible 2 | 2 |
 
-**This report:** 11/18, Tier 3. Steps, owners and hooks from the reference use case 'Procurement / accounts-payable agent'; the tier is the engine's.
+**This report:** 11/18, Tier 3.
 
 **Score** = sum of the seven factors, 0-18. **Tier cut-offs:** 0-4 Tier 1, 5-8 Tier 2, 9-12 Tier 3, 13-18 Tier 4.
 
@@ -140,13 +145,14 @@ A simplified seven-factor version of the 10 contextual risk dimensions in the NA
 - Providers of platform or open / ambient agents used beyond a small internal team: at least Tier 2.
 
 - **Top risks.** Each of the 18 failure categories starts at 0, with Governance & Oversight and Instruction & Goal at +1. Points are added by triggers (autonomy, each tool or action, personal data, external agents, DPI, web or APIs, third-party model), by the agent type (e.g. open / ambient adds weaponisation, containment, deception) and by the role (provider adds capability, honest reporting and governance; deployer adds human oversight and outcome). The six highest are shown.
-- **Governance controls (GC).** A control is eligible when your tier reaches its minimum tier; some depend instead on a condition (vendor use, personal data, DPI, EU high-risk use, people affected), and agent-type and role controls are always added. The must-have list (5 / 7 / 8 / 9 steps for Tiers 1-4) starts with GC-2.1, GC-2.3 and GC-5.2 (plus GC-6.3 at Tier 4), then two agent-type and two role controls, then controls for each tool, action or connection, then the eligible controls that overlap most with the top risks. The rest are listed as also applying.
-- **Technical controls (CF).** The CF families linked to the selected GC steps, plus CF-1 and CF-10 always, CF-9 and CF-11 when the agent acts on its own or at Tier 3+, CF-3 and CF-8 for write, production, money or people actions, CF-4 to CF-7 for code, CF-6 for web or DPI, CF-2 for external agents or DPI, CF-12 and CF-13 at Tier 3+, and the agent-type and role sets.
+- **Governance controls (GC).** A control is eligible when your tier reaches its minimum tier; some depend instead on a condition (vendor use, personal data, DPI, EU high-risk use); people-facing ones (GC-9.x) only when people outside the team are affected. Agent-type and role controls are added. The must-have list (5 / 7 / 8 / 9 steps for Tiers 1-4) starts with GC-2.1, GC-2.3 and GC-5.2 (plus GC-6.3 at Tier 4), then two agent-type and two role controls, then controls for each tool, action or connection, then the eligible controls that overlap most with the top risks. Of the rest, the 8 closest to the top risks are shown as also applying (all in JSON).
+- **Technical controls (CF).** The CF families linked to the selected GC steps, plus CF-1 and CF-10 always, CF-9 and CF-11 when the agent acts on its own or at Tier 3+, CF-3 and CF-8 for write, production, money or people actions, CF-4 to CF-7 for code, CF-6 for web or DPI, CF-2 for external agents or DPI, CF-12 and CF-13 at Tier 3+, and the agent-type and role sets. Families a use-case trait triggers are marked elevated and listed first; the rest are baseline.
 - **TRUSTABLE highlights.** Each selected GC step adds 1 to the TRUSTABLE elements of its family. Context adds more (e.g. provider role raises Transparent, autonomy raises Enforceable & Intervenable). The five highest are shown in TRUSTABLE order.
-- **Reference use cases.** With a curated guide selected, its steps, owners and hooks are used; the tier still comes from the engine and the report warns if they differ.
+- **Reference use cases.** With a curated guide selected, its steps, owners and hooks are used; the tier still comes from the engine and the report warns if they differ. Otherwise the closest guide is named only when its similarity is 0.5 or more (generic read / write actions are ignored; distinctive actions, the riskiest action, agent type, sector and who is affected weigh most); below that the report says there is no close reference guide.
+- **EU AI Act Annex III.** With the EU in scope, an intake that places the use in employment (4(a)/(b)), credit scoring (5(b)) or public benefits (5(a)) is stated as high-risk with the Art. 26 deployer duties; insurance (5(c), life and health pricing only) stays conditional.
 
 
 ---
 **Policy notice: informational guidance utility.** Informational guidance only. Not legal advice, compliance evidence, certification or an attestation of conformity with any law, standard or NASSCOM guidance. Information entered is not stored or retained by this utility; users remain responsible for their own compliance decisions.
 
-_Generated by agentic_governance 0.3.0 (deterministic rules engine; data sha256 88c540244b99)._
+_Generated by agentic_governance 0.4.0 (deterministic rules engine; data sha256 88c540244b99)._

@@ -100,6 +100,12 @@ class Intake:
     reversibility: str = "reversible"
     vendor_model: bool = True
     jurisdictions: list[str] = field(default_factory=lambda: ["IN"])
+    # Things an LLM (or the heuristic) inferred rather than read in the user's text. Rendered as
+    # "Assumptions to confirm"; never restated as the user's input.
+    assumptions: list[str] = field(default_factory=list)
+    # The user's original free text, verbatim. Kept for the JSON export / audit only; it is not
+    # rendered in the Markdown, HTML or PDF reports and is not sent to an LLM by the narrative step.
+    source_text: str = ""
 
     def validate(self) -> "Intake":
         errs = []
@@ -112,6 +118,8 @@ class Intake:
                 errs.append(f"{k} has unknown values {bad}; allowed {sorted(allowed)}")
         if not self.actions:
             errs.append("actions must not be empty")
+        if not isinstance(self.assumptions, list) or not all(isinstance(x, str) for x in self.assumptions):
+            errs.append("assumptions must be a list of strings")
         if errs:
             raise IntakeError("; ".join(errs))
         return self
@@ -127,6 +135,8 @@ class Intake:
         for k in MULTI:
             if k in kw and isinstance(kw[k], str):
                 kw[k] = [x.strip() for x in kw[k].split(",") if x.strip()]
+        if isinstance(kw.get("assumptions"), str):
+            kw["assumptions"] = [kw["assumptions"]] if kw["assumptions"].strip() else []
         if "vendor_model" in kw and isinstance(kw["vendor_model"], str):
             kw["vendor_model"] = kw["vendor_model"].strip().lower() in ("true", "yes", "1", "y")
         obj = cls(**kw)
@@ -141,12 +151,14 @@ class Intake:
                 obj.actions = ["read_only"]
             if not obj.jurisdictions:
                 obj.jurisdictions = ["IN"]
+            obj.assumptions = [" ".join(str(x).split())[:240] for x in (obj.assumptions or []) if str(x).strip()][:8]
+            obj.source_text = obj.source_text if isinstance(obj.source_text, str) else ""
         return obj.validate()
 
 
 def schema_for_prompt() -> str:
     """Compact description of the schema for LLM extraction prompts."""
-    lines = ['Return JSON with keys: name, description,']
+    lines = ['Return JSON with keys: name, description (a neutral summary that restates only facts in the text), assumptions,']
     for k, allowed in CHOICES.items():
         lines.append(f'  {k}: one of {list(allowed)}')
     for k, allowed in MULTI.items():
@@ -155,4 +167,6 @@ def schema_for_prompt() -> str:
     lines.append('  agent_type: coding = coding agents; engineered = built with code and agentic AI frameworks; '
                  'platform = created via the UI of an AI platform; open = open / ambient autonomous agents such as Hermes or OpenClaw')
     lines.append('  role: provider = builds or offers the agent or platform to others; deployer = uses it in its own organisation; both')
+    lines.append('  assumptions: list of short strings, one per value you chose without direct evidence in the text '
+                 '(say what you assumed and why); empty list if every value is supported by the text')
     return "\n".join(lines)

@@ -1,0 +1,23 @@
+{
+ "role": "deployer",
+ "vendor_model": true,
+ "jurisdictions": [
+  "IN"
+ ],
+ "name": "Coding agent for internal developer productivity",
+ "agent_type": "coding",
+ "autonomy": "approve_each",
+ "actions": [
+  "read_only",
+  "write_internal",
+  "code_execution"
+ ],
+ "data_sensitivity": "confidential",
+ "sector": "technology",
+ "users_affected": "internal_large",
+ "external_connections": [
+  "third_party_apis"
+ ],
+ "reversibility": "reversible",
+ "description": "Coding agent for our internal developer productivity. A coding agent in developers' IDEs and terminals reads the repository, writes code, runs tests and shell commands on developer laptops, and opens pull requests. A human engineer reviews and merges every pull request; it cannot deploy to production. Used by about 600 internal engineers on proprietary source code. Uses a third-party model API."
+}

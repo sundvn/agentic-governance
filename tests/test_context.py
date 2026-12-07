@@ -130,7 +130,7 @@ def test_scoring_note_matches_engine():
 def test_cli_pdf(tmp_path):
     pytest.importorskip("fpdf")
     assert main(["assess", "--use-case", "citizen-dpi", "--provider", "none", "--role", "provider", "--format", "all", "--out", str(tmp_path / "r")]) == 0
-    assert {p.suffix for p in tmp_path.iterdir()} == {".md", ".html", ".pdf"}
+    assert {p.suffix for p in tmp_path.iterdir()} == {".md", ".html", ".pdf", ".json"}
 
 
 def test_no_persistence_in_library(tmp_path, monkeypatch):

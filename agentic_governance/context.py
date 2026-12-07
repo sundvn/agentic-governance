@@ -92,15 +92,30 @@ ROLE_FRAMING = {
             "system can take on provider obligations (Art. 25). Record both roles in the ISO/IEC 42001 AIMS scope.",
 }
 ROLE_CF = {"provider": ["CF-2", "CF-10", "CF-12"], "deployer": ["CF-3", "CF-9", "CF-10"], "both": ["CF-2", "CF-3", "CF-9", "CF-10", "CF-12"]}
-ROLE_GC = {"provider": ["GC-9.1", "GC-10.3", "GC-4.1", "GC-5.1"], "deployer": ["GC-3.1", "GC-9.2", "GC-8.1"],
-           "both": ["GC-9.1", "GC-3.1", "GC-9.2", "GC-10.3", "GC-4.1"]}
+# GC-9.2 (human access and redress) is no longer pinned for every deployer: people-facing controls
+# (GC-9.1 to GC-9.4) apply only when external or affected persons exist (see people_facing()).
+ROLE_GC = {"provider": ["GC-9.1", "GC-10.3", "GC-4.1", "GC-5.1"], "deployer": ["GC-3.1", "GC-8.1"],
+           "both": ["GC-9.1", "GC-3.1", "GC-10.3", "GC-4.1"]}
+PEOPLE_FACING_GC = ("GC-9.1", "GC-9.2", "GC-9.3", "GC-9.4")
+PEOPLE_FACING_DUTY_GC = {"GC-9.1", "GC-9.2"}
 
 
-def role_obligations(role: str, eu: bool, high_risk_like: bool) -> list[dict]:
-    """Obligations for the role. EU-specific items are kept only when the EU is in scope and the use looks high-risk."""
+def people_facing(i) -> bool:
+    """True when people outside the operating team are affected: external users or citizens, decisions about
+    people, public service delivery, or messages to people outside the organisation."""
+    acts = set(i.actions)
+    return (i.users_affected.startswith("external") or i.users_affected == "citizens_at_scale"
+            or bool(acts & {"decisions_about_people", "public_service_delivery", "external_messages"}))
+
+
+def role_obligations(role: str, eu: bool, high_risk_like: bool, facing: bool = True) -> list[dict]:
+    """Obligations for the role. EU-specific items are kept only when the EU is in scope and the use looks high-risk.
+    Deployer duties towards affected people (disclosure, redress) are kept only when the agent is people-facing."""
     def pack(items, who):
         out = []
         for text, gcs, srcs in items:
+            if who == "Deployer" and not facing and set(gcs) <= PEOPLE_FACING_DUTY_GC:
+                continue
             if srcs and all(s.startswith("EU") for s in srcs) and not eu:
                 srcs = []
             if "EU high-risk" in text and not (eu and high_risk_like):
@@ -123,6 +138,8 @@ def _reflection(tid: str, i, tier: int) -> str:
     if tid == "Tp":
         if prov:
             return "Publish an agent card and instructions for use so deployers know its limits, tools and required oversight."
+        if not people_facing(i):
+            return "Document what the agent can see and do, and who owns it, so its users and reviewers know its limits."
         return "Tell people they are dealing with an agent and on whose behalf" + (", in every outbound message." if "external_messages" in acts else ".")
     if tid == "R":
         return f"Tier {tier} sets who may accept residual risk; express the appetite as limits the gateway can enforce."
@@ -165,7 +182,7 @@ def trustable_highlights(i, tier: int, steps: list, families: dict, top: int = 5
                 score[letter] += 1
     acts, conns = set(i.actions), set(i.external_connections)
     boost = {
-        "Tp": (i.role in ("provider", "both")) * 2 + ("external_messages" in acts) * 1,
+        "Tp": (i.role in ("provider", "both")) * 2 + ("external_messages" in acts) * 1 + people_facing(i) * 0.5,
         "U": bool(acts & {"decisions_about_people", "public_service_delivery"}) * 2 + i.users_affected.startswith(("external", "citizens")) * 1,
         "B": bool(acts & {"payments", "code_execution", "production_change"}) * 2 + (i.agent_type in ("open", "coding")) * 2,
         "E": (i.autonomy in ("act_within_limits", "fully_autonomous")) * 2 + (i.agent_type == "open") * 2,

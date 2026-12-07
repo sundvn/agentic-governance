@@ -1,4 +1,7 @@
-"""Command line: agentic-gov assess | guide | list | schema."""
+"""Command line: agentic-gov assess | guide | list | schema.
+
+If the `agentic-gov` script is not on PATH (common on Windows after `pip install --user`), run
+`python -m agentic_governance.cli ...` (or `python -m agentic_governance ...`) instead."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +14,7 @@ from .intake import Intake, IntakeError, CHOICES, MULTI
 from .llm import ProviderError, draft_intake, get_provider, write_narrative, PROVIDERS
 from .llm.providers import ProviderConfig
 from . import policy
-from .report import to_html, to_markdown
+from .report import to_html, to_json, to_markdown
 from .rules import assess
 
 
@@ -28,8 +31,14 @@ def _write(a, assessment, narrative=None) -> None:
     if a.format in ("pdf", "all") and not a.out:
         print("--format pdf needs --out PATH", file=sys.stderr)
         raise SystemExit(2)
+    if a.format == "json" and not a.out:
+        print(to_json(assessment, narrative))
+        return
     if a.out:
         out = Path(a.out)
+        if a.format in ("json", "all"):
+            out.with_suffix(".json").write_text(to_json(assessment, narrative), encoding="utf-8")
+            print(f"Wrote {out.with_suffix('.json')}", file=sys.stderr)
         if a.format in ("pdf", "all"):
             from .pdf import to_pdf
             out.with_suffix(".pdf").write_bytes(to_pdf(assessment, narrative))
@@ -73,9 +82,10 @@ def cmd_assess(a) -> int:
             from .llm import heuristic_intake
             intake, info = heuristic_intake(text), {"method": "heuristic"}
         print(f"Draft intake ({info['method']}):", file=sys.stderr)
-        print(json.dumps(intake.to_dict(), indent=1), file=sys.stderr)
+        shown = {k: v for k, v in intake.to_dict().items() if k != "source_text"}
+        print(json.dumps(shown, indent=1), file=sys.stderr)
         if a.save_intake:
-            Path(a.save_intake).write_text(json.dumps(intake.to_dict(), indent=1), encoding="utf-8")
+            Path(a.save_intake).write_text(json.dumps(intake.to_dict(), indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"Saved draft to {a.save_intake}; edit it and rerun with --intake.", file=sys.stderr)
         if not a.yes:
             if not sys.stdin.isatty():
@@ -131,8 +141,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def out_args(sp):
-        sp.add_argument("--format", choices=["md", "html", "both", "pdf", "all"], default="md",
-                        help="both = md + html; all = md + html + pdf (pdf needs fpdf2)")
+        sp.add_argument("--format", choices=["md", "html", "both", "pdf", "json", "all"], default="md",
+                        help="both = md + html; json = full export (all controls, verbatim source text); "
+                             "all = md + html + pdf + json (pdf needs fpdf2)")
         sp.add_argument("--out", help="output path without extension (default: print to stdout)")
 
     s = sub.add_parser("assess", help="assess a use case from free text or an intake JSON")

@@ -2,21 +2,25 @@
 
 Providers: none (offline), ollama (local, default), openai (any OpenAI-compatible base_url:
 OpenAI, Azure OpenAI-compatible gateways, vLLM, LM Studio, Together, Groq, OpenRouter...),
-anthropic, gemini. Configuration comes from environment variables; no keys live in the repo.
+anthropic, gemini, claude-code (headless Claude Code CLI on a signed-in Claude subscription). Configuration comes from environment variables; no keys live in the repo.
 
 Confidential mode (default on) only allows endpoints on this machine (localhost, 127.0.0.1, ::1).
 Nothing is logged: prompts and responses are kept in memory and returned to the caller.
 """
 from __future__ import annotations
 
+import glob
 import json
 import os
+import shutil
+import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
-PROVIDERS = ["none", "ollama", "openai", "anthropic", "gemini"]
+PROVIDERS = ["none", "ollama", "openai", "anthropic", "gemini", "claude-code"]
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
 
 
@@ -44,6 +48,9 @@ class ProviderConfig:
             "openai": (env.get("OPENAI_BASE_URL", "https://api.openai.com/v1"), env.get("AG_MODEL", "gpt-4o-mini")),
             "anthropic": (env.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com"), env.get("AG_MODEL", "claude-3-5-sonnet-latest")),
             "gemini": (env.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta"), env.get("AG_MODEL", "gemini-1.5-flash")),
+            # Not a URL the library calls: it documents where the CLI sends the prompt. Because it is not local,
+            # confidential mode refuses this provider unless --allow-remote / AG_CONFIDENTIAL=0 is given.
+            "claude-code": ("https://api.anthropic.com (via Claude Code CLI)", env.get("AG_MODEL", "sonnet")),
         }
         if name not in defaults:
             raise ProviderError(f"Unknown provider {name!r}; choose from {PROVIDERS}")
@@ -143,7 +150,58 @@ class Gemini(Provider):
         return "".join(p.get("text", "") for p in cands[0].get("content", {}).get("parts", []))
 
 
-_CLASSES = {"none": NoProvider, "ollama": Ollama, "openai": OpenAICompatible, "anthropic": Anthropic, "gemini": Gemini}
+def find_claude_cli() -> str:
+    """$CLAUDE_CLI, then `claude` on PATH, then the copy bundled with the Claude desktop app."""
+    cand = os.getenv("CLAUDE_CLI") or shutil.which("claude")
+    if cand:
+        return cand
+    la = os.getenv("LOCALAPPDATA", "")
+    hits = glob.glob(os.path.join(la, "Claude-Data", "*", "claude-code", "*", "*", "claude.exe")) if la else []
+    hits += glob.glob(os.path.expanduser("~/.local/bin/claude"))
+    if not hits:
+        raise ProviderError("Claude Code CLI not found. Install it (npm i -g @anthropic-ai/claude-code) or set CLAUDE_CLI.")
+    return max(hits, key=os.path.getmtime)
+
+
+# Variables inherited from a parent Claude Code session; the child must not see them or it fails with "Not logged in".
+_CLAUDE_ENV_DROP = ("CLAUDECODE", "ANTHROPIC_BASE_URL", "CLAUDE_AGENT_SDK_VERSION")
+
+
+def claude_child_env(env: dict | None = None) -> dict:
+    env = os.environ if env is None else env
+    return {k: v for k, v in env.items() if not (k.startswith("CLAUDE_CODE_") or k in _CLAUDE_ENV_DROP)}
+
+
+class ClaudeCode(Provider):
+    """Calls Claude through `claude -p` (headless Claude Code), so usage counts against the signed-in
+    Claude subscription rather than an API key. Run `claude auth login` once first.
+    No tools are enabled; the call runs in an empty temp folder and is not saved as a session.
+    Note: `claude -p` does not expose temperature, so LLM text can vary between runs (tier and controls do not)."""
+
+    def _chat(self, system: str, user: str) -> str:
+        exe = find_claude_cli()
+        # Drop variables inherited from a parent Claude Code session so the child uses its own login.
+        child_env = claude_child_env()
+        cmd = [exe, "-p", "--output-format", "json", "--model", self.cfg.model or "sonnet",
+               "--system-prompt", system, "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+               "--no-session-persistence"]
+        with tempfile.TemporaryDirectory() as cwd:
+            try:
+                r = subprocess.run(cmd, input=user, capture_output=True, text=True, encoding="utf-8",
+                                   timeout=self.cfg.timeout, cwd=cwd, env=child_env)
+            except subprocess.TimeoutExpired:
+                raise ProviderError(f"claude-code timed out after {self.cfg.timeout}s") from None
+        try:
+            out = json.loads(r.stdout)
+        except json.JSONDecodeError:
+            raise ProviderError(f"claude-code failed (exit {r.returncode}): {(r.stderr or r.stdout)[:300]}") from None
+        if out.get("is_error"):
+            raise ProviderError(f"claude-code: {out.get('result')}  (run `claude auth login` once to sign in)")
+        return out.get("result", "")
+
+
+_CLASSES = {"none": NoProvider, "ollama": Ollama, "openai": OpenAICompatible, "anthropic": Anthropic, "gemini": Gemini,
+            "claude-code": ClaudeCode}
 
 
 def get_provider(cfg: ProviderConfig | None = None, **kw) -> Provider:
