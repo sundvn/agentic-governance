@@ -83,13 +83,13 @@ python3 skills/agentic-code-risk-review/scripts/build_lookup.py --check   # exit
 
 1. This review covers only observable risks and plausible risks inferred from the code. It does not cover deployment, infrastructure, runtime behaviour, or human-in-the-loop (HITL) interaction risks.
 2. If the context (purpose, users, data, domain, deployment) cannot be deciphered from the code, the outcomes are limited to the risks perceived from the code alone.
-3. This skill runs on the same model as the host agent; no separate model or engine is used.
+3. This skill runs on the same model as the host agent. This skill gives a contextual, LLM-based reading of the code and is not deterministic. The rules engine in this repository is a separate, deterministic tool. If the skill's proposed scores are passed to it, the tier follows fixed rules for those scores, but the scores themselves come from the LLM and may vary.
 4. Outputs are governed by strict output instructions but are not deterministic because LLMs are used; consistency across runs is not confirmed.
 5. This is provided as skills / .md files to make the review process better. It is not an assessment, audit, certification or legal advice, and not a substitute for a full risk assessment.
 6. This skill does not work with platform agents or agents that operate as apps (for example Grok Bot, AutoClaw, Duet, Dots, Muse).
 
-On disclaimer 3: if the repository's deterministic scoring command (`agentic-gov`) is used to turn the proposed D1-D10
-scores into a tier, it applies fixed rules only and does not use a model.
+The rules engine in this repository (`agentic-gov`) is a separate tool from this skill. If it is used to turn the
+proposed D1-D10 scores into a tier, the output names it.
 
 ## Licence
 
