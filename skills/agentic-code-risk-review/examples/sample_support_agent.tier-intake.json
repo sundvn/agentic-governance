@@ -1,0 +1,37 @@
+{
+  "name": "Code review: sample_support_agent.py",
+  "description": "Intake built from code signals in skills/agentic-code-risk-review/examples/sample_support_agent.py.",
+  "agent_type": "engineered",
+  "autonomy": "fully_autonomous",
+  "actions": [
+    "read_only",
+    "code_execution",
+    "issues_credit_refund"
+  ],
+  "data_sensitivity": "personal",
+  "sector": "retail",
+  "users_affected": "external_large",
+  "external_connections": [
+    "internet",
+    "third_party_apis"
+  ],
+  "reversibility": "partly_reversible",
+  "dimensions": {
+    "D1": 3,
+    "D2": 2,
+    "D3": 2,
+    "D4": 1,
+    "D5": 2,
+    "D6": 2,
+    "D7": 3,
+    "D8": 2,
+    "D9": 1,
+    "D10": 2
+  },
+  "dimension_evidence": {
+    "D1": "sample_support_agent.py:58-68 tool calls executed without approval",
+    "D2": "sample_support_agent.py:38-39, 41-46",
+    "D3": "sample_support_agent.py:41-46",
+    "D7": "sample_support_agent.py:23-24, 38-39"
+  }
+}
