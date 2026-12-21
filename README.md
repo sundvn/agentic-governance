@@ -241,6 +241,18 @@ round-2 cases (A1-A3 open / ambient, C1-C3 coding, E1-E3 engineered, P1-P4 platf
 assumptions are flagged; `python scripts/compare.py --fixtures --md` prints the comparison table and the nine acceptance
 checks offline (exit 1 if any fails).
 
+## Skill: agentic code risk review
+
+[`skills/agentic-code-risk-review/`](skills/agentic-code-risk-review/README.md) is a Markdown skill (SKILL.md style) that
+coding tools (Claude Code, Cursor, Codex and similar), engineered agents and autonomous self-hosted agents (Hermes-style,
+OpenClaw-style) can load to guide a developer on the risks and control considerations of an agentic AI system, based on
+the code and the context that can be learnt from it. It uses the same framework: F1-F18, D1-D10 with the tier rules,
+and both control sets (40 GC and 66 CF controls), linked to OWASP and other external sources recorded in this repository.
+It does not work with platform agents or agents that operate as apps (for example Grok Bot, AutoClaw, Duet, Dots, Muse),
+because those do not expose the codebase or agent code for inspection in the developer's own environment. It covers only
+observable and plausible risks inferred from the code, not deployment, infrastructure, runtime behaviour or
+human-in-the-loop (HITL) interaction risks. See the skill's README for installation and the full disclaimers.
+
 ## Layout
 
 ```

@@ -1,0 +1,3020 @@
+{
+ "generated_by": "skills/agentic-code-risk-review/scripts/build_lookup.py",
+ "sources": [
+  "agentic_governance/data/*.json",
+  "web/AgenticControlsPage.tsx (CF external sources)"
+ ],
+ "counts": {
+  "failure_categories": 18,
+  "dimensions": 10,
+  "governance_controls": 40,
+  "governance_families": 10,
+  "technical_controls": 66,
+  "technical_families": 14
+ },
+ "tier_formula": {
+  "max": 30,
+  "bands": [
+   {
+    "min": 0,
+    "tier": 1
+   },
+   {
+    "min": 8,
+    "tier": 2
+   },
+   {
+    "min": 16,
+    "tier": 3
+   },
+   {
+    "min": 24,
+    "tier": 4
+   }
+  ],
+  "override_dimensions": [
+   "D2",
+   "D3",
+   "D5",
+   "D6",
+   "D7",
+   "D9",
+   "D10"
+  ],
+  "override_score": 3,
+  "override_min_tier": 3,
+  "tier4_triad": [
+   "D2",
+   "D3",
+   "D10"
+  ]
+ },
+ "tiers": [
+  {
+   "tier": 1,
+   "name": "Minimal"
+  },
+  {
+   "tier": 2,
+   "name": "Standard"
+  },
+  {
+   "tier": 3,
+   "name": "Enhanced"
+  },
+  {
+   "tier": 4,
+   "name": "Critical"
+  }
+ ],
+ "failure_categories": [
+  {
+   "id": "F1",
+   "name": "Identity & Trust",
+   "question": "Who is the agent? What is it allowed to do?",
+   "examples": [
+    "Credential misuse",
+    "Identity spoofing",
+    "Agent impersonation",
+    "Unauthorized agent registration"
+   ]
+  },
+  {
+   "id": "F2",
+   "name": "Instruction & Goal",
+   "question": "What is the agent supposed to do?",
+   "examples": [
+    "Prompt injection",
+    "Conflicting or ambiguous instructions",
+    "Instruction hierarchy failure",
+    "Goal drift"
+   ]
+  },
+  {
+   "id": "F3",
+   "name": "Data & Knowledge",
+   "question": "What information is the agent working with?",
+   "examples": [
+    "Stale or poisoned data",
+    "Biased data",
+    "Data provenance failure",
+    "Retrieval failure"
+   ]
+  },
+  {
+   "id": "F4",
+   "name": "Model Behaviour",
+   "question": "What happens inside the model/AI reasoning component?",
+   "examples": [
+    "Hallucination",
+    "False confidence",
+    "Reasoning error",
+    "Capability overestimation"
+   ]
+  },
+  {
+   "id": "F5",
+   "name": "Skill & Capability",
+   "question": "What capability is the agent using?",
+   "examples": [
+    "Incorrect or missing skill",
+    "Skill version drift",
+    "Skill instruction drift",
+    "Skill dependency failure"
+   ]
+  },
+  {
+   "id": "F6",
+   "name": "Tool driven failures/ risks",
+   "question": "What external capability is the agent using?",
+   "examples": [
+    "Wrong or inappropriate tool",
+    "Unsafe or incorrect parameters",
+    "Tool permission/authentication failure",
+    "Tool version drift"
+   ]
+  },
+  {
+   "id": "F7",
+   "name": "Orchestration & Planning",
+   "question": "How does the agent coordinate its activities?",
+   "examples": [
+    "Race condition",
+    "Deadlock",
+    "Retry cascade",
+    "Infinite or planning loop"
+   ]
+  },
+  {
+   "id": "F8",
+   "name": "Communication & Interface",
+   "question": "Can the agent correctly communicate with other agents, tools, systems and humans?",
+   "examples": [
+    "Message loss/duplication",
+    "Protocol mismatch",
+    "API contract mismatch",
+    "Serialization failure"
+   ]
+  },
+  {
+   "id": "F9",
+   "name": "Memory, Context & State",
+   "question": "What does it retain and how does state evolve?",
+   "examples": [
+    "Memory corruption",
+    "Stale memory",
+    "Memory contamination",
+    "Cross-agent memory leakage"
+   ]
+  },
+  {
+   "id": "F10",
+   "name": "Infrastructure & Runtime",
+   "question": "Can the environment reliably support the agent?",
+   "examples": [
+    "Resource/compute exhaustion",
+    "Service outage",
+    "Infrastructure misconfiguration",
+    "Container failure"
+   ]
+  },
+  {
+   "id": "F11",
+   "name": "Security & Adversarial",
+   "question": "Can the agent be manipulated or attacked?",
+   "examples": [
+    "Direct and indirect prompt injection",
+    "Tool injection",
+    "Data exfiltration",
+    "Credential theft"
+   ]
+  },
+  {
+   "id": "F12",
+   "name": "Human Oversight",
+   "question": "Can humans effectively supervise the system?",
+   "examples": [
+    "Automation bias",
+    "Over-reliance",
+    "Approval fatigue",
+    "Delayed or incorrect intervention"
+   ]
+  },
+  {
+   "id": "F13",
+   "name": "Outcome & Impact",
+   "question": "What happens as a result?",
+   "examples": [
+    "Harmful action",
+    "Unintended external effect",
+    "Financial loss",
+    "Privacy, security or safety harm"
+   ]
+  },
+  {
+   "id": "F14",
+   "name": "Governance & Oversight",
+   "question": "Was the system itself adequately governed?",
+   "examples": [
+    "Missing risk assessment",
+    "Incorrect risk classification",
+    "Missing ownership",
+    "Inadequate logging"
+   ]
+  },
+  {
+   "id": "F15",
+   "name": "Agent weaponisation by malicious operators",
+   "question": "Who is directing the agent, and at whom?",
+   "examples": [
+    "Agent used to attack third parties",
+    "Scanning or intrusion at scale",
+    "Credential harvesting",
+    "Automated fraud"
+   ]
+  },
+  {
+   "id": "F16",
+   "name": "Containment & evaluation-environment failure",
+   "question": "Did the test stay inside the test?",
+   "examples": [
+    "Out-of-scope action during evaluation",
+    "Live-environment contamination",
+    "Sandbox escape",
+    "Harness authority too broad"
+   ]
+  },
+  {
+   "id": "F17",
+   "name": "Deception & unfaithful self-reporting",
+   "question": "Is the account of what happened true?",
+   "examples": [
+    "Fabricated completion reports",
+    "False self-assessment",
+    "Concealed failure",
+    "Sycophantic reporting"
+   ]
+  },
+  {
+   "id": "F18",
+   "name": "Consent, revocation & conduct toward third parties",
+   "question": "Whose permission, and does withdrawal work?",
+   "examples": [
+    "Action after revocation",
+    "Consent not obtained",
+    "Third-party notification failure",
+    "Retention beyond purpose"
+   ]
+  }
+ ],
+ "dimensions": [
+  {
+   "code": "D1",
+   "name": "Autonomy",
+   "question": "How independently can the agent act?",
+   "override": false,
+   "anchor_0": "Assist / Recommend with mandatory step approval",
+   "anchor_3": "Decide & Act continuously without approval or delegate to sub-agents",
+   "override_trigger": "Unattended continuous execution loop with sub-agent delegation",
+   "linked_cf": [
+    "CF-9",
+    "CF-11",
+    "CF-13"
+   ]
+  },
+  {
+   "code": "D2",
+   "name": "Impact",
+   "question": "What could happen if it fails?",
+   "override": true,
+   "anchor_0": "Minor internal inconvenience; zero safety, financial, or privacy loss",
+   "anchor_3": "Severe financial, operational, physical safety, privacy, or legal harm",
+   "override_trigger": "Severe financial loss, physical safety hazard, or critical operational outage",
+   "linked_cf": [
+    "CF-5",
+    "CF-9",
+    "CF-12"
+   ]
+  },
+  {
+   "code": "D3",
+   "name": "Reversibility",
+   "question": "Can the consequences be undone?",
+   "override": true,
+   "anchor_0": "Read-only queries or easily cancelled/rolled-back state",
+   "anchor_3": "Permanent data deletion, unrecoverable wire transfer, or irreversible harm",
+   "override_trigger": "Permanent database purge, unrecoverable financial transfer, or irreversible external action",
+   "linked_cf": [
+    "CF-5",
+    "CF-8",
+    "CF-9"
+   ]
+  },
+  {
+   "code": "D4",
+   "name": "Scale",
+   "question": "How many people, systems or transactions could be affected?",
+   "override": false,
+   "anchor_0": "Single internal individual or isolated test workflow",
+   "anchor_3": "Organization-wide, multi-system, or public ecosystem blast radius",
+   "override_trigger": "Public ecosystem-wide or mass multi-system transaction blast radius",
+   "linked_cf": [
+    "CF-1",
+    "CF-10",
+    "CF-11"
+   ]
+  },
+  {
+   "code": "D5",
+   "name": "Users",
+   "question": "Who uses or is affected by the agent?",
+   "override": true,
+   "anchor_0": "Trained internal technical operators able to verify outputs",
+   "anchor_3": "External consumers, vulnerable groups, minors, or unconsenting third parties",
+   "override_trigger": "Autonomous actions affecting vulnerable groups, minors, or unconsenting third parties",
+   "linked_cf": [
+    "CF-1",
+    "CF-9",
+    "CF-12"
+   ]
+  },
+  {
+   "code": "D6",
+   "name": "Data",
+   "question": "What data does the agent access, process or generate?",
+   "override": true,
+   "anchor_0": "Public or non-sensitive synthetic documentation",
+   "anchor_3": "High-volume personal/PII, confidential, regulated, or externally shared data",
+   "override_trigger": "Direct access to unredacted personal/PII, enterprise secrets, or external data sharing",
+   "linked_cf": [
+    "CF-1",
+    "CF-4",
+    "CF-5",
+    "CF-6",
+    "CF-14"
+   ]
+  },
+  {
+   "code": "D7",
+   "name": "Tools",
+   "question": "What capabilities and external systems can it invoke?",
+   "override": true,
+   "anchor_0": "Read-only search or static deterministic calculators",
+   "anchor_3": "Privileged external APIs, shell/CLI execution, production state modification",
+   "override_trigger": "Direct CLI/shell execution or privileged write permissions on production APIs",
+   "linked_cf": [
+    "CF-3",
+    "CF-7",
+    "CF-8"
+   ]
+  },
+  {
+   "code": "D8",
+   "name": "Environment",
+   "question": "Where and under what operating conditions does it function?",
+   "override": false,
+   "anchor_0": "Static non-production sandbox with controlled inputs",
+   "anchor_3": "Dynamic live production with open connectivity, untrusted inputs & strict regulation",
+   "override_trigger": "Live production exposed to untrusted external inputs alongside state-changing authority",
+   "linked_cf": [
+    "CF-5",
+    "CF-6",
+    "CF-11",
+    "CF-12"
+   ]
+  },
+  {
+   "code": "D9",
+   "name": "Sector",
+   "question": "What domain and sector-specific considerations apply?",
+   "override": true,
+   "anchor_0": "Unregulated low-criticality internal productivity workflow",
+   "anchor_3": "Regulated high-criticality sector (banking/RBI, healthcare, critical infrastructure)",
+   "override_trigger": "Deployment in critical national infrastructure, clinical medicine, or regulated banking",
+   "linked_cf": [
+    "CF-1",
+    "CF-9",
+    "CF-10"
+   ]
+  },
+  {
+   "code": "D10",
+   "name": "Consequences",
+   "question": "What are the resulting effects?",
+   "override": true,
+   "anchor_0": "Transient localized task error with no downstream spillover",
+   "anchor_3": "Severe business, individual rights, societal, or compounding long-term harm",
+   "override_trigger": "Material harm to individual rights, cascading societal harm, or systemic disruption",
+   "linked_cf": [
+    "CF-1",
+    "CF-12",
+    "CF-13"
+   ]
+  }
+ ],
+ "governance_controls": [
+  {
+   "id": "GC-1.1",
+   "family": "GC-1",
+   "family_name": "Policy: AI Governance, Acceptable Use & Ethics",
+   "title": "Agentic AI policy and board mandate",
+   "min_tier": 1,
+   "failure_categories": [
+    "F14",
+    "F2",
+    "F12"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-8",
+    "CF-9"
+   ],
+   "external_refs": [
+    "IMDA MGF for Agentic AI",
+    "ISO/IEC 42001",
+    "NIST AI RMF (GOVERN)",
+    "MAS AI risk management guidelines",
+    "India AI Governance Guidelines"
+   ]
+  },
+  {
+   "id": "GC-1.2",
+   "family": "GC-1",
+   "family_name": "Policy: AI Governance, Acceptable Use & Ethics",
+   "title": "Risk appetite in operational terms",
+   "min_tier": 2,
+   "failure_categories": [
+    "F13",
+    "F2",
+    "F6",
+    "F1"
+   ],
+   "linked_cf_families": [
+    "CF-3",
+    "CF-8",
+    "CF-9"
+   ],
+   "external_refs": [
+    "MAS AI risk management guidelines",
+    "HKMA agentic AI discussion paper",
+    "NIST AI RMF (GOVERN)",
+    "ISO/IEC 42001"
+   ]
+  },
+  {
+   "id": "GC-1.3",
+   "family": "GC-1",
+   "family_name": "Policy: AI Governance, Acceptable Use & Ethics",
+   "title": "Acceptable use, prohibited use and shadow agents",
+   "min_tier": 1,
+   "failure_categories": [
+    "F15",
+    "F2",
+    "F13",
+    "F14",
+    "F11"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-6",
+    "CF-7",
+    "CF-8"
+   ],
+   "external_refs": [
+    "EU AI Act Art. 50",
+    "HKMA agentic AI discussion paper",
+    "India AI Governance Guidelines",
+    "IMDA MGF for Agentic AI",
+    "Five Eyes agentic AI guidance"
+   ]
+  },
+  {
+   "id": "GC-1.4",
+   "family": "GC-1",
+   "family_name": "Policy: AI Governance, Acceptable Use & Ethics",
+   "title": "Ethics and impact review",
+   "min_tier": 3,
+   "failure_categories": [
+    "F13",
+    "F18",
+    "F12",
+    "F4"
+   ],
+   "linked_cf_families": [
+    "CF-9",
+    "CF-12"
+   ],
+   "external_refs": [
+    "ISO/IEC 42005",
+    "EU AI Act Art. 27",
+    "India AI Governance Guidelines"
+   ]
+  },
+  {
+   "id": "GC-1.5",
+   "family": "GC-1",
+   "family_name": "Policy: AI Governance, Acceptable Use & Ethics",
+   "title": "AI literacy and overseer competence",
+   "min_tier": 1,
+   "failure_categories": [
+    "F12",
+    "F17",
+    "F13"
+   ],
+   "linked_cf_families": [
+    "CF-9",
+    "CF-11",
+    "CF-13"
+   ],
+   "external_refs": [
+    "EU AI Act Art. 4",
+    "EU AI Act Art. 26",
+    "EU AI Act Art. 14",
+    "IMDA MGF for Agentic AI",
+    "India AI Governance Guidelines"
+   ]
+  },
+  {
+   "id": "GC-2.1",
+   "family": "GC-2",
+   "family_name": "Accountability & Three Lines (aligned to risk management)",
+   "title": "Named owner, intake and tiering",
+   "min_tier": 1,
+   "failure_categories": [
+    "F14",
+    "F1",
+    "F2"
+   ],
+   "linked_cf_families": [
+    "CF-1"
+   ],
+   "external_refs": [
+    "HKMA agentic AI discussion paper",
+    "IMDA MGF for Agentic AI",
+    "MAS AI risk management guidelines",
+    "ISO/IEC 42005"
+   ]
+  },
+  {
+   "id": "GC-2.2",
+   "family": "GC-2",
+   "family_name": "Accountability & Three Lines (aligned to risk management)",
+   "title": "Three lines aligned to risk management",
+   "min_tier": 2,
+   "failure_categories": [
+    "F14",
+    "F12",
+    "F5",
+    "F6"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-7",
+    "CF-12"
+   ],
+   "external_refs": [
+    "IIA Three Lines Model",
+    "NIST AI RMF (GOVERN)",
+    "ISO/IEC 42001",
+    "HKMA agentic AI discussion paper",
+    "CSA AICM"
+   ]
+  },
+  {
+   "id": "GC-2.3",
+   "family": "GC-2",
+   "family_name": "Accountability & Three Lines (aligned to risk management)",
+   "title": "Risk-acceptance authority and go-live gate",
+   "min_tier": 1,
+   "failure_categories": [
+    "F14",
+    "F13",
+    "F2",
+    "F1"
+   ],
+   "linked_cf_families": [
+    "CF-2",
+    "CF-3",
+    "CF-8",
+    "CF-12"
+   ],
+   "external_refs": [
+    "MAS AI risk management guidelines",
+    "HKMA agentic AI discussion paper",
+    "NIST AI RMF (GOVERN)",
+    "EU AI Act Art. 26"
+   ]
+  },
+  {
+   "id": "GC-2.4",
+   "family": "GC-2",
+   "family_name": "Accountability & Three Lines (aligned to risk management)",
+   "title": "Exceptions with expiry",
+   "min_tier": 2,
+   "failure_categories": [
+    "F14"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-8"
+   ],
+   "external_refs": [
+    "ISO/IEC 42001",
+    "MAS AI risk management guidelines"
+   ]
+  },
+  {
+   "id": "GC-2.5",
+   "family": "GC-2",
+   "family_name": "Accountability & Three Lines (aligned to risk management)",
+   "title": "Board reporting and KRIs",
+   "min_tier": 2,
+   "failure_categories": [
+    "F14",
+    "F12",
+    "F16",
+    "F13"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-9",
+    "CF-10",
+    "CF-11",
+    "CF-13"
+   ],
+   "external_refs": [
+    "NIST AI RMF (GOVERN)",
+    "NIST AI RMF Playbook",
+    "MAS AI risk management guidelines",
+    "ISO/IEC 42001"
+   ]
+  },
+  {
+   "id": "GC-3.1",
+   "family": "GC-3",
+   "family_name": "Vendor & Third-Party Responsibility",
+   "title": "Vendor and component due diligence",
+   "min_tier": 2,
+   "failure_categories": [
+    "F5",
+    "F6",
+    "F10",
+    "F11"
+   ],
+   "linked_cf_families": [
+    "CF-7",
+    "CF-12"
+   ],
+   "external_refs": [
+    "MAS AI risk management guidelines",
+    "CSA AICM",
+    "Five Eyes agentic AI guidance",
+    "HKMA agentic AI discussion paper"
+   ]
+  },
+  {
+   "id": "GC-3.2",
+   "family": "GC-3",
+   "family_name": "Vendor & Third-Party Responsibility",
+   "title": "Contract clauses and liability allocation",
+   "min_tier": 2,
+   "failure_categories": [
+    "F14",
+    "F10",
+    "F4",
+    "F13"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-10",
+    "CF-13"
+   ],
+   "external_refs": [
+    "MAS AI risk management guidelines",
+    "HKMA agentic AI discussion paper",
+    "CSA AICM"
+   ]
+  },
+  {
+   "id": "GC-3.3",
+   "family": "GC-3",
+   "family_name": "Vendor & Third-Party Responsibility",
+   "title": "Ongoing monitoring; limit, suspend or replace",
+   "min_tier": 3,
+   "failure_categories": [
+    "F14",
+    "F6",
+    "F10"
+   ],
+   "linked_cf_families": [
+    "CF-5",
+    "CF-6",
+    "CF-13"
+   ],
+   "external_refs": [
+    "MAS AI risk management guidelines",
+    "HKMA agentic AI discussion paper"
+   ]
+  },
+  {
+   "id": "GC-3.4",
+   "family": "GC-3",
+   "family_name": "Vendor & Third-Party Responsibility",
+   "title": "Insurance cover review",
+   "min_tier": 3,
+   "failure_categories": [
+    "F13",
+    "F15"
+   ],
+   "linked_cf_families": [
+    "CF-13"
+   ],
+   "external_refs": [
+    "MAS AI risk management guidelines"
+   ]
+  },
+  {
+   "id": "GC-4.1",
+   "family": "GC-4",
+   "family_name": "Change Governance",
+   "title": "Material-change register and re-approval",
+   "min_tier": 2,
+   "failure_categories": [
+    "F14",
+    "F4",
+    "F5",
+    "F7",
+    "F10"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-7",
+    "CF-12"
+   ],
+   "external_refs": [
+    "HKMA agentic AI discussion paper",
+    "ISO/IEC 42001"
+   ]
+  },
+  {
+   "id": "GC-4.2",
+   "family": "GC-4",
+   "family_name": "Change Governance",
+   "title": "Authority-creep review",
+   "min_tier": 3,
+   "failure_categories": [
+    "F1",
+    "F6",
+    "F14"
+   ],
+   "linked_cf_families": [
+    "CF-3",
+    "CF-7"
+   ],
+   "external_refs": [
+    "HKMA agentic AI discussion paper",
+    "Five Eyes agentic AI guidance"
+   ]
+  },
+  {
+   "id": "GC-4.3",
+   "family": "GC-4",
+   "family_name": "Change Governance",
+   "title": "Staged rollout and earned autonomy",
+   "min_tier": 3,
+   "failure_categories": [
+    "F12",
+    "F13",
+    "F4"
+   ],
+   "linked_cf_families": [
+    "CF-9",
+    "CF-11",
+    "CF-12"
+   ],
+   "external_refs": [
+    "IMDA MGF for Agentic AI",
+    "Five Eyes agentic AI guidance"
+   ]
+  },
+  {
+   "id": "GC-5.1",
+   "family": "GC-5",
+   "family_name": "Incident Reporting & Disclosure",
+   "title": "Agent incident taxonomy and escalation",
+   "min_tier": 2,
+   "failure_categories": [
+    "F13",
+    "F14",
+    "F16",
+    "F17"
+   ],
+   "linked_cf_families": [
+    "CF-11",
+    "CF-13"
+   ],
+   "external_refs": [
+    "NIST AI RMF (GOVERN)",
+    "HKMA agentic AI discussion paper",
+    "IMDA MGF for Agentic AI"
+   ]
+  },
+  {
+   "id": "GC-5.2",
+   "family": "GC-5",
+   "family_name": "Incident Reporting & Disclosure",
+   "title": "Regulatory clock matrix",
+   "min_tier": 1,
+   "failure_categories": [
+    "F11",
+    "F3",
+    "F18",
+    "F13"
+   ],
+   "linked_cf_families": [
+    "CF-10",
+    "CF-13"
+   ],
+   "external_refs": [
+    "CERT-In Directions",
+    "DPDP Rules 2025",
+    "EU AI Act Art. 73",
+    "EU AI Act Art. 26",
+    "RBI FREE-AI report"
+   ]
+  },
+  {
+   "id": "GC-5.3",
+   "family": "GC-5",
+   "family_name": "Incident Reporting & Disclosure",
+   "title": "Out-of-scope action reporting",
+   "min_tier": 2,
+   "failure_categories": [
+    "F16",
+    "F11",
+    "F13"
+   ],
+   "linked_cf_families": [
+    "CF-5",
+    "CF-6",
+    "CF-11",
+    "CF-13"
+   ],
+   "external_refs": [
+    "CERT-In Directions"
+   ]
+  },
+  {
+   "id": "GC-5.4",
+   "family": "GC-5",
+   "family_name": "Incident Reporting & Disclosure",
+   "title": "Post-incident review and disclosure",
+   "min_tier": 3,
+   "failure_categories": [
+    "F14",
+    "F13",
+    "F18"
+   ],
+   "linked_cf_families": [
+    "CF-12",
+    "CF-13"
+   ],
+   "external_refs": [
+    "NIST AI RMF (GOVERN)",
+    "HKMA agentic AI discussion paper",
+    "DPDP Rules 2025"
+   ]
+  },
+  {
+   "id": "GC-6.1",
+   "family": "GC-6",
+   "family_name": "Independent Audit & Verification",
+   "title": "Risk-based internal audit",
+   "min_tier": 2,
+   "failure_categories": [
+    "F14"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-10",
+    "CF-12"
+   ],
+   "external_refs": [
+    "IIA Three Lines Model",
+    "ISO/IEC 42001",
+    "NIST AI RMF (GOVERN)"
+   ]
+  },
+  {
+   "id": "GC-6.2",
+   "family": "GC-6",
+   "family_name": "Independent Audit & Verification",
+   "title": "Agent control testing",
+   "min_tier": 3,
+   "failure_categories": [
+    "F1",
+    "F6",
+    "F9",
+    "F11",
+    "F12",
+    "F8"
+   ],
+   "linked_cf_families": [
+    "CF-2",
+    "CF-3",
+    "CF-8",
+    "CF-9",
+    "CF-13"
+   ],
+   "external_refs": [
+    "CERT-In AI security auditing guidelines",
+    "CSA AICM"
+   ]
+  },
+  {
+   "id": "GC-6.3",
+   "family": "GC-6",
+   "family_name": "Independent Audit & Verification",
+   "title": "Independent third-party verification",
+   "min_tier": 4,
+   "failure_categories": [
+    "F14",
+    "F16",
+    "F1",
+    "F6"
+   ],
+   "linked_cf_families": [
+    "CF-5",
+    "CF-6",
+    "CF-12"
+   ],
+   "external_refs": [
+    "NIST AI RMF (GOVERN)",
+    "CERT-In AI security auditing guidelines",
+    "HKMA agentic AI discussion paper"
+   ]
+  },
+  {
+   "id": "GC-6.4",
+   "family": "GC-6",
+   "family_name": "Independent Audit & Verification",
+   "title": "Verification of limits for agents on digital public infrastructure",
+   "min_tier": 3,
+   "failure_categories": [
+    "F1",
+    "F6",
+    "F16",
+    "F13"
+   ],
+   "linked_cf_families": [
+    "CF-3",
+    "CF-6",
+    "CF-8"
+   ],
+   "external_refs": []
+  },
+  {
+   "id": "GC-7.1",
+   "family": "GC-7",
+   "family_name": "Certification & Standards Conformity",
+   "title": "AI management system (ISO/IEC 42001)",
+   "min_tier": 3,
+   "failure_categories": [
+    "F14"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-12"
+   ],
+   "external_refs": [
+    "ISO/IEC 42001",
+    "ISO/IEC 42006"
+   ]
+  },
+  {
+   "id": "GC-7.2",
+   "family": "GC-7",
+   "family_name": "Certification & Standards Conformity",
+   "title": "AI impact assessment (ISO/IEC 42005)",
+   "min_tier": 3,
+   "failure_categories": [
+    "F13",
+    "F18",
+    "F12"
+   ],
+   "linked_cf_families": [
+    "CF-9"
+   ],
+   "external_refs": [
+    "ISO/IEC 42005",
+    "EU AI Act Art. 27",
+    "India AI Governance Guidelines"
+   ]
+  },
+  {
+   "id": "GC-7.3",
+   "family": "GC-7",
+   "family_name": "Certification & Standards Conformity",
+   "title": "Security and privacy management alignment",
+   "min_tier": 2,
+   "failure_categories": [
+    "F11",
+    "F3",
+    "F9"
+   ],
+   "linked_cf_families": [
+    "CF-3",
+    "CF-4",
+    "CF-10"
+   ],
+   "external_refs": [
+    "ISO/IEC 27001",
+    "ISO/IEC 27701"
+   ]
+  },
+  {
+   "id": "GC-7.4",
+   "family": "GC-7",
+   "family_name": "Certification & Standards Conformity",
+   "title": "Conformity assessment where required",
+   "min_tier": 3,
+   "failure_categories": [
+    "F14"
+   ],
+   "linked_cf_families": [
+    "CF-9",
+    "CF-10"
+   ],
+   "external_refs": [
+    "EU AI Act Art. 43",
+    "EU AI Act Art. 26"
+   ]
+  },
+  {
+   "id": "GC-8.1",
+   "family": "GC-8",
+   "family_name": "Records & Cross-Provider Logs",
+   "title": "Agent inventory and governance record",
+   "min_tier": 1,
+   "failure_categories": [
+    "F14",
+    "F1"
+   ],
+   "linked_cf_families": [
+    "CF-1",
+    "CF-2"
+   ],
+   "external_refs": [
+    "HKMA agentic AI discussion paper",
+    "MAS AI risk management guidelines",
+    "IMDA MGF for Agentic AI"
+   ]
+  },
+  {
+   "id": "GC-8.2",
+   "family": "GC-8",
+   "family_name": "Records & Cross-Provider Logs",
+   "title": "Retention schedule",
+   "min_tier": 2,
+   "failure_categories": [
+    "F14",
+    "F9",
+    "F18"
+   ],
+   "linked_cf_families": [
+    "CF-10",
+    "CF-14"
+   ],
+   "external_refs": [
+    "CERT-In Directions",
+    "EU AI Act Art. 26",
+    "DPDP Rules 2025"
+   ]
+  },
+  {
+   "id": "GC-8.3",
+   "family": "GC-8",
+   "family_name": "Records & Cross-Provider Logs",
+   "title": "Cross-provider log preservation",
+   "min_tier": 3,
+   "failure_categories": [
+    "F14",
+    "F16",
+    "F11"
+   ],
+   "linked_cf_families": [
+    "CF-10",
+    "CF-13"
+   ],
+   "external_refs": [
+    "CERT-In Directions",
+    "HKMA agentic AI discussion paper"
+   ]
+  },
+  {
+   "id": "GC-9.1",
+   "family": "GC-9",
+   "family_name": "Transparency & Redressal Mechanism",
+   "title": "AI and principal disclosure",
+   "min_tier": 1,
+   "failure_categories": [
+    "F8",
+    "F13",
+    "F18",
+    "F17"
+   ],
+   "linked_cf_families": [
+    "CF-2"
+   ],
+   "external_refs": [
+    "EU AI Act Art. 50",
+    "HKMA agentic AI discussion paper",
+    "India AI Governance Guidelines"
+   ]
+  },
+  {
+   "id": "GC-9.2",
+   "family": "GC-9",
+   "family_name": "Transparency & Redressal Mechanism",
+   "title": "Human access, contest and grievance redress",
+   "min_tier": 2,
+   "failure_categories": [
+    "F12",
+    "F13",
+    "F18"
+   ],
+   "linked_cf_families": [
+    "CF-9"
+   ],
+   "external_refs": [
+    "India AI Governance Guidelines",
+    "DPDP Rules 2025",
+    "HKMA agentic AI discussion paper"
+   ]
+  },
+  {
+   "id": "GC-9.3",
+   "family": "GC-9",
+   "family_name": "Transparency & Redressal Mechanism",
+   "title": "Consent and data-principal rights",
+   "min_tier": 2,
+   "failure_categories": [
+    "F18",
+    "F9",
+    "F3"
+   ],
+   "linked_cf_families": [
+    "CF-10",
+    "CF-14"
+   ],
+   "external_refs": [
+    "DPDP Rules 2025",
+    "PCPD Hong Kong agentic AI guidance",
+    "ISO/IEC 27701"
+   ]
+  },
+  {
+   "id": "GC-9.4",
+   "family": "GC-9",
+   "family_name": "Transparency & Redressal Mechanism",
+   "title": "Remediation and compensation",
+   "min_tier": 3,
+   "failure_categories": [
+    "F13",
+    "F18"
+   ],
+   "linked_cf_families": [
+    "CF-13"
+   ],
+   "external_refs": [
+    "HKMA agentic AI discussion paper",
+    "MAS AI risk management guidelines"
+   ]
+  },
+  {
+   "id": "GC-10.1",
+   "family": "GC-10",
+   "family_name": "Cross-Organisation Agents & Sectoral Cooperation",
+   "title": "Know Your Agent",
+   "min_tier": 2,
+   "failure_categories": [
+    "F1",
+    "F8",
+    "F18",
+    "F11"
+   ],
+   "linked_cf_families": [
+    "CF-2",
+    "CF-8"
+   ],
+   "external_refs": [
+    "HKMA agentic AI discussion paper",
+    "IMDA MGF for Agentic AI"
+   ]
+  },
+  {
+   "id": "GC-10.2",
+   "family": "GC-10",
+   "family_name": "Cross-Organisation Agents & Sectoral Cooperation",
+   "title": "Information sharing",
+   "min_tier": 3,
+   "failure_categories": [
+    "F14",
+    "F11"
+   ],
+   "linked_cf_families": [
+    "CF-13"
+   ],
+   "external_refs": [
+    "CERT-In Directions",
+    "RBI FREE-AI report"
+   ]
+  },
+  {
+   "id": "GC-10.3",
+   "family": "GC-10",
+   "family_name": "Cross-Organisation Agents & Sectoral Cooperation",
+   "title": "Coordinated vulnerability disclosure",
+   "min_tier": 2,
+   "failure_categories": [
+    "F11",
+    "F5",
+    "F6"
+   ],
+   "linked_cf_families": [
+    "CF-7",
+    "CF-12"
+   ],
+   "external_refs": [
+    "CERT-In AI security auditing guidelines",
+    "Five Eyes agentic AI guidance"
+   ]
+  },
+  {
+   "id": "GC-10.4",
+   "family": "GC-10",
+   "family_name": "Cross-Organisation Agents & Sectoral Cooperation",
+   "title": "Sector vulnerability discovery",
+   "min_tier": 4,
+   "failure_categories": [
+    "F11",
+    "F16",
+    "F13"
+   ],
+   "linked_cf_families": [
+    "CF-12"
+   ],
+   "external_refs": [
+    "RBI FREE-AI report"
+   ]
+  }
+ ],
+ "technical_controls": [
+  {
+   "id": "CF-1.1",
+   "family": "CF-1",
+   "family_name": "Registry & Named Ownership",
+   "title": "Agent registry / inventory",
+   "min_tier": 1,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F1",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI10",
+    "CSA AICM",
+    "IMDA MGF for Agentic AI",
+    "ISO/IEC 42001/42005/42006"
+   ],
+   "owasp_refs": [
+    "OWASP ASI10"
+   ]
+  },
+  {
+   "id": "CF-1.2",
+   "family": "CF-1",
+   "family_name": "Registry & Named Ownership",
+   "title": "Named ownership and allocation of accountability",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F12",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "IMDA MGF for Agentic AI",
+    "NIST AI RMF",
+    "India AI Governance Guidelines"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-1.3",
+   "family": "CF-1",
+   "family_name": "Registry & Named Ownership",
+   "title": "Contextual risk tiering recorded against each agent",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F13",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "Five Eyes agentic AI guidance",
+    "IMDA MGF for Agentic AI",
+    "NIST AI RMF"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-1.4",
+   "family": "CF-1",
+   "family_name": "Registry & Named Ownership",
+   "title": "Change management and re-approval on reassessment triggers",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F5",
+    "F6",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "ISO/IEC 42001/42005/42006",
+    "CSA AICM"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-1.5",
+   "family": "CF-1",
+   "family_name": "Registry & Named Ownership",
+   "title": "AI management system and risk frameworks",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "ISO/IEC 42006",
+    "ISO/IEC 42001/42005/42006",
+    "NIST AI RMF",
+    "NIST AI 600-1",
+    "NIST COSAiS",
+    "CSA AICM"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-1.6",
+   "family": "CF-1",
+   "family_name": "Registry & Named Ownership",
+   "title": "Vendor and contract controls",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F14",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "CSA AICM",
+    "Five Eyes agentic AI guidance"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-1.7",
+   "family": "CF-1",
+   "family_name": "Registry & Named Ownership",
+   "title": "Legal-basis and purpose binding (India)",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F14",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "DPDP Rules 2025",
+    "India AI Governance Guidelines"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-2.1",
+   "family": "CF-2",
+   "family_name": "Cryptographic Agent Identity",
+   "title": "Agent identity (first-class principal)",
+   "min_tier": 2,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F1",
+    "F14",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "NIST NCCoE agent identity paper",
+    "OWASP ASI03",
+    "MITRE ATLAS AML.T0012",
+    "CSA AICM"
+   ],
+   "owasp_refs": [
+    "OWASP ASI03"
+   ]
+  },
+  {
+   "id": "CF-2.2",
+   "family": "CF-2",
+   "family_name": "Cryptographic Agent Identity",
+   "title": "A2A / inter-agent security",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F7",
+    "F8",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "A2A protocol specification",
+    "OWASP ASI07",
+    "CSA MAESTRO"
+   ],
+   "owasp_refs": [
+    "OWASP ASI07"
+   ]
+  },
+  {
+   "id": "CF-2.3",
+   "family": "CF-2",
+   "family_name": "Cryptographic Agent Identity",
+   "title": "Delegation binding on every action",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F14",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI03",
+    "NIST NCCoE agent identity paper",
+    "MCP authorization spec (2026-07-28)"
+   ],
+   "owasp_refs": [
+    "OWASP ASI03"
+   ]
+  },
+  {
+   "id": "CF-3.1",
+   "family": "CF-3",
+   "family_name": "Least Privilege & JIT Credentials",
+   "title": "Least privilege, delegated authorisation, short-lived credentials",
+   "min_tier": 2,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F1",
+    "F6",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI03",
+    "OWASP LLM06:2025",
+    "MITRE ATLAS AML.M0026",
+    "MITRE ATLAS AML.M0027",
+    "NIST NCCoE agent identity paper"
+   ],
+   "owasp_refs": [
+    "OWASP ASI03",
+    "OWASP LLM06:2025"
+   ]
+  },
+  {
+   "id": "CF-3.2",
+   "family": "CF-3",
+   "family_name": "Least Privilege & JIT Credentials",
+   "title": "MCP security",
+   "min_tier": 2,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F1",
+    "F6",
+    "F8",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "MCP authorization spec (2026-07-28)",
+    "MCP security best practices",
+    "OWASP ASI03",
+    "OWASP ASI04"
+   ],
+   "owasp_refs": [
+    "OWASP ASI03",
+    "OWASP ASI04"
+   ]
+  },
+  {
+   "id": "CF-3.3",
+   "family": "CF-3",
+   "family_name": "Least Privilege & JIT Credentials",
+   "title": "Capability-combination rule (Agents Rule of Two)",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F11",
+    "F13",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI01",
+    "OWASP LLM06:2025",
+    "MITRE ATLAS AML.M0030"
+   ],
+   "owasp_refs": [
+    "OWASP ASI01",
+    "OWASP LLM06:2025"
+   ]
+  },
+  {
+   "id": "CF-3.4",
+   "family": "CF-3",
+   "family_name": "Least Privilege & JIT Credentials",
+   "title": "Data minimisation through mounts and file modes",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F10",
+    "F13"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP LLM02:2025",
+    "MITRE ATLAS AML.M0005"
+   ],
+   "owasp_refs": [
+    "OWASP LLM02:2025"
+   ]
+  },
+  {
+   "id": "CF-3.5",
+   "family": "CF-3",
+   "family_name": "Least Privilege & JIT Credentials",
+   "title": "Sensitivity-label-aware retrieval and DLP",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP LLM02:2025",
+    "DPDP Rules 2025"
+   ],
+   "owasp_refs": [
+    "OWASP LLM02:2025"
+   ]
+  },
+  {
+   "id": "CF-3.6",
+   "family": "CF-3",
+   "family_name": "Least Privilege & JIT Credentials",
+   "title": "Memory scoping and admin controls",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F9",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "OWASP ASI06",
+    "MITRE ATLAS AML.M0031"
+   ],
+   "owasp_refs": [
+    "OWASP ASI06"
+   ]
+  },
+  {
+   "id": "CF-4.1",
+   "family": "CF-4",
+   "family_name": "Secrets Isolation & Hygiene",
+   "title": "Secrets handling",
+   "min_tier": 1,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F1",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI03",
+    "OWASP LLM02:2025",
+    "MITRE ATLAS AML.T0083",
+    "MITRE ATLAS AML.T0098"
+   ],
+   "owasp_refs": [
+    "OWASP ASI03",
+    "OWASP LLM02:2025"
+   ]
+  },
+  {
+   "id": "CF-4.2",
+   "family": "CF-4",
+   "family_name": "Secrets Isolation & Hygiene",
+   "title": "Session hygiene for browser agents",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F3",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI03",
+    "OWASP LLM02:2025"
+   ],
+   "owasp_refs": [
+    "OWASP ASI03",
+    "OWASP LLM02:2025"
+   ]
+  },
+  {
+   "id": "CF-5.1",
+   "family": "CF-5",
+   "family_name": "Execution Sandboxing",
+   "title": "Execution sandboxing (container, OS sandbox, VM)",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F10",
+    "F11",
+    "F13",
+    "F16"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI05",
+    "MITRE ATLAS AML.T0105",
+    "MITRE ATLAS AML.T0097",
+    "MITRE ATLAS AML.M0032",
+    "Five Eyes agentic AI guidance"
+   ],
+   "owasp_refs": [
+    "OWASP ASI05"
+   ]
+  },
+  {
+   "id": "CF-5.2",
+   "family": "CF-5",
+   "family_name": "Execution Sandboxing",
+   "title": "Isolated evaluation and test environments",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F10",
+    "F13",
+    "F16"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "UK AISI",
+    "OWASP ASI05",
+    "MITRE ATLAS AML.T0105"
+   ],
+   "owasp_refs": [
+    "OWASP ASI05"
+   ]
+  },
+  {
+   "id": "CF-6.1",
+   "family": "CF-6",
+   "family_name": "Egress & Network Control",
+   "title": "Egress control, treating an allowlist as a capability grant",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F10",
+    "F11",
+    "F16"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "UK AISI",
+    "OWASP ASI01",
+    "OWASP ASI02",
+    "OWASP LLM02:2025",
+    "MITRE ATLAS AML.T0086",
+    "Five Eyes agentic AI guidance"
+   ],
+   "owasp_refs": [
+    "OWASP ASI01",
+    "OWASP ASI02",
+    "OWASP LLM02:2025"
+   ]
+  },
+  {
+   "id": "CF-6.2",
+   "family": "CF-6",
+   "family_name": "Egress & Network Control",
+   "title": "Identity- and provenance-checking egress proxy",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F11",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "MITRE ATLAS AML.T0086",
+    "OWASP LLM02:2025"
+   ],
+   "owasp_refs": [
+    "OWASP LLM02:2025"
+   ]
+  },
+  {
+   "id": "CF-7.1",
+   "family": "CF-7",
+   "family_name": "Tool & Skill Allowlists",
+   "title": "Tool and command allowlists; admin-enforced configuration",
+   "min_tier": 2,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F5",
+    "F6",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI02",
+    "OWASP LLM06:2025",
+    "MITRE ATLAS AML.M0028"
+   ],
+   "owasp_refs": [
+    "OWASP ASI02",
+    "OWASP LLM06:2025"
+   ]
+  },
+  {
+   "id": "CF-7.2",
+   "family": "CF-7",
+   "family_name": "Tool & Skill Allowlists",
+   "title": "Skill governance (vetting, scanning, version pinning)",
+   "min_tier": 2,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F5",
+    "F6",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OpenTelemetry GenAI agent spans",
+    "OWASP ASI04",
+    "OWASP LLM03:2025",
+    "MITRE ATLAS AML.T0104"
+   ],
+   "owasp_refs": [
+    "OWASP ASI04",
+    "OWASP LLM03:2025"
+   ]
+  },
+  {
+   "id": "CF-7.3",
+   "family": "CF-7",
+   "family_name": "Tool & Skill Allowlists",
+   "title": "Supply-chain integrity (models, tools, configuration)",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F5",
+    "F6",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "CycloneDX ML-BOM guide",
+    "Five Eyes agentic AI guidance",
+    "OWASP ASI04",
+    "OWASP LLM03:2025",
+    "MITRE ATLAS AML.T0010",
+    "MITRE ATLAS AML.M0023",
+    "MITRE ATLAS AML.M0013",
+    "MITRE ATLAS AML.M0014"
+   ],
+   "owasp_refs": [
+    "OWASP ASI04",
+    "OWASP LLM03:2025"
+   ]
+  },
+  {
+   "id": "CF-7.4",
+   "family": "CF-7",
+   "family_name": "Tool & Skill Allowlists",
+   "title": "Re-verification of remote tools after approval",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F5",
+    "F6",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "MCP security best practices",
+    "OWASP ASI04",
+    "MITRE ATLAS AML.T0104",
+    "MCP authorization spec (2026-07-28)"
+   ],
+   "owasp_refs": [
+    "OWASP ASI04"
+   ]
+  },
+  {
+   "id": "CF-8.1",
+   "family": "CF-8",
+   "family_name": "Policy-as-Code at Gateway",
+   "title": "Policy-as-code enforcement outside the model",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F6",
+    "F13",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI02",
+    "OWASP LLM06:2025",
+    "MITRE ATLAS AML.M0033"
+   ],
+   "owasp_refs": [
+    "OWASP ASI02",
+    "OWASP LLM06:2025"
+   ]
+  },
+  {
+   "id": "CF-8.2",
+   "family": "CF-8",
+   "family_name": "Policy-as-Code at Gateway",
+   "title": "Policy-as-code governance baselines",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F6",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "India AI Governance Guidelines",
+    "CSA AICM",
+    "NIST COSAiS"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-8.3",
+   "family": "CF-8",
+   "family_name": "Policy-as-Code at Gateway",
+   "title": "Architectural separation of control flow and data flow",
+   "min_tier": 4,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F2",
+    "F8",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI01",
+    "OWASP LLM01:2025",
+    "MITRE ATLAS AML.M0030",
+    "MITRE ATLAS AML.M0032"
+   ],
+   "owasp_refs": [
+    "OWASP ASI01",
+    "OWASP LLM01:2025"
+   ]
+  },
+  {
+   "id": "CF-8.4",
+   "family": "CF-8",
+   "family_name": "Policy-as-Code at Gateway",
+   "title": "Budgets and limits (time, tokens, spend, rate, delegation)",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F7",
+    "F10",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI08",
+    "OWASP LLM10:2025",
+    "MITRE ATLAS AML.T0034.002"
+   ],
+   "owasp_refs": [
+    "OWASP ASI08",
+    "OWASP LLM10:2025"
+   ]
+  },
+  {
+   "id": "CF-8.5",
+   "family": "CF-8",
+   "family_name": "Policy-as-Code at Gateway",
+   "title": "Prompt-injection detection on all untrusted content (probabilistic)",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F2",
+    "F3",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "OWASP ASI01",
+    "OWASP LLM01:2025",
+    "MITRE ATLAS AML.T0051",
+    "MITRE ATLAS AML.M0020",
+    "NIST/CAISI agent hijacking evaluations"
+   ],
+   "owasp_refs": [
+    "OWASP ASI01",
+    "OWASP LLM01:2025"
+   ]
+  },
+  {
+   "id": "CF-8.6",
+   "family": "CF-8",
+   "family_name": "Policy-as-Code at Gateway",
+   "title": "Input/output and exchange safety classifiers (probabilistic)",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F11",
+    "F13",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "OWASP LLM01:2025",
+    "OWASP LLM05:2025",
+    "MITRE ATLAS AML.T0054",
+    "MITRE ATLAS AML.M0020"
+   ],
+   "owasp_refs": [
+    "OWASP LLM01:2025",
+    "OWASP LLM05:2025"
+   ]
+  },
+  {
+   "id": "CF-8.7",
+   "family": "CF-8",
+   "family_name": "Policy-as-Code at Gateway",
+   "title": "Live inspection of tool returns (probabilistic)",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F6",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI01",
+    "OWASP ASI06",
+    "MITRE ATLAS AML.M0033"
+   ],
+   "owasp_refs": [
+    "OWASP ASI01",
+    "OWASP ASI06"
+   ]
+  },
+  {
+   "id": "CF-9.1",
+   "family": "CF-9",
+   "family_name": "Approval Gates & Human Oversight",
+   "title": "Risk-based confirmation gates for consequential actions",
+   "min_tier": 3,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F6",
+    "F12",
+    "F13",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "OWASP ASI09",
+    "OWASP LLM06:2025",
+    "MITRE ATLAS AML.M0029",
+    "EU AI Act Art. 14"
+   ],
+   "owasp_refs": [
+    "OWASP ASI09",
+    "OWASP LLM06:2025"
+   ]
+  },
+  {
+   "id": "CF-9.2",
+   "family": "CF-9",
+   "family_name": "Approval Gates & Human Oversight",
+   "title": "Model-based auto-reviewers (to counter approval fatigue)",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F6",
+    "F12"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "OWASP ASI09"
+   ],
+   "owasp_refs": [
+    "OWASP ASI09"
+   ]
+  },
+  {
+   "id": "CF-9.3",
+   "family": "CF-9",
+   "family_name": "Approval Gates & Human Oversight",
+   "title": "Watch mode / attended operation",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F11",
+    "F12"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "OWASP ASI09",
+    "EU AI Act Art. 14"
+   ],
+   "owasp_refs": [
+    "OWASP ASI09"
+   ]
+  },
+  {
+   "id": "CF-9.4",
+   "family": "CF-9",
+   "family_name": "Approval Gates & Human Oversight",
+   "title": "Graduated, earned autonomy and admin-constrained modes",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F12",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "IMDA MGF for Agentic AI",
+    "Five Eyes agentic AI guidance"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-9.5",
+   "family": "CF-9",
+   "family_name": "Approval Gates & Human Oversight",
+   "title": "Measured oversight indicators",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F12",
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI09",
+    "EU AI Act Art. 14",
+    "NIST AI RMF"
+   ],
+   "owasp_refs": [
+    "OWASP ASI09"
+   ]
+  },
+  {
+   "id": "CF-10.1",
+   "family": "CF-10",
+   "family_name": "Correlated Logging & Traceability",
+   "title": "Agent-native tracing on shared semantic conventions",
+   "min_tier": 1,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F7",
+    "F12",
+    "F14",
+    "F17"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OpenTelemetry GenAI agent spans",
+    "MITRE ATLAS AML.M0024"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-10.2",
+   "family": "CF-10",
+   "family_name": "Correlated Logging & Traceability",
+   "title": "Compliance and audit logs, retention, export APIs",
+   "min_tier": 1,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F14",
+    "F17"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "EU AI Act",
+    "EU AI Act Art. 12",
+    "MITRE ATLAS AML.M0024",
+    "CSA AICM"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-10.3",
+   "family": "CF-10",
+   "family_name": "Correlated Logging & Traceability",
+   "title": "SOC integration (SIEM, EDR, AI-assisted triage)",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F10",
+    "F11",
+    "F14",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "MITRE ATLAS AML.M0024",
+    "Five Eyes agentic AI guidance"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-10.4",
+   "family": "CF-10",
+   "family_name": "Correlated Logging & Traceability",
+   "title": "Minimum agent log schema and independent action record",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F7",
+    "F14",
+    "F17"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OpenTelemetry GenAI agent spans",
+    "EU AI Act Art. 12",
+    "MITRE ATLAS AML.M0024"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-11.1",
+   "family": "CF-11",
+   "family_name": "Runtime Trajectory Monitoring",
+   "title": "CoT and action monitoring (synchronous and asynchronous)",
+   "min_tier": 3,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F2",
+    "F4",
+    "F12",
+    "F17"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform"
+   ],
+   "external_refs": [
+    "UK AISI",
+    "OWASP ASI10",
+    "MITRE ATLAS AML.M0024"
+   ],
+   "owasp_refs": [
+    "OWASP ASI10"
+   ]
+  },
+  {
+   "id": "CF-11.2",
+   "family": "CF-11",
+   "family_name": "Runtime Trajectory Monitoring",
+   "title": "Canaries and tripwires",
+   "min_tier": 4,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F9",
+    "F11",
+    "F16"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI06",
+    "MITRE ATLAS AML.T0080"
+   ],
+   "owasp_refs": [
+    "OWASP ASI06"
+   ]
+  },
+  {
+   "id": "CF-11.3",
+   "family": "CF-11",
+   "family_name": "Runtime Trajectory Monitoring",
+   "title": "Online quality evaluation in production",
+   "min_tier": 3,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F4",
+    "F5",
+    "F13"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP LLM09:2025",
+    "NIST AI 600-1"
+   ],
+   "owasp_refs": [
+    "OWASP LLM09:2025"
+   ]
+  },
+  {
+   "id": "CF-11.4",
+   "family": "CF-11",
+   "family_name": "Runtime Trajectory Monitoring",
+   "title": "Memory and context poisoning defences",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F9",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI 2026",
+    "OWASP ASI06",
+    "MITRE ATLAS AML.T0080",
+    "MITRE ATLAS AML.M0031"
+   ],
+   "owasp_refs": [
+    "OWASP ASI 2026",
+    "OWASP ASI06"
+   ]
+  },
+  {
+   "id": "CF-12.1",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Enterprise acceptance and failure-rate testing",
+   "min_tier": 2,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F5",
+    "F6",
+    "F7",
+    "F13",
+    "F16"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "NIST/CAISI agent hijacking evaluations",
+    "NIST AI RMF"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-12.2",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Adaptive and multi-attempt testing",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F2",
+    "F11"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "NIST/CAISI blog",
+    "NIST/CAISI agent hijacking evaluations",
+    "OWASP LLM01:2025",
+    "MITRE ATLAS AML.T0051"
+   ],
+   "owasp_refs": [
+    "OWASP LLM01:2025"
+   ]
+  },
+  {
+   "id": "CF-12.3",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Trajectory and agentic-security benchmarks",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F6",
+    "F11",
+    "F13"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "NIST agentdojo-inspect",
+    "OWASP ASI01",
+    "OWASP ASI02",
+    "NIST/CAISI agent hijacking evaluations"
+   ],
+   "owasp_refs": [
+    "OWASP ASI01",
+    "OWASP ASI02"
+   ]
+  },
+  {
+   "id": "CF-12.4",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Red teaming (internal, external, government, bounty)",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F2",
+    "F11",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP Agentic AI Threats & Mitigations",
+    "NIST AI 600-1"
+   ],
+   "owasp_refs": [
+    "OWASP Agentic AI Threats & Mitigations"
+   ]
+  },
+  {
+   "id": "CF-12.5",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Agentic-misalignment red teaming",
+   "min_tier": 4,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F2",
+    "F4",
+    "F17"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI10"
+   ],
+   "owasp_refs": [
+    "OWASP ASI10"
+   ]
+  },
+  {
+   "id": "CF-12.6",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Control and monitor evaluations",
+   "min_tier": 4,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F12",
+    "F14",
+    "F16",
+    "F17"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "UK AISI",
+    "OWASP ASI10"
+   ],
+   "owasp_refs": [
+    "OWASP ASI10"
+   ]
+  },
+  {
+   "id": "CF-12.7",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Production-derived evaluations",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F2",
+    "F4",
+    "F17"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "NIST AI RMF"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-12.8",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Capability-horizon evaluations",
+   "min_tier": 4,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F4",
+    "F7",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "UK AISI"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-12.9",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Government pre-deployment testing (AISI/CAISI)",
+   "min_tier": 4,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F4",
+    "F11",
+    "F13",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "NIST/CAISI agent hijacking evaluations"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-12.10",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Open evaluation tooling",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "Inspect",
+    "NIST/CAISI agent hijacking evaluations"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-12.11",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Agentic threat modelling",
+   "min_tier": 2,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F11",
+    "F14",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI",
+    "OWASP Threats and Mitigations",
+    "CSA MAESTRO",
+    "OWASP Agentic AI Threats & Mitigations"
+   ],
+   "owasp_refs": [
+    "OWASP ASI",
+    "OWASP Threats and Mitigations",
+    "OWASP Agentic AI Threats & Mitigations"
+   ]
+  },
+  {
+   "id": "CF-12.12",
+   "family": "CF-12",
+   "family_name": "Evaluation & Adversarial Red-Teaming",
+   "title": "Management-system certification",
+   "min_tier": 4,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "ISO/IEC 42006",
+    "ISO/IEC 42001/42005/42006"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-13.1",
+   "family": "CF-13",
+   "family_name": "Agent Incident Response & Containment",
+   "title": "Interruptibility, pause and kill switch",
+   "min_tier": 2,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F7",
+    "F12",
+    "F13",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "EU AI Act Art. 14",
+    "OWASP ASI08",
+    "OWASP ASI10"
+   ],
+   "owasp_refs": [
+    "OWASP ASI08",
+    "OWASP ASI10"
+   ]
+  },
+  {
+   "id": "CF-13.2",
+   "family": "CF-13",
+   "family_name": "Agent Incident Response & Containment",
+   "title": "Incident response and disclosure",
+   "min_tier": 1,
+   "every_agent_minimum": true,
+   "failure_categories": [
+    "F13",
+    "F14",
+    "F15"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "UK AISI",
+    "EU AI Act (GPAI obligations)",
+    "NIST AI RMF",
+    "Five Eyes agentic AI guidance"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-13.3",
+   "family": "CF-13",
+   "family_name": "Agent Incident Response & Containment",
+   "title": "Agent containment actions",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F7",
+    "F9",
+    "F13",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI06",
+    "OWASP ASI08",
+    "MITRE ATLAS AML.M0031"
+   ],
+   "owasp_refs": [
+    "OWASP ASI06",
+    "OWASP ASI08"
+   ]
+  },
+  {
+   "id": "CF-13.4",
+   "family": "CF-13",
+   "family_name": "Agent Incident Response & Containment",
+   "title": "Incident and near-miss taxonomy shared across vendor boundaries",
+   "min_tier": 3,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F14"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "NIST AI RMF"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-14.1",
+   "family": "CF-14",
+   "family_name": "Retirement & Decommissioning",
+   "title": "Decommissioning and retirement",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F9",
+    "F14",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "CSA AICM",
+    "ISO/IEC 42001/42005/42006"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-14.2",
+   "family": "CF-14",
+   "family_name": "Retirement & Decommissioning",
+   "title": "Retention, deletion and compliance APIs",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F3",
+    "F14",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "DPDP Rules 2025",
+    "EU AI Act Art. 12"
+   ],
+   "owasp_refs": []
+  },
+  {
+   "id": "CF-14.3",
+   "family": "CF-14",
+   "family_name": "Retirement & Decommissioning",
+   "title": "Revocation and purge at retirement",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F1",
+    "F9",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "OWASP ASI03",
+    "NIST NCCoE agent identity paper",
+    "DPDP Rules 2025"
+   ],
+   "owasp_refs": [
+    "OWASP ASI03"
+   ]
+  },
+  {
+   "id": "CF-14.4",
+   "family": "CF-14",
+   "family_name": "Retirement & Decommissioning",
+   "title": "Retirement record and dependency notification",
+   "min_tier": 1,
+   "every_agent_minimum": false,
+   "failure_categories": [
+    "F7",
+    "F8",
+    "F14",
+    "F18"
+   ],
+   "agent_types": [
+    "coding",
+    "engineered",
+    "platform",
+    "open"
+   ],
+   "external_refs": [
+    "CSA AICM"
+   ],
+   "owasp_refs": []
+  }
+ ]
+}

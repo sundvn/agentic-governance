@@ -17,3 +17,4 @@ jobs:
       - run: python scripts/sync_from_tsx.py --check
       - run: python scripts/tag_incidents.py --check
       - run: pytest -q
+      - run: python skills/agentic-code-risk-review/scripts/build_lookup.py --check

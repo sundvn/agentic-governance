@@ -1,0 +1,23 @@
+{
+  "name": "Code review: <repository or component name>",
+  "description": "Intake built from code signals for the agentic-code-risk-review skill.",
+  "agent_type": "engineered",
+  "dimensions": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0,
+    "D6": 0,
+    "D7": 0,
+    "D8": 0,
+    "D9": 0,
+    "D10": 0
+  },
+  "dimension_rationale": {
+    "D1": "<short reason from code>"
+  },
+  "dimension_evidence": {
+    "D1": "<file:line>"
+  }
+}
